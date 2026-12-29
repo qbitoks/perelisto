@@ -3,6 +3,7 @@ package app.folio.feature.library
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
@@ -45,8 +50,12 @@ import app.folio.core.designsystem.bookTransition
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.components.ActionPill
+import app.folio.core.designsystem.components.AdaptiveMath
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.PullDownMenu
+import app.folio.core.designsystem.components.centeredMaxWidth
+import app.folio.core.designsystem.components.horizontalSafePadding
 
 @Composable
 fun shelfTitle(vm: LibraryViewModel, shelf: Shelf): String = when (shelf) {
@@ -76,38 +85,55 @@ fun ShelfScreen(
     val addToCollection: (BookItem) -> Unit = { onAddToCollection(setOf(it.id)) }
     val compact = shelf == Shelf.Previous
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
-        item {
-            Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
-                if (compact) {
-                    Text(title, style = FolioType.sheetTitle, color = Folio.colors.label, modifier = Modifier.align(Alignment.Center))
-                } else if (shelf is Shelf.Collection) {
-                    Box(Modifier.align(Alignment.CenterEnd)) { CollectionMenu(vm, shelf, title, onBack) }
-                }
-            }
-            if (!compact) {
-                Text(
-                    title,
-                    style = FolioType.largeTitle,
-                    color = Folio.colors.label,
-                    modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 4.dp, bottom = 16.dp),
-                )
-            }
-        }
-        if (books.isEmpty()) {
+    if (compact) {
+        LazyColumn(
+            Modifier.fillMaxSize().horizontalSafePadding(),
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+        ) {
             item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.collection_empty_title), style = FolioType.sheetTitle, color = Folio.colors.secondaryLabel)
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.collection_empty_text), style = FolioType.subheadline, color = Folio.colors.secondaryLabel, textAlign = TextAlign.Center)
+                Box(Modifier.centeredMaxWidth(AdaptiveWidth.List).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+                    Text(title, style = FolioType.sheetTitle, color = Folio.colors.label, modifier = Modifier.align(Alignment.Center))
                 }
             }
-        }
-        items(books, key = { it.id }) { item ->
-            if (compact) {
+            if (books.isEmpty()) {
+                item { EmptyShelfBlock() }
+            }
+            items(books, key = { it.id }) { item ->
                 CompactRow(vm, item, onOpen, addToCollection)
-            } else {
+            }
+        }
+        return
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val columns = AdaptiveMath.shelfColumns(maxWidth.value)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            contentPadding = PaddingValues(start = 32.dp, end = 32.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(32.dp),
+            modifier = Modifier.fillMaxSize().horizontalSafePadding(),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
+                Column(Modifier.bleed(32.dp)) {
+                    Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+                        if (shelf is Shelf.Collection) {
+                            Box(Modifier.align(Alignment.CenterEnd)) { CollectionMenu(vm, shelf, title, onBack) }
+                        }
+                    }
+                    Text(
+                        title,
+                        style = FolioType.largeTitle,
+                        color = Folio.colors.label,
+                        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 4.dp, bottom = 16.dp),
+                    )
+                }
+            }
+            if (books.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "empty") { EmptyShelfBlock() }
+            }
+            gridItems(books, key = { it.id }) { item ->
                 LargeRow(vm, item, context, onOpen, addToCollection)
             }
         }
@@ -115,9 +141,18 @@ fun ShelfScreen(
 }
 
 @Composable
+private fun EmptyShelfBlock() {
+    Column(Modifier.centeredMaxWidth(AdaptiveWidth.Settings).padding(horizontal = 48.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.collection_empty_title), style = FolioType.sheetTitle, color = Folio.colors.secondaryLabel)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.collection_empty_text), style = FolioType.subheadline, color = Folio.colors.secondaryLabel, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
 private fun LargeRow(vm: LibraryViewModel, item: BookItem, context: MenuContext, onOpen: (String) -> Unit, onAddToCollection: (BookItem) -> Unit) {
     val c = Folio.colors
-    Column(Modifier.padding(horizontal = 32.dp)) {
+    Column {
         Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(127.dp).heightIn(max = 190.dp), contentAlignment = Alignment.Center) {
                 BookCover(
@@ -143,7 +178,7 @@ private fun LargeRow(vm: LibraryViewModel, item: BookItem, context: MenuContext,
 private fun CompactRow(vm: LibraryViewModel, item: BookItem, onOpen: (String) -> Unit, onAddToCollection: (BookItem) -> Unit) {
     val c = Folio.colors
     val e = item.entity
-    Column(Modifier.padding(start = 32.dp, end = 24.dp)) {
+    Column(Modifier.centeredMaxWidth(AdaptiveWidth.List).padding(start = 32.dp, end = 24.dp)) {
         Row(Modifier.fillMaxWidth().clickable { BookTransition.open("shelf-${item.id}", item.id, onOpen) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(42.dp).height(64.dp), contentAlignment = Alignment.Center) {
                 BookCover(item.title, item.author, item.cover, Modifier.fillMaxWidth().bookTransition("shelf-${item.id}"), elevation = 3.dp, naturalAspect = true)

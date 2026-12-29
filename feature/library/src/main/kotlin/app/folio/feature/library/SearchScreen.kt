@@ -47,9 +47,12 @@ import app.folio.core.designsystem.BookTransition
 import app.folio.core.designsystem.bookTransition
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.LargeTitleHeader
 import app.folio.core.designsystem.components.CircleButton
+import app.folio.core.designsystem.components.centeredMaxWidth
 import app.folio.core.designsystem.components.glass
+import app.folio.core.designsystem.components.horizontalSafePadding
 
 /**
  * Library search (white spot 25, decision E): the tab bar turns into a search field at the
@@ -65,33 +68,37 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
     val c = Folio.colors
 
     Box(Modifier.fillMaxSize().imePadding()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
-            item { LargeTitleHeader(stringResource(R.string.search_title)) }
+        LazyColumn(Modifier.fillMaxSize().horizontalSafePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
+            item { LargeTitleHeader(stringResource(R.string.search_title), Modifier.centeredMaxWidth(AdaptiveWidth.List)) }
             if (query.isBlank()) {
                 if (history.isNotEmpty()) {
                     item {
-                        Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 24.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.search_recent), style = FolioType.sheetTitle, color = c.label, modifier = Modifier.weight(1f))
-                            Text(stringResource(R.string.search_clear), style = FolioType.body, color = c.secondaryLabel, modifier = Modifier.clickable { vm.clearSearchHistory() })
+                        Column(Modifier.centeredMaxWidth(AdaptiveWidth.List)) {
+                            Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 24.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.search_recent), style = FolioType.sheetTitle, color = c.label, modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.search_clear), style = FolioType.body, color = c.secondaryLabel, modifier = Modifier.clickable { vm.clearSearchHistory() })
+                            }
+                            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 32.dp))
                         }
-                        HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 32.dp))
                     }
                     items(history) { q ->
-                        Row(Modifier.fillMaxWidth().clickable { vm.setQuery(q) }.padding(horizontal = 32.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
-                            Text(q, style = FolioType.body, color = c.label, modifier = Modifier.padding(start = 12.dp))
+                        Column(Modifier.centeredMaxWidth(AdaptiveWidth.List)) {
+                            Row(Modifier.fillMaxWidth().clickable { vm.setQuery(q) }.padding(horizontal = 32.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
+                                Text(q, style = FolioType.body, color = c.label, modifier = Modifier.padding(start = 12.dp))
+                            }
+                            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 32.dp))
                         }
-                        HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 32.dp))
                     }
                 }
             } else if (results.isEmpty()) {
                 item {
-                    Text(stringResource(R.string.search_no_results), style = FolioType.sheetTitle, color = c.secondaryLabel, modifier = Modifier.fillMaxWidth().padding(48.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(stringResource(R.string.search_no_results), style = FolioType.sheetTitle, color = c.secondaryLabel, modifier = Modifier.centeredMaxWidth(AdaptiveWidth.List).padding(48.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             } else {
                 items(results, key = { it.id }) { item ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { vm.commitSearch(); BookTransition.open("search-${item.id}", item.id, onOpen) }.padding(horizontal = 32.dp, vertical = 10.dp),
+                        Modifier.centeredMaxWidth(AdaptiveWidth.List).clickable { vm.commitSearch(); BookTransition.open("search-${item.id}", item.id, onOpen) }.padding(horizontal = 32.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.width(42.dp).height(64.dp), contentAlignment = Alignment.Center) {
@@ -107,7 +114,7 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
         }
 
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 21.dp, end = 21.dp, bottom = 12.dp),
+            Modifier.align(Alignment.BottomCenter).horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.SearchBar).navigationBarsPadding().padding(start = 21.dp, end = 21.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {

@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -22,6 +24,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -34,6 +37,7 @@ import app.folio.core.designsystem.components.GlassScope
 import app.folio.core.layout.PageRenderer
 import app.folio.core.layout.Mark
 import app.folio.core.layout.MarkStyle
+import app.folio.core.layout.ReaderStyle
 import app.folio.core.data.settings.ReaderSettings
 
 internal data class ReaderLayout(
@@ -42,10 +46,15 @@ internal data class ReaderLayout(
     val bottomInset: Dp,
     val height: Int,
     val origin: Offset,
+    /** Outer start/end edges of the reading column (0 dp on portrait phones; > 0 on tablets or landscape cutouts). */
+    val startColumnEdge: Dp = 0.dp,
+    val endColumnEdge: Dp = 0.dp,
     /** «Отступ от края» of the lines. */
     val headerEdge: Dp = 0.dp,
     val footerEdge: Dp = 0.dp,
 ) {
+    val startMargin: Dp get() = padding.calculateLeftPadding(LayoutDirection.Ltr)
+    val endMargin: Dp get() = padding.calculateRightPadding(LayoutDirection.Ltr)
     val headerY: Dp get() = topInset + 14.dp + headerEdge
     val footerY: Dp get() = bottomInset + 16.dp + footerEdge
 }
@@ -66,9 +75,19 @@ internal fun ReaderSurface(
     val locator = remember { ScrollLocator() }
 
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     // Insets ignoring visibility: showing or hiding the bars must never re-paginate the book.
     val topInset = with(density) { WindowInsets.statusBarsIgnoringVisibility.getTop(density).toDp() }
     val bottomInset = with(density) { WindowInsets.navigationBarsIgnoringVisibility.getBottom(density).toDp() }
+    val horizontalInsets = WindowInsets.displayCutout.union(WindowInsets.navigationBarsIgnoringVisibility)
+    val startInset = with(density) {
+        (if (layoutDirection == LayoutDirection.Ltr) horizontalInsets.getLeft(density, layoutDirection)
+         else horizontalInsets.getRight(density, layoutDirection)).toDp()
+    }
+    val endInset = with(density) {
+        (if (layoutDirection == LayoutDirection.Ltr) horizontalInsets.getRight(density, layoutDirection)
+         else horizontalInsets.getLeft(density, layoutDirection)).toDp()
+    }
     val footer = settings.shownFooter
     val headerStyle = headerLook(settings, palette).style
     val footerStyle = footerLook(settings, palette).style
@@ -86,8 +105,12 @@ internal fun ReaderSurface(
     )
     GlassScope { source ->
     BoxWithConstraints(Modifier.fillMaxSize().background(palette.background)) {
-        val margin = settings.style.horizontalMargin(maxWidth.value).dp
-        val padding = PaddingValues(start = margin, end = margin, top = topInset + topSpace, bottom = bottomInset + bottomSpace)
+        val innerWidth = (maxWidth - startInset - endInset).coerceAtLeast(0.dp)
+        val outerPadding = ReaderStyle.pageOuterPadding(innerWidth.value).dp
+        val margin = settings.style.pageMargin(innerWidth.value).dp
+        val startMargin = startInset + margin
+        val endMargin = endInset + margin
+        val padding = PaddingValues(start = startMargin, end = endMargin, top = topInset + topSpace, bottom = bottomInset + bottomSpace)
         val widthPx = constraints.maxWidth
         val heightPx = constraints.maxHeight
         val contentLeft = with(density) { padding.calculateLeftPadding(LayoutDirection.Ltr).toPx() }
@@ -95,7 +118,9 @@ internal fun ReaderSurface(
         LaunchedEffect(widthPx, heightPx, padding, density) {
             val w = widthPx - with(density) { (padding.calculateLeftPadding(LayoutDirection.Ltr) + padding.calculateRightPadding(LayoutDirection.Ltr)).toPx() }
             val h = heightPx - with(density) { (padding.calculateTopPadding() + padding.calculateBottomPadding()).toPx() }
-            vm.onViewport(Viewport(w.toInt(), h.toInt(), density.density, density.fontScale))
+            if (w > 0f && h > 0f) {
+                vm.onViewport(Viewport(w.toInt(), h.toInt(), density.density, density.fontScale))
+            }
         }
         val scroll = settings.pageTurn == PageTurn.Scroll
         val guideOn = settings.guideLine && !scroll
@@ -139,8 +164,17 @@ internal fun ReaderSurface(
             controls.activeHighlight = null
         }
         val contentOrigin = Offset(contentLeft, contentTop)
-        val layout = ReaderLayout(padding, topInset, bottomInset, heightPx, contentOrigin,
-            settings.shownHeaderLayout.edge.dp, settings.shownFooterLayout.edge.dp)
+        val layout = ReaderLayout(
+            padding = padding,
+            topInset = topInset,
+            bottomInset = bottomInset,
+            height = heightPx,
+            origin = contentOrigin,
+            startColumnEdge = startInset + outerPadding,
+            endColumnEdge = endInset + outerPadding,
+            headerEdge = settings.shownHeaderLayout.edge.dp,
+            footerEdge = settings.shownFooterLayout.edge.dp,
+        )
         val interaction = readerInteractions(vm, controls, guidePlate, guideLines, contentOrigin) { event ->
             controls.guideMoving = event.active
             val landed = event.to

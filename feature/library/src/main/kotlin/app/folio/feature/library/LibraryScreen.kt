@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -70,11 +71,15 @@ import app.folio.core.designsystem.BookTransition
 import app.folio.core.designsystem.bookTransition
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveMath
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.LargeTitleHeader
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.CircleButtonStyle
 import app.folio.core.designsystem.components.GlassCapsule
 import app.folio.core.designsystem.components.PullDownMenu
+import app.folio.core.designsystem.components.centeredMaxWidth
+import app.folio.core.designsystem.components.horizontalSafePadding
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
@@ -116,10 +121,11 @@ fun LibraryScreen(
     BackHandler(enabled = vm.selecting) { vm.endSelection() }
     DisposableEffect(Unit) { onDispose { vm.endSelection() } }
 
-    Box(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val gridColumns = AdaptiveMath.libraryGridColumns(maxWidth.value)
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Fixed(if (grid) 2 else 1),
+            columns = GridCells.Fixed(if (grid) gridColumns else 1),
             contentPadding = PaddingValues(
                 start = if (grid) 32.dp else 0.dp,
                 end = if (grid) 32.dp else 0.dp,
@@ -127,10 +133,10 @@ fun LibraryScreen(
             ),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(if (grid) 22.dp else 0.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().horizontalSafePadding(),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
-                Box(if (grid) Modifier.bleed(32.dp) else Modifier) {
+                Box(if (grid) Modifier.bleed(32.dp) else Modifier.centeredMaxWidth(AdaptiveWidth.List)) {
                     if (vm.selecting) {
                         LargeTitleHeader(stringResource(R.string.library_title)) {
                             GlassCapsule(stringResource(R.string.library_select_all), { vm.selectAll(books.map { it.id }) })
@@ -180,7 +186,7 @@ fun LibraryScreen(
         ) {
             val enabled = vm.selection.isNotEmpty()
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 21.dp, vertical = 12.dp),
+                Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ActionBar).navigationBarsPadding().padding(horizontal = 21.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -286,7 +292,7 @@ private fun ListBook(
     onAddToCollection: (BookItem) -> Unit,
 ) {
     val c = Folio.colors
-    Column(Modifier.padding(start = 32.dp, end = 24.dp)) {
+    Column(Modifier.centeredMaxWidth(AdaptiveWidth.List).padding(start = 32.dp, end = 24.dp)) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

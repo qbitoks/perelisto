@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -69,13 +71,17 @@ import app.folio.core.data.catalog.DownloadItem
 import app.folio.core.designsystem.COVER_ASPECT
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveMath
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.LargeTitleHeader
 import app.folio.core.designsystem.components.PullDownMenu
 import app.folio.core.designsystem.components.SectionBand
 import app.folio.core.designsystem.components.SectionTitle
 import app.folio.core.designsystem.components.SegmentedControl
+import app.folio.core.designsystem.components.centeredMaxWidth
 import app.folio.core.designsystem.components.glass
+import app.folio.core.designsystem.components.horizontalSafePadding
 import app.folio.core.opds.CatalogEntry
 import app.folio.core.opds.Facet
 import app.folio.core.opds.FacetGroup
@@ -108,52 +114,55 @@ fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (
 
     val signIn = remember(vm) { { vm.signInRequested = true } }
     CompositionLocalProvider(LocalCoverLoader provides loader, LocalSignIn provides signIn) {
-        if (top != null) {
-            FeedScreen(vm, top, byLink, contentPadding)
-        } else {
-            LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
-                item(key = "header") {
-                    SectionBand(first = true) {
-                        LargeTitleHeader(stringResource(R.string.catalog_title)) {
-                            DownloadsButton(downloads) { downloadsOpen = true }
-                            MoreMenu(vm, onCatalogs = { catalogsOpen = true })
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val twoColumnSections = AdaptiveMath.shelfColumns(maxWidth.value) == 2
+            if (top != null) {
+                FeedScreen(vm, top, byLink, contentPadding)
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
+                    item(key = "header") {
+                        SectionBand(first = true) {
+                            LargeTitleHeader(stringResource(R.string.catalog_title)) {
+                                DownloadsButton(downloads) { downloadsOpen = true }
+                                MoreMenu(vm, onCatalogs = { catalogsOpen = true })
+                            }
+                            CatalogSwitcher(vm, onOpen = { catalogsOpen = true })
+                            if (vm.bookSearch != null || vm.results != null) {
+                                SearchField(
+                                    vm,
+                                    active = searchActive,
+                                    onActivate = { searchActive = true },
+                                    onCancel = {
+                                        searchActive = false
+                                        vm.closeSearch()
+                                        focus.clearFocus()
+                                    },
+                                    onSearch = { focus.clearFocus(); vm.search() },
+                                )
+                            }
+                            val results = vm.results
+                            if (results?.authors != null) {
+                                SegmentedControl(
+                                    options = listOf(
+                                        stringResource(R.string.catalog_scope_all),
+                                        stringResource(R.string.catalog_scope_books),
+                                        stringResource(R.string.catalog_scope_authors),
+                                    ),
+                                    selected = results.scope.ordinal,
+                                    onSelect = { vm.setScope(SearchScope.entries[it]) },
+                                    modifier = Modifier.horizontalSafePadding().widthIn(max = AdaptiveWidth.SearchBar).padding(start = 21.dp, end = 21.dp, top = 12.dp),
+                                )
+                            }
+                            Spacer(Modifier.height(if (searchActive || results != null) 8.dp else 20.dp))
                         }
-                        CatalogSwitcher(vm, onOpen = { catalogsOpen = true })
-                        if (vm.bookSearch != null || vm.results != null) {
-                            SearchField(
-                                vm,
-                                active = searchActive,
-                                onActivate = { searchActive = true },
-                                onCancel = {
-                                    searchActive = false
-                                    vm.closeSearch()
-                                    focus.clearFocus()
-                                },
-                                onSearch = { focus.clearFocus(); vm.search() },
-                            )
-                        }
-                        val results = vm.results
-                        if (results?.authors != null) {
-                            SegmentedControl(
-                                options = listOf(
-                                    stringResource(R.string.catalog_scope_all),
-                                    stringResource(R.string.catalog_scope_books),
-                                    stringResource(R.string.catalog_scope_authors),
-                                ),
-                                selected = results.scope.ordinal,
-                                onSelect = { vm.setScope(SearchScope.entries[it]) },
-                                modifier = Modifier.padding(start = 21.dp, end = 21.dp, top = 12.dp),
-                            )
-                        }
-                        Spacer(Modifier.height(if (searchActive || results != null) 8.dp else 20.dp))
                     }
-                }
-                val results = vm.results
-                when {
-                    results != null -> searchResults(vm, results, byLink)
-                    searchActive -> recentSearches(vm, onPick = { focus.clearFocus(); vm.search(it) })
-                    vm.catalog == null -> item(key = "no-catalog") { NoCatalogBlock(onAdd = { catalogsOpen = true }) }
-                    else -> homeSections(vm, byLink, onCatalogs = { catalogsOpen = true })
+                    val results = vm.results
+                    when {
+                        results != null -> searchResults(vm, results, byLink)
+                        searchActive -> recentSearches(vm, onPick = { focus.clearFocus(); vm.search(it) })
+                        vm.catalog == null -> item(key = "no-catalog") { NoCatalogBlock(onAdd = { catalogsOpen = true }) }
+                        else -> homeSections(vm, byLink, twoColumnSections, onCatalogs = { catalogsOpen = true })
+                    }
                 }
             }
         }
@@ -176,31 +185,40 @@ fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (
 private fun FeedScreen(vm: CatalogViewModel, feed: Feed, downloads: Map<String, DownloadItem>, contentPadding: PaddingValues) {
     val c = Folio.colors
     LazyColumn(
-        Modifier.fillMaxSize().background(c.background),
+        Modifier.fillMaxSize().background(c.background).horizontalSafePadding(),
         state = feed.list,
         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
     ) {
         item(key = "header") {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.catalog_back), { vm.back() })
-                Spacer(Modifier.weight(1f))
-                FolderMenu(vm, feed)
+            Column(Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) {
+                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.catalog_back), { vm.back() })
+                    Spacer(Modifier.weight(1f))
+                    FolderMenu(vm, feed)
+                }
+                Text(
+                    feed.title,
+                    style = if (feed.title.length <= 22) FolioType.largeTitle else FolioType.section,
+                    color = c.label,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 4.dp, bottom = 12.dp),
+                )
             }
-            Text(
-                feed.title,
-                style = if (feed.title.length <= 22) FolioType.largeTitle else FolioType.section,
-                color = c.label,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 4.dp, bottom = 12.dp),
-            )
         }
-        feed.page?.facets?.takeIf { it.isNotEmpty() }?.let { groups -> item(key = "facets") { FacetRow(groups, vm::openFacet) } }
+        feed.page?.facets?.takeIf { it.isNotEmpty() }?.let { groups ->
+            item(key = "facets") { FacetRow(groups, vm::openFacet, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) }
+        }
         feedItems(feed, downloads, onOpen = vm::open, onMore = { vm.more(feed) }, onRetry = { vm.retry(feed) })
     }
 }
 
-private fun LazyListScope.homeSections(vm: CatalogViewModel, downloads: Map<String, DownloadItem>, onCatalogs: () -> Unit) {
+private fun LazyListScope.homeSections(
+    vm: CatalogViewModel,
+    downloads: Map<String, DownloadItem>,
+    twoColumns: Boolean,
+    onCatalogs: () -> Unit,
+) {
     vm.newBooks?.let { feed ->
         item(key = "new") {
             SectionBand {
@@ -234,14 +252,34 @@ private fun LazyListScope.homeSections(vm: CatalogViewModel, downloads: Map<Stri
                 root.page == null -> LoadingBlock()
                 sections.isEmpty() && books.isEmpty() -> EmptyBlock(stringResource(R.string.catalog_empty_folder), null)
                 else -> {
-                    sections.forEach { entry -> FolderRow(entry, { vm.open(entry) }, divider = entry !== sections.last() || books.isNotEmpty()) }
+                    if (twoColumns) {
+                        Column(Modifier.fillMaxWidth().horizontalSafePadding()) {
+                            val rows = sections.chunked(2)
+                            rows.forEachIndexed { rowIndex, pair ->
+                                val showDivider = rowIndex < rows.lastIndex || books.isNotEmpty()
+                                Row(Modifier.fillMaxWidth()) {
+                                    FolderRow(pair[0], { vm.open(pair[0]) }, Modifier.weight(1f), divider = showDivider)
+                                    val second = pair.getOrNull(1)
+                                    if (second != null) {
+                                        FolderRow(second, { vm.open(second) }, Modifier.weight(1f), divider = showDivider)
+                                    } else {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        sections.forEach { entry ->
+                            FolderRow(entry, { vm.open(entry) }, Modifier.horizontalSafePadding(), divider = entry !== sections.last() || books.isNotEmpty())
+                        }
+                    }
                     // A root that lists books itself (Gutenberg) opens them like a folder does.
                     if (books.isNotEmpty()) {
                         val title = root.page?.title.orEmpty().ifBlank { vm.catalog?.title.orEmpty() }
                         Text(
                             stringResource(R.string.catalog_root_books, books.size),
                             style = FolioType.body, color = Folio.colors.label,
-                            modifier = Modifier.fillMaxWidth().clickable { vm.openShelf(root, title) }.padding(horizontal = 32.dp, vertical = 14.dp),
+                            modifier = Modifier.fillMaxWidth().horizontalSafePadding().clickable { vm.openShelf(root, title) }.padding(horizontal = 32.dp, vertical = 14.dp),
                         )
                     }
                 }
@@ -250,7 +288,7 @@ private fun LazyListScope.homeSections(vm: CatalogViewModel, downloads: Map<Stri
                 stringResource(R.string.catalog_source_footer, vm.catalog?.host.orEmpty()),
                 style = FolioType.footnote,
                 color = Folio.colors.secondaryLabel,
-                modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 20.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onCatalogs),
+                modifier = Modifier.horizontalSafePadding().padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 20.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onCatalogs),
             )
         }
     }
@@ -271,12 +309,17 @@ private fun BooksShelf(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
             contentPadding = PaddingValues(horizontal = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             userScrollEnabled = false,
+            modifier = Modifier.horizontalSafePadding(),
         ) {
             items(5) {
                 Box(Modifier.width(112.dp).aspectRatio(COVER_ASPECT).clip(RoundedCornerShape(2.dp)).background(c.fill))
             }
         }
-        else -> LazyRow(contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        else -> LazyRow(
+            contentPadding = PaddingValues(horizontal = 32.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.horizontalSafePadding(),
+        ) {
             items(books, key = { it.id }) { entry ->
                 Column(Modifier.width(112.dp).clip(RoundedCornerShape(4.dp)).clickable { vm.open(entry) }) {
                     Box(contentAlignment = Alignment.BottomEnd) {
@@ -297,7 +340,7 @@ private fun BooksShelf(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
 @Composable
 private fun SearchField(vm: CatalogViewModel, active: Boolean, onActivate: () -> Unit, onCancel: () -> Unit, onSearch: () -> Unit) {
     val c = Folio.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = 21.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.horizontalSafePadding().widthIn(max = AdaptiveWidth.SearchBar).fillMaxWidth().padding(horizontal = 21.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).height(48.dp).glass(CircleShape, elevation = 2.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -346,7 +389,7 @@ private fun LazyListScope.recentSearches(vm: CatalogViewModel, onPick: (String) 
             EmptyBlock(stringResource(R.string.catalog_search_tip_title), stringResource(R.string.catalog_search_tip))
             return@item
         }
-        Column {
+        Column(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog)) {
             Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 24.dp, top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.catalog_search_recent), style = FolioType.sheetTitle, color = c.label, modifier = Modifier.weight(1f))
                 Text(
@@ -409,11 +452,14 @@ private fun LazyListScope.searchResults(vm: CatalogViewModel, results: SearchRes
                             val more = ranked.size > AUTHORS_PREVIEW || authors.page?.next != null
                             SectionTitle(
                                 stringResource(R.string.catalog_scope_authors),
+                                Modifier.centeredMaxWidth(AdaptiveWidth.Catalog),
                                 onClick = if (more) ({ vm.setScope(SearchScope.Authors) }) else null,
                             )
                         }
                         val preview = ranked.take(AUTHORS_PREVIEW)
-                        items(preview, key = { "a-" + it.id }) { entry -> FolderRow(entry, { vm.open(entry) }, divider = entry !== preview.last()) }
+                        items(preview, key = { "a-" + it.id }) { entry ->
+                            FolderRow(entry, { vm.open(entry) }, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog), divider = entry !== preview.last())
+                        }
                     }
                     when {
                         books.page == null && books.error == null -> item(key = "books-loading") {
@@ -421,7 +467,7 @@ private fun LazyListScope.searchResults(vm: CatalogViewModel, results: SearchRes
                         }
                         books.page == null -> item(key = "books-error") { ErrorBlock(books.error, onRetry = { vm.retry(books) }) }
                         bookEntries.isNotEmpty() || books.page?.next != null -> {
-                            item(key = "books-title") { SectionTitle(stringResource(R.string.catalog_scope_books)) }
+                            item(key = "books-title") { SectionTitle(stringResource(R.string.catalog_scope_books), Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) }
                             feedItems(books, downloads, vm::open, { vm.more(books) }, { vm.retry(books) })
                         }
                     }
@@ -478,7 +524,7 @@ private fun CatalogSwitcher(vm: CatalogViewModel, onOpen: () -> Unit) {
     val saved by vm.catalogs.collectAsStateWithLifecycle()
     val favorites = saved.filter { it.favorite }
     var menu by remember { mutableStateOf(false) }
-    Box(Modifier.padding(start = 26.dp, bottom = 12.dp)) {
+    Box(Modifier.horizontalSafePadding().padding(start = 26.dp, bottom = 12.dp)) {
         Row(
             Modifier.clip(RoundedCornerShape(10.dp)).clickable { if (favorites.isEmpty()) onOpen() else menu = true }.padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -499,9 +545,9 @@ private fun CatalogSwitcher(vm: CatalogViewModel, onOpen: () -> Unit) {
 
 /** Feed-level filters as capsules; the active one is filled. */
 @Composable
-private fun FacetRow(groups: List<FacetGroup>, onPick: (Facet) -> Unit) {
+private fun FacetRow(groups: List<FacetGroup>, onPick: (Facet) -> Unit, modifier: Modifier = Modifier) {
     val c = Folio.colors
-    Column(Modifier.padding(bottom = 8.dp)) {
+    Column(modifier.horizontalSafePadding().padding(bottom = 8.dp)) {
         groups.forEach { group ->
             if (group.title.isNotBlank()) {
                 Text(group.title, style = FolioType.footnote, color = c.secondaryLabel, modifier = Modifier.padding(start = 32.dp, top = 6.dp, bottom = 6.dp))

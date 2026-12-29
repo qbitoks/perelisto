@@ -1,6 +1,9 @@
 package app.folio.feature.reader
 
+import android.view.WindowManager
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,8 +20,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -32,8 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveMath
 import app.folio.core.designsystem.components.CapsuleButton
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.GroupedCard
@@ -69,8 +79,53 @@ internal fun ReaderPositionSheet(vm: ReaderViewModel, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(
         usePlatformDefaultWidth = false, dismissOnClickOutside = false, decorFitsSystemWindows = false,
     )) {
-        Surface(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding(),
-            shape = RoundedCornerShape(topStart = 23.dp, topEnd = 23.dp), color = c.groupedBackground) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        LaunchedEffect(window) {
+            window?.let {
+                it.setDimAmount(0f)
+                it.attributes = it.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
+            }
+        }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val density = LocalDensity.current
+            val layoutDirection = LocalLayoutDirection.current
+            val horizontalInsets = WindowInsets.displayCutout.union(WindowInsets.navigationBars)
+            val safeHorizontal = with(density) {
+                (horizontalInsets.getLeft(density, layoutDirection) + horizontalInsets.getRight(density, layoutDirection)).toDp()
+            }
+            val availableWidth = (maxWidth - safeHorizontal).coerceAtLeast(0.dp)
+            val tablet = AdaptiveMath.isTablet(availableWidth.value)
+            val sheetWidth = AdaptiveMath.sheetWidth(availableWidth.value).dp
+            val sheetLeftPx = with(density) { ((maxWidth - sheetWidth) / 2).toPx() }
+            val sheetRightPx = with(density) { ((maxWidth + sheetWidth) / 2).toPx() }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(if (tablet) Color.Black.copy(alpha = 0.32f) else Color.Transparent)
+                    .then(
+                        if (tablet) {
+                            Modifier.pointerInput(sheetLeftPx, sheetRightPx) {
+                                detectTapGestures { pos ->
+                                    if (pos.x < sheetLeftPx || pos.x > sheetRightPx) onDismiss()
+                                }
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
+            )
+            Surface(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .width(sheetWidth)
+                    .fillMaxHeight()
+                    .statusBarsPadding()
+                    .padding(top = if (tablet) 24.dp else 0.dp)
+                    .navigationBarsPadding()
+                    .imePadding(),
+                shape = RoundedCornerShape(topStart = 23.dp, topEnd = 23.dp),
+                color = c.groupedBackground,
+            ) {
             Column(Modifier.fillMaxSize()) {
                 SheetHeader(stringResource(R.string.reader_position_title), trailing = {
                     CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
@@ -133,6 +188,7 @@ internal fun ReaderPositionSheet(vm: ReaderViewModel, onDismiss: () -> Unit) {
                         }
                     }
                 }
+            }
             }
         }
     }

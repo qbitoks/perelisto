@@ -36,7 +36,7 @@ internal fun lineLabelHeight(look: LineLook): Dp {
 
 @Composable
 internal fun ReaderLineBlock(top: Boolean, look: LineLook, margin: Dp, modifier: Modifier = Modifier,
-                             content: @Composable () -> Unit) {
+                             endMargin: Dp = margin, content: @Composable () -> Unit) {
     val geometry = lineBlockGeometry(look.layout, lineLabelHeight(look))
     Box(modifier.fillMaxWidth().height(geometry.height)) {
         val labelAlignment = if (top) Alignment.TopCenter else Alignment.BottomCenter
@@ -45,13 +45,13 @@ internal fun ReaderLineBlock(top: Boolean, look: LineLook, margin: Dp, modifier:
             bottom = if (top) 0.dp else geometry.labelOffset,
         )) { content() }
         if (look.layout.rule) LineRule(look.ruleColor,
-            Modifier.align(if (top) Alignment.BottomCenter else Alignment.TopCenter).padding(horizontal = margin))
+            Modifier.align(if (top) Alignment.BottomCenter else Alignment.TopCenter).padding(start = margin, end = endMargin))
     }
 }
 
 @Composable
-internal fun BlockTitle(title: String, look: LineLook, margin: Dp) {
+internal fun BlockTitle(title: String, look: LineLook, startMargin: Dp, endMargin: Dp = startMargin) {
     Text(look.text(title), style = look.style, textAlign = look.textAlign,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = margin))
+        modifier = Modifier.fillMaxWidth().padding(start = startMargin, end = endMargin))
 }

@@ -47,10 +47,13 @@ import app.folio.core.data.settings.Appearance
 import app.folio.core.data.settings.SettingsRepository
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.GroupHeader
 import app.folio.core.designsystem.components.GroupedCard
 import app.folio.core.designsystem.components.GroupedRow
+import app.folio.core.designsystem.components.centeredMaxWidth
+import app.folio.core.designsystem.components.horizontalSafePadding
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -131,18 +134,20 @@ fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: Settin
             .navigationBarsPadding()
             .padding(bottom = 32.dp),
     ) {
-        Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.settings_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+        Column(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Settings)) {
+            Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.settings_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+            }
+            Text(stringResource(R.string.settings_title), style = FolioType.largeTitle, color = c.label, modifier = Modifier.padding(start = 32.dp, top = 4.dp, bottom = 4.dp))
+            AppearanceGroup(vm)
+            GroupHeader(stringResource(R.string.settings_reading_header))
+            GroupedCard {
+                GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Rounded.TextFields, chevron = true, showDivider = false, onClick = onReadingSettings)
+            }
+            UpdateGroup(vm)
+            ModulesGroup(vm)
+            AboutGroup()
         }
-        Text(stringResource(R.string.settings_title), style = FolioType.largeTitle, color = c.label, modifier = Modifier.padding(start = 32.dp, top = 4.dp, bottom = 4.dp))
-        AppearanceGroup(vm)
-        GroupHeader(stringResource(R.string.settings_reading_header))
-        GroupedCard {
-            GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Rounded.TextFields, chevron = true, showDivider = false, onClick = onReadingSettings)
-        }
-        UpdateGroup(vm)
-        ModulesGroup(vm)
-        AboutGroup()
     }
 }
 

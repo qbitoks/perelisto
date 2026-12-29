@@ -74,33 +74,38 @@ internal fun BoxScope.ReaderChrome(
     var topPanelHeight by remember { mutableStateOf(layout.topInset + 80.dp) }
     val scroll = settings.pageTurn == PageTurn.Scroll
     val footer = settings.shownFooter
-    val margin = layout.padding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
+    val startMargin = layout.startMargin
+    val endMargin = layout.endMargin
     val headerLook = headerLook(settings, palette)
     val footerLook = footerLook(settings, palette)
     val footerAlpha by animateFloatAsState(if (controls.chromeVisible) 0f else 1f, tween(150), label = "scrollFooter")
     val headerAlpha by animateFloatAsState(if (marks) 0f else 1f, tween(150), label = "scrollTitle")
 
     if (scroll) headerText(settings.header, state.title, state.chapterTitle)?.let { title ->
-        ReaderLineBlock(true, headerLook, margin,
-            Modifier.align(Alignment.TopCenter).padding(top = layout.topInset).alpha(headerAlpha)) {
-            BlockTitle(title, headerLook, headerLook.titleMargin(24.dp, margin))
+        ReaderLineBlock(true, headerLook, startMargin,
+            Modifier.align(Alignment.TopCenter).padding(top = layout.topInset).alpha(headerAlpha), endMargin = endMargin) {
+            BlockTitle(
+                title, headerLook,
+                startMargin = headerLook.titleMargin(maxOf(24.dp, layout.startColumnEdge), startMargin),
+                endMargin = headerLook.titleMargin(maxOf(24.dp, layout.endColumnEdge), endMargin),
+            )
         }
     }
     if (scroll && !footer.isEmpty) {
-        ReaderLineBlock(false, footerLook, margin,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = layout.bottomInset).alpha(footerAlpha)) {
+        ReaderLineBlock(false, footerLook, startMargin,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = layout.bottomInset).alpha(footerAlpha), endMargin = endMargin) {
             PageFooterBar(
                 center = footerLook.text(footerCenter(footer, state.globalPage, state.totalPages, state.progress,
                     state.pagesLeftInChapter.takeIf { state.page != null }, footerWords, readerChromeSeparator(settings.chromeStyles.footer))),
                 clock = clock, battery = battery, palette = palette,
-                modifier = Modifier.padding(horizontal = margin), textStyle = footerLook.style,
+                modifier = Modifier.padding(start = startMargin, end = endMargin), textStyle = footerLook.style,
                 spread = footerLook.layout.align == LineAlign.Spread, onCenterTap = onFooterTap,
             )
         }
     }
     // Paged mode draws the ribbon on each page (ReaderPages); scroll has no page to carry it.
     if (scroll && state.bookmarked && !controls.chromeVisible) {
-        BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = 16.dp)) { vm.toggleBookmark() }
+        BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = maxOf(16.dp, layout.endColumnEdge))) { vm.toggleBookmark() }
     }
     AnimatedVisibility(controls.chromeVisible, Modifier.align(Alignment.TopCenter)
         .onSizeChanged { topPanelHeight = with(density) { it.height.toDp() } }, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
@@ -121,12 +126,21 @@ private fun shareBook(context: Context, vm: ReaderViewModel) {
 
 /** Title belongs to the page, so it moves with the page turn. */
 @Composable
-internal fun PageTitle(title: String, palette: ReaderPalette, modifier: Modifier, margin: Dp, look: LineLook) {
+internal fun PageTitle(
+    title: String,
+    palette: ReaderPalette,
+    modifier: Modifier,
+    startMargin: Dp,
+    endMargin: Dp = startMargin,
+    ruleStart: Dp = startMargin,
+    ruleEnd: Dp = endMargin,
+    look: LineLook,
+) {
     val height = with(LocalDensity.current) { look.style.lineHeight.toDp() } + 16.dp
     Box(modifier.fillMaxWidth().height(height.coerceAtLeast(32.dp)), contentAlignment = look.alignment) {
         Text(title, style = look.style, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            textAlign = look.textAlign, modifier = Modifier.padding(horizontal = margin))
-        if (look.layout.rule) LineRule(look.ruleColor, Modifier.align(Alignment.BottomCenter).padding(horizontal = margin))
+            textAlign = look.textAlign, modifier = Modifier.padding(start = startMargin, end = endMargin))
+        if (look.layout.rule) LineRule(look.ruleColor, Modifier.align(Alignment.BottomCenter).padding(start = ruleStart, end = ruleEnd))
     }
 }
 

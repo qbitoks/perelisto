@@ -34,6 +34,7 @@ fun LargeTitleHeader(title: String, modifier: Modifier = Modifier, trailing: @Co
         modifier
             .fillMaxWidth()
             .statusBarsPadding()
+            .horizontalSafePadding()
             .padding(start = 32.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -45,7 +46,7 @@ fun LargeTitleHeader(title: String, modifier: Modifier = Modifier, trailing: @Co
 /** Serif section header; with [onClick] it gets a grey chevron and becomes a link («Хочу прочесть ›»). */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, subtitle: String? = null, onClick: (() -> Unit)? = null) {
-    Column(modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 14.dp)) {
+    Column(modifier.horizontalSafePadding().padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 14.dp)) {
         Row(
             (if (onClick != null) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick) else Modifier),
             verticalAlignment = Alignment.CenterVertically,

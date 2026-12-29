@@ -23,7 +23,10 @@ import androidx.compose.ui.unit.dp
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.ReaderPalette
+import app.folio.core.designsystem.components.AdaptiveWidth
+import app.folio.core.designsystem.components.centeredMaxWidth
 import app.folio.core.designsystem.components.glass
+import app.folio.core.designsystem.components.horizontalSafePadding
 
 /** Consume blank panel taps so they cannot reach the reading surface below. */
 internal fun Modifier.readerPanelInput(): Modifier = pointerInput(Unit) { detectTapGestures { } }
@@ -33,21 +36,24 @@ internal fun ReaderTopBar(
     title: String, author: String, palette: ReaderPalette, topInset: Dp,
     onClose: () -> Unit, onShare: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().glass(RectangleShape, tint = palette.background.copy(alpha = 0.92f))
-        .readerPanelInput().padding(top = topInset).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        val shareDescription = stringResource(R.string.reader_share)
-        Column(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = shareDescription, onClick = onShare)
-            .semantics { contentDescription = "$title. $author. $shareDescription" }
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
-            Text(title, style = FolioType.headline, color = Folio.colors.label,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (author.isNotBlank()) Text(author, style = FolioType.subheadline, color = Folio.colors.secondaryLabel,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Box(Modifier.fillMaxWidth().glass(RectangleShape, tint = palette.background.copy(alpha = 0.92f))
+        .readerPanelInput().padding(top = topInset)) {
+        Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val shareDescription = stringResource(R.string.reader_share)
+            Column(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = shareDescription, onClick = onShare)
+                .semantics { contentDescription = "$title. $author. $shareDescription" }
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
+                Text(title, style = FolioType.headline, color = Folio.colors.label,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (author.isNotBlank()) Text(author, style = FolioType.subheadline, color = Folio.colors.secondaryLabel,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            RoundButton(Icons.Rounded.Close, stringResource(R.string.reader_close),
+                palette.menuCapsule(), Folio.colors.label, size = 48.dp, onClick = onClose)
         }
-        RoundButton(Icons.Rounded.Close, stringResource(R.string.reader_close),
-            palette.menuCapsule(), Folio.colors.label, size = 48.dp, onClick = onClose)
     }
 }

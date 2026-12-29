@@ -40,7 +40,10 @@ import app.folio.core.data.settings.ReaderSettings
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.ReaderPalette
+import app.folio.core.designsystem.components.AdaptiveWidth
+import app.folio.core.designsystem.components.centeredMaxWidth
 import app.folio.core.designsystem.components.glass
+import app.folio.core.designsystem.components.horizontalSafePadding
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -63,7 +66,8 @@ internal fun ReaderNavigationPanel(
     Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).glass(RectangleShape, tint = palette.background.copy(alpha = 0.94f))
         .readerPanelInput().padding(bottom = bottomInset)) {
         HorizontalDivider(color = palette.text.copy(alpha = 0.12f), thickness = 0.5.dp)
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState(), overscrollEffect = null).padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState(), overscrollEffect = null)
+            .horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome).padding(horizontal = 16.dp)) {
             Row(Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
                 .clickable(role = Role.Button) { controls.sheet = ReaderSheet.Contents }
                 .padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
@@ -92,8 +96,9 @@ internal fun ReaderNavigationPanel(
                 contentDescription = progressDescription, modifier = Modifier.padding(horizontal = 8.dp))
             ReaderHistoryProgress(vm, percent, Modifier.padding(horizontal = 8.dp), onPosition = { controls.sheet = ReaderSheet.Position })
         }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = if (compact) 0.dp else 4.dp, bottom = if (compact) 0.dp else 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome)
+            .padding(horizontal = 24.dp).padding(top = if (compact) 0.dp else 4.dp, bottom = if (compact) 0.dp else 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween) {
                 NavigationAction(Icons.Rounded.EditNote, stringResource(R.string.reader_fragments),
                     badge = fragments, modifier = Modifier.weight(1f)) { controls.sheet = ReaderSheet.Bookmarks }
                 NavigationAction(if (state.bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,

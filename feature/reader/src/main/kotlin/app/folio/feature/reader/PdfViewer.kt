@@ -59,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.folio.core.data.modules.InstallState
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CircleButton
+import app.folio.core.designsystem.components.centeredMaxWidth
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -99,7 +101,7 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
         val scope = rememberCoroutineScope()
         AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.centeredMaxWidth(AdaptiveWidth.ReaderChrome), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         kind.title, color = Color.White, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
@@ -107,7 +109,7 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
                     CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
                 }
                 Column(
-                    Modifier.fillMaxWidth().background(Color(0xCC1C1C1E), RoundedCornerShape(20.dp))
+                    Modifier.centeredMaxWidth(AdaptiveWidth.ReaderChrome).background(Color(0xCC1C1C1E), RoundedCornerShape(20.dp))
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

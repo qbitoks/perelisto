@@ -271,6 +271,7 @@ class ReaderViewModel @Inject constructor(
     }
 
     fun onViewport(v: Viewport) {
+        if (v.width <= 0 || v.height <= 0) return
         viewport.value = v
     }
 

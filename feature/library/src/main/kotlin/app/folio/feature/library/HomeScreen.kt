@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -52,11 +53,14 @@ import app.folio.core.designsystem.BookTransition
 import app.folio.core.designsystem.bookTransition
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.LargeTitleHeader
 import app.folio.core.designsystem.components.SectionTitle
 import app.folio.core.designsystem.components.SectionBand
 import app.folio.core.designsystem.components.CapsuleButton
+import app.folio.core.designsystem.components.centeredMaxWidth
+import app.folio.core.designsystem.components.horizontalSafePadding
 
 /**
  * «Главная» (guideline § 4): sections sit on bands with a vertical gradient, which is what
@@ -83,13 +87,13 @@ fun HomeScreen(
         item {
             SectionBand(first = true) {
                 LargeTitleHeader(stringResource(R.string.home_title)) { SettingsButton(onSettings) }
-                AppUpdateCard(Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp))
+                AppUpdateCard(Modifier.horizontalSafePadding().widthIn(max = AdaptiveWidth.List).padding(start = 32.dp, end = 32.dp, bottom = 16.dp))
                 if (home.continueReading.isNotEmpty()) {
                     SectionTitle(stringResource(R.string.home_continue), Modifier.padding(top = 0.dp))
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 32.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(bottom = 28.dp),
+                        modifier = Modifier.horizontalSafePadding().padding(bottom = 28.dp),
                     ) {
                         items(home.continueReading, key = { it.id }) { item ->
                             BookCard(vm, item, MenuContext.Continue, onOpen, onAddToCollection)
@@ -107,7 +111,7 @@ fun HomeScreen(
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 32.dp),
                         horizontalArrangement = Arrangement.spacedBy(17.dp),
-                        modifier = Modifier.padding(bottom = 28.dp),
+                        modifier = Modifier.horizontalSafePadding().padding(bottom = 28.dp),
                     ) {
                         items(home.wantToRead, key = { it.id }) { item ->
                             Column(Modifier.width(156.dp)) {
@@ -139,7 +143,7 @@ fun HomeScreen(
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 32.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(bottom = 28.dp),
+                        modifier = Modifier.horizontalSafePadding().padding(bottom = 28.dp),
                     ) {
                         items(home.previous, key = { it.id }) { item ->
                             BookCard(vm, item, MenuContext.Library, onOpen, onAddToCollection)
@@ -239,9 +243,9 @@ private fun CardBackdrop(item: BookItem) {
 private fun EmptyLibrary(contentPadding: PaddingValues, onAddBooks: () -> Unit, onSettings: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(bottom = contentPadding.calculateBottomPadding())) {
         LargeTitleHeader(stringResource(R.string.home_title)) { SettingsButton(onSettings) }
-        AppUpdateCard(Modifier.padding(horizontal = 32.dp))
+        AppUpdateCard(Modifier.horizontalSafePadding().widthIn(max = AdaptiveWidth.List).padding(horizontal = 32.dp))
         Column(
-            Modifier.fillMaxSize().padding(32.dp),
+            Modifier.fillMaxSize().horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Settings).padding(32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

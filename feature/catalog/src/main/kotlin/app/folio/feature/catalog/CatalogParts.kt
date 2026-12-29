@@ -62,7 +62,9 @@ import app.folio.core.data.db.DownloadState
 import app.folio.core.designsystem.BookCover
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CapsuleButton
+import app.folio.core.designsystem.components.centeredMaxWidth
 import app.folio.core.opds.CatalogEntry
 import java.io.File
 
@@ -161,11 +163,11 @@ private val bookCount = Regex("""^\d+ (книг|book)""", RegexOption.IGNORE_CAS
  * («12 книг») under the title. Plain row with an inset divider, as in the library lists.
  */
 @Composable
-internal fun FolderRow(entry: CatalogEntry, onClick: () -> Unit, divider: Boolean = true) {
+internal fun FolderRow(entry: CatalogEntry, onClick: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = true) {
     val c = Folio.colors
     val author = entry.cover != null || bookCount.containsMatchIn(entry.summary)
     val subtitle = entry.summary.lineSequence().firstOrNull()?.takeIf { it.length <= 60 }
-    Column {
+    Column(modifier) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 32.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -185,9 +187,9 @@ internal fun FolderRow(entry: CatalogEntry, onClick: () -> Unit, divider: Boolea
 
 /** A book in a feed: small cover, title, author, formats/year/size and its download state. */
 @Composable
-internal fun BookRow(entry: CatalogEntry, downloads: Map<String, DownloadItem>, onClick: () -> Unit) {
+internal fun BookRow(entry: CatalogEntry, downloads: Map<String, DownloadItem>, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Folio.colors
-    Column {
+    Column(modifier) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 32.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -304,9 +306,9 @@ internal fun LazyListScope.feedItems(
     if (shown.isEmpty() && feed.page?.next == null) {
         item(key = "empty") { EmptyBlock(stringResource(R.string.catalog_empty_folder), null) }
     }
-    items(folders, key = { "f-" + it.id }) { entry -> FolderRow(entry, { onOpen(entry) }, divider = entry !== folders.last()) }
+    items(folders, key = { "f-" + it.id }) { entry -> FolderRow(entry, { onOpen(entry) }, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog), divider = entry !== folders.last()) }
     if (folders.isNotEmpty() && books.isNotEmpty()) item(key = "gap") { Spacer(Modifier.height(16.dp)) }
-    items(books, key = { "b-" + it.id }) { entry -> BookRow(entry, downloads) { onOpen(entry) } }
+    items(books, key = { "b-" + it.id }) { entry -> BookRow(entry, downloads, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) { onOpen(entry) } }
     when {
         feed.loadingMore -> item(key = "more") { LoadingBlock() }
         feed.error != null -> item(key = "more-error") { ErrorBlock(feed.error, onRetry = onMore) }

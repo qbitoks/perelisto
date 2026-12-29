@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,14 +18,18 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +58,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -91,10 +97,12 @@ fun FolioSheet(
     contentColor: Color = Folio.colors.label,
     scrimColor: Color = Color.Black.copy(alpha = 0.32f),
     handle: Boolean = false,
+    wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val motion = remember { SheetMotion(scope, density) }
     SideEffect { motion.onHidden = onDismiss }
     Dialog(onDismissRequest = { motion.hide() }, properties = DialogProperties(
@@ -110,13 +118,41 @@ fun FolioSheet(
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val total = constraints.maxHeight.toFloat()
-            val full = WindowInsets.statusBars.getTop(density).toFloat()
+            val horizontalInsets = WindowInsets.displayCutout.union(WindowInsets.navigationBars)
+            val safeHorizontal = with(density) {
+                (horizontalInsets.getLeft(density, layoutDirection) + horizontalInsets.getRight(density, layoutDirection)).toDp()
+            }
+            val availableWidth = (maxWidth - safeHorizontal).coerceAtLeast(0.dp)
+            val tablet = AdaptiveMath.isTablet(availableWidth.value)
+            val sheetWidth = AdaptiveMath.sheetWidth(availableWidth.value, wide).dp
+            val statusTop = WindowInsets.statusBars.getTop(density).toFloat()
+            val full = if (tablet) max(statusTop, with(density) { 24.dp.toPx() }) else statusTop
             SideEffect { motion.layout(full, total) }
-            Box(Modifier.fillMaxSize().drawBehind { drawRect(scrimColor, alpha = motion.scrimFraction()) })
+            val sheetLeftPx = with(density) { ((maxWidth - sheetWidth) / 2).toPx() }
+            val sheetRightPx = with(density) { ((maxWidth + sheetWidth) / 2).toPx() }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .drawBehind { drawRect(scrimColor, alpha = motion.scrimFraction()) }
+                    .then(
+                        if (tablet) {
+                            Modifier.pointerInput(sheetLeftPx, sheetRightPx) {
+                                detectTapGestures { pos ->
+                                    if (pos.x < sheetLeftPx || pos.x > sheetRightPx || pos.y < motion.visualOffset()) {
+                                        motion.hide()
+                                    }
+                                }
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
+            )
             Column(
                 modifier
+                    .align(Alignment.TopCenter)
                     .offset { IntOffset(0, motion.visualOffset().roundToInt()) }
-                    .fillMaxWidth()
+                    .width(sheetWidth)
                     .wrapContentHeight(Alignment.Top, unbounded = true)
                     .clip(SheetShape)
                     .background(containerColor)

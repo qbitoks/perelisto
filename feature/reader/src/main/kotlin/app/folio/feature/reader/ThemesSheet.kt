@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -87,7 +88,9 @@ internal fun ReadingSettingsSheet(
     val c = Folio.colors
     val settings = editor.settings
     val palette = animatedPalette(readerPalette(settings))
-    FolioSheet(onDismiss = onDismiss, containerColor = c.groupedBackground, contentColor = c.label) {
+    val config = LocalConfiguration.current
+    val wideSheet = config.screenWidthDp > config.screenHeightDp && config.screenWidthDp >= AdaptiveMath.SHELF_TWO_COLUMN_DP
+    FolioSheet(onDismiss = onDismiss, containerColor = c.groupedBackground, contentColor = c.label, wide = wideSheet) {
         if (brightness != null) {
             val window = (LocalView.current.parent as? DialogWindowProvider)?.window
             DisposableEffect(window, brightness.value) {

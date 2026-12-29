@@ -24,6 +24,25 @@ data class ReaderStyle(
     val firstLineIndent: Float = 1.5f,
 ) {
     fun horizontalMargin(width: Float): Float = width * marginPercent / 100f
+
+    /**
+     * Side margin for a reading viewport of [availableWidth] dp. Up to [maxColumnWidth] dp it matches
+     * [horizontalMargin]; on wider screens (tablets, wide landscape) the reading column is capped at
+     * [maxColumnWidth] dp and centred while [marginPercent] continues to adjust inner margins.
+     */
+    fun pageMargin(availableWidth: Float, maxColumnWidth: Float = MAX_READING_COLUMN_DP): Float {
+        if (availableWidth <= 0f) return 0f
+        val column = minOf(availableWidth, maxColumnWidth)
+        return pageOuterPadding(availableWidth, maxColumnWidth) + horizontalMargin(column)
+    }
+
+    companion object {
+        const val MAX_READING_COLUMN_DP = 700f
+
+        /** Outer desk padding on each side outside the centred [maxColumnWidth] reading column. */
+        fun pageOuterPadding(availableWidth: Float, maxColumnWidth: Float = MAX_READING_COLUMN_DP): Float =
+            ((availableWidth - maxColumnWidth) / 2f).coerceAtLeast(0f)
+    }
 }
 
 /** Resolves a [ReaderStyle.font] key to a typeface family that has real bold/italic faces. */

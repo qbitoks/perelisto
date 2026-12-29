@@ -46,9 +46,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.folio.core.designsystem.Folio
+import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.FloatingTabBar
 import app.folio.core.designsystem.components.GlassScope
 import app.folio.core.designsystem.components.TabSpec
+import app.folio.core.designsystem.components.centeredMaxWidth
+import app.folio.core.designsystem.components.horizontalSafePadding
 import app.folio.feature.library.AddToCollectionSheet
 import app.folio.feature.library.CollectionsSheet
 import app.folio.feature.library.HomeScreen
@@ -227,7 +230,7 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
                 }
             }
 
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 90.dp))
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ActionBar).padding(bottom = 90.dp))
 
             AnimatedVisibility(
                 visible = tabBarVisible,

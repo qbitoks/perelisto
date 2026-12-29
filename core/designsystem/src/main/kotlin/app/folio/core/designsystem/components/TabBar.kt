@@ -48,7 +48,8 @@ fun FloatingTabBar(
     val c = Folio.colors
     Row(
         modifier
-            .fillMaxWidth()
+            .horizontalSafePadding()
+            .centeredMaxWidth(AdaptiveWidth.TabBar)
             .navigationBarsPadding()
             .padding(start = 21.dp, end = 21.dp, bottom = 12.dp)
             .height(58.dp),

@@ -61,7 +61,8 @@ internal fun BoxScope.ReaderPages(
     val footer = settings.shownFooter
     val headerY = layout.headerY
     val footerY = layout.footerY
-    val margin = layout.padding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
+    val startMargin = layout.startMargin
+    val endMargin = layout.endMargin
     val headerLook = headerLook(settings, palette)
     val footerLook = footerLook(settings, palette)
     val guideOn = settings.guideLine && !scroll
@@ -163,12 +164,16 @@ internal fun BoxScope.ReaderPages(
                     headerText(header, state.title, page?.let { vm.chapterTitleAt(vm.chapterPositionOf(it)) })?.takeUnless { chapterStart }?.let { title ->
                         PageTitle(
                             headerLook.text(title), palette, Modifier.align(Alignment.TopCenter).padding(top = headerY).alpha(headerAlpha),
-                            headerLook.titleMargin(24.dp, margin), headerLook,
+                            startMargin = headerLook.titleMargin(maxOf(24.dp, layout.startColumnEdge), startMargin),
+                            endMargin = headerLook.titleMargin(maxOf(24.dp, layout.endColumnEdge), endMargin),
+                            ruleStart = startMargin,
+                            ruleEnd = endMargin,
+                            look = headerLook,
                         )
                     }
                     // The ribbon is on the page too, so it leaves and arrives with the page it marks.
                     if (page != null && !controls.chromeVisible && vm.isBookmarked(page, bookmarks)) {
-                        BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = 16.dp)) { vm.toggleBookmark() }
+                        BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = maxOf(16.dp, layout.endColumnEdge))) { vm.toggleBookmark() }
                     }
                     if (!footer.isEmpty && page != null) {
                         PageFooterBar(
@@ -176,7 +181,7 @@ internal fun BoxScope.ReaderPages(
                             clock = clock,
                             battery = battery,
                             palette = palette,
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(start = margin, end = margin, bottom = footerY + 12.dp).alpha(footerAlpha),
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(start = startMargin, end = endMargin, bottom = footerY + 12.dp).alpha(footerAlpha),
                             textStyle = footerLook.style,
                             spread = footerLook.layout.align == LineAlign.Spread,
                             rule = footerLook.ruleColor.takeIf { footerLook.layout.rule },
