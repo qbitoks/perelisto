@@ -4,7 +4,7 @@ status: active
 # STATE
 
 ## Current focus
-- Current version: `0.12.0`, renamed to Perelisto (`app.perelisto`, `qbitoks/perelisto`, `qbitoks/perelisto-modules`).
+- Current version: `0.13.0`, renamed to Perelisto (`app.perelisto`, `qbitoks/perelisto`, `qbitoks/perelisto-modules`).
   Work from the user's task; follow-ups below need an explicit task.
 
 ## Phone verification pending before distribution

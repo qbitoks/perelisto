@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Apk = 'app/build/outputs/apk/release/app-release.apk',
     [string]$OutDir = 'artifacts/release',
     [string]$Tag = '',
@@ -35,7 +35,7 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $destination = Join-Path $OutDir $metadata.apkName
 Copy-Item -LiteralPath $Apk -Destination $destination -Force
 $upgrade = if ($SigningKind -eq 'preview') {
-    'Подписан тем же тестовым ключом, что и предыдущие preview. Устанавливается поверх них, но библиотека версий 0.2.x не переносится: книги нужно добавить заново.'
+    'Подписан общим тестовым ключом preview. Пакет переименован в app.perelisto, поэтому Perelisto ставится отдельно от старого Folio и не переносит его данные.'
 } else {
     'Промежуточная CI-сборка с временным ключом. Для отдельной тестовой установки; не используйте для обновления ранее установленного preview APK.'
 }
@@ -44,11 +44,11 @@ $notes = @"
 
 **Файл:** ``$($metadata.apkName)``.
 
-**Для кого:** телефоны и планшеты с Android $($metadata.minimumAndroid)+ (API $($metadata.minSdk)+). Одна release-сборка для 64-битных устройств (arm64; x86_64 для эмулятора); отдельные APK для архитектур не нужны. Для технического тестирования прототипа, не для Google Play. Для iPhone/iPad, Windows и более старого Android не подходит.
+**Для кого:** телефоны и планшеты с Android $($metadata.minimumAndroid)+ (API $($metadata.minSdk)+). Одна release-сборка для 64-битных устройств (arm64; x86_64 для эмулятора); отдельные APK для архитектур не нужны. Для технического тестирования, не для Google Play. Для iPhone/iPad, Windows и более старого Android не подходит.
 
 **Установка:** разрешите установку APK приложению, которым открываете файл. $upgrade
 
-**Поддержка:** EPUB, FB2/FB2.ZIP, OPDS-каталог, библиотека с коллекциями и обложками, темы и шрифты, закладки, выделения и заметки, перелистывание «Загиб». MOBI/PDF и фоновые загрузки пока отсутствуют.
+**Поддержка:** EPUB, FB2/FB2.ZIP, MOBI/AZW, DOCX, RTF, HTML, TXT, PDF и DJVU (через модуль Perelisto Документы), OPDS-каталоги и фоновые загрузки, адаптивный интерфейс для планшетов, чтение вслух, свои шрифты, цели чтения и локальный JSON-бэкап.
 
 **Проверки:** JVM-тесты и Android lint выполняются при сборке. Подготовка Release разрешена только после установки и запуска на эмуляторе Android 15 (API 35). Физический телефон и прошивки производителей автоматически не проверяются.
 
