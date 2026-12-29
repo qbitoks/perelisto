@@ -13,7 +13,7 @@
 - «Модули» (`ModulesGroup.kt`): viewers from `ModuleInstaller.viewers` (install/update) and the PDF switch; engines stay in «Голос».
 - Add text to `values/strings.xml` and `values-ru/strings.xml`.
 - «Лицензии» (`Licenses.kt`): a new shipped library or font needs an `OpenSourceList` entry and its text in
-  `assets/licenses/`; `OpenSourceListTest` fails otherwise.
+  `feature/settings/src/main/assets/licenses/`; `OpenSourceListTest` fails otherwise.
 
 ## Commands
 - `./gradlew.bat :feature:settings:testDebugUnitTest --console=plain`

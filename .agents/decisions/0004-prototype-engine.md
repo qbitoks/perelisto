@@ -9,7 +9,7 @@ functionality and design into Perelisto and chose the prototype as the base.
 
 ## Decision
 The prototype multi-module code (Room, Hilt, own FB2/EPUB parser and layout engine) is the app.
-The old app's OPDS/HTTPS/XML code lives on as JVM module `core/opds`, used by `core/data/catalog` and
+The old app's OPDS/HTTPS/XML code lives on as JVM module `core/opds`, used by `core/data` (`catalog/`) and
 the «Каталог» tab (`feature/catalog`). Kotlin packages are `app.perelisto`;
 applicationId `app.perelisto`; minSdk stays 34.
 

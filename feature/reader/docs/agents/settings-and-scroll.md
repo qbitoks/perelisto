@@ -22,4 +22,4 @@ Detail companion to `feature/reader/AGENTS.md` and `.agents/design/reader.md`.
   (rule, gap, boundary), behaviour (chapter start); default Scroll blocks to 36 dp.
 - Keep disclosure state separate from persisted line settings; edits activate only visible legacy values.
 - In Scroll, keep each boundary in its line disclosure; use `ReaderLineBlock` geometry in reader & preview.
-- Keep the rule on the block edge; absolute gap 0 reaches it. Preserve legacy paged gaps; resolve None to Fade.
+- Keep the rule on the block edge; absolute gap 0 reaches it. Preserve legacy paged gaps; resolve None to Clip.

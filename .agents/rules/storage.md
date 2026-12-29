@@ -23,7 +23,7 @@ an update may wipe saved data.
 - Shared reader settings: `ReaderPreferences` (existing keys plus `reader_appearance`, `header_layout`,
   `footer_layout`, `guide_window` = `spread;extra;falloff`, junk → single line); visual presets stay in `ChromeStylePreferences` keys;
   `footer_under` and `header_under` (None/Clip/Fade) = what scrolling text does
-  under each line independently; resolve None to Fade in Scroll without rewriting saved values.
+  under each line independently; resolve None to Clip in Scroll without rewriting saved values.
 - Decode only current twelve-field line layouts; obsolete nine-field layouts fall back to factory defaults.
 - A book's own settings: `book_reader_<book id>`, `name=value` lines, only fields that differ from shared
   (`BookOverrides`); removed on reset/delete. Ignore obsolete separate book appearance/style keys and unknown fields.
@@ -44,10 +44,11 @@ an update may wipe saved data.
 - `files/catalog-presets.json` and `catalog.xml` `presets_checked` (before 0.9: the daily preset list) are deleted on
   start. Catalog list files for import/export: `CatalogListCodec` (`{"version":1,"catalogs":[…]}`, no sign-ins).
 - DataStore `settings` shared keys (never per-book): `volume_keys_turn` (absent = on),
-  `edge_brightness_gesture` (absent = off), `daily_goal_minutes` (absent = 15, `0` = off).
+  `pdf_in_module` (absent = on), `edge_brightness_gesture` (absent = off),
+  `daily_goal_minutes` (absent = 15, `0` = off).
 - Local JSON backup (`BackupCodec`/`BackupManager`, `{"version":1,...}`, ≤ 20 MiB): progress, custom metadata,
   bookmarks, highlights, collections, sessions and settings; excludes book binaries and catalog passwords.
-- `shared_prefs/modules.xml`: `index` (last `modules.json`), `checked` (fetch time). `cache/modules/<id>.apk` — APK
+- `shared_prefs/modules.xml`: `index_v2` (last `modules.json`), `checked_v2` (fetch time). `cache/modules/<id>.apk` — APK
   being installed, deleted after the installer answers.
 - `shared_prefs/catalog_auth.xml` (`CatalogCredentials`): catalog id → `login\n<base64 IV+AES-GCM ciphertext>`, key
   `catalog_auth` in AndroidKeyStore. Never store the password in plain text; an undecryptable one reads as absent.

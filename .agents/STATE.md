@@ -4,9 +4,12 @@ status: active
 # STATE
 
 ## Current focus
-- Current version: `0.12.0`. Work from the user's task; follow-ups below need an explicit task.
+- Current version: `0.12.0`, renamed to Perelisto (`app.perelisto`, `qbitoks/perelisto`, `qbitoks/perelisto-modules`).
+  Work from the user's task; follow-ups below need an explicit task.
 
 ## Phone verification pending before distribution
+- Perelisto rename (clean install as `app.perelisto`) + UX pass: custom fonts, scroll scrubber, MD note export,
+  `ACTION_PROCESS_TEXT`, edge brightness, Book Info, filters/series, JSON backup, Reading Goals.
 - Tablet/large-screen UI: adaptive 2–6 col library grid, 2-col shelves/catalog sections, centred sheets
   (`PerelistoSheet`/`ReaderPositionSheet`), 700 dp centred reader column, cutout insets, multi-window resize.
 - 0.12.0: DjVu (import, catalogs) opens only in Perelisto Документы 1.2.0, untried on a phone.
