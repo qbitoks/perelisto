@@ -3,9 +3,9 @@
   `feature/reader/docs/agents/settings-and-scroll.md` for settings-panel and scroll-line details.
 
 ## Entry points
-- Resolve symbols below in `feature/reader/src/main/kotlin/app/folio/feature/reader/`; search exact names first.
+- Resolve symbols below in `feature/reader/src/main/kotlin/app/perelisto/feature/reader/`; search exact names first.
 - `ReaderRoute` picks `PdfViewer` (PDF) or `ReaderScreen` — appearance, ink, lifecycle; `ReaderControls` — local UI state.
-- PDF/DjVu → Folio Документы: `ReaderKind.External` (`core/data/.../PdfModule.kt`, `app/.../ReadingProvider.kt`); else `ModuleOffer`, DjVu `NeedsModule`.
+- PDF/DjVu → Perelisto Документы: `ReaderKind.External` (`core/data/.../PdfModule.kt`, `app/.../ReadingProvider.kt`); else `ModuleOffer`, DjVu `NeedsModule`.
 - `ReaderSurface` — viewport, insets, guide geometry and layer order; `ReaderPages` — paged/scroll rendering.
 - `readerInteractions` — tap targets, tap zones, long-press selection; `ReaderSelectionOverlays` — selection, notes, palette.
 - `ReaderChrome` — overlays and page labels; `ReaderToolbar` / `ReaderNavigationPanel` — controls; `ReaderSheets` — sheets.
@@ -28,7 +28,7 @@
 - Count remaining pages from TOC ranges, not parser chapters; leave unknown counts and pre-TOC text unlabeled.
 - Count history expiry only on reading landings; keep history in `ReaderPositionSheet`; draw `GuidePage` on actual landings.
 - Keep plain visible-control taps inert except dismissal; preserve target/selection priority.
-- Test pure gestures/progress in `ReaderGesturesTest` / `ReaderProgressTest`; search example: `feature/reader/src/test/kotlin/app/folio/feature/reader/ReaderSearchTest.kt`.
+- Test pure gestures/progress in `ReaderGesturesTest` / `ReaderProgressTest`; search example: `feature/reader/src/test/kotlin/app/perelisto/feature/reader/ReaderSearchTest.kt`.
 - Keep reader overlays and window brightness in `ReaderControls`; keep settings tab/scroll state in `ThemesSheet`.
 - Keep annotation flows and `viewModelScope.launch` in the ViewModel; preserve persistence order and read timing.
 - Auto brightness disables touch/accessibility adjustment; observe the device setting and use it on manual takeover.

@@ -1,9 +1,9 @@
 # Settings
 
-«Настройки», a pushed screen opened by the gear on «Главная» (route in `app/.../FolioNavHost.kt`).
+«Настройки», a pushed screen opened by the gear on «Главная» (route in `app/.../PerelistoNavHost.kt`).
 
 ## Entry points
-- `feature/settings/src/main/kotlin/app/folio/feature/settings/SettingsScreen.kt` — `SettingsViewModel` (appearance & daily goal via
+- `feature/settings/src/main/kotlin/app/perelisto/feature/settings/SettingsScreen.kt` — `SettingsViewModel` (appearance & daily goal via
   `SettingsRepository`, backup via `BackupManager`, update check via `ModuleInstaller.checkApp`) and the grouped screen (`BackupAndGoalGroup.kt`).
 
 ## Invariants

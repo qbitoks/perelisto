@@ -287,7 +287,7 @@
     <string name="line_group_separation">Separation from text</string>
     <string name="line_group_behavior">Behaviour</string>
     <string name="pdf_page">%1$d of %2$d</string>
-    <string name="djvu_needs_module">DjVu books open in Folio Документы.</string>
+    <string name="djvu_needs_module">DjVu books open in Perelisto Документы.</string>
     <string name="pdf_broken">This PDF can\'t be opened: it may be encrypted or damaged.</string>
     <string name="speech_listen">Read Aloud</string>
     <string name="speech_play">Play</string>
@@ -345,8 +345,8 @@
     <string name="settings_font_add">Add…</string>
     <string name="settings_font_invalid">Couldn’t load this font file.</string>
     <string name="settings_font_delete_title">Remove font “%1$s”?</string>
-    <string name="settings_font_delete_text">The imported font file will be deleted from Folio.</string>
+    <string name="settings_font_delete_text">The imported font file will be deleted from Perelisto.</string>
     <string name="settings_font_delete_confirm">Remove</string>
-    <string name="pdf_module_offer">Reflow, contents and search: Folio Документы</string>
+    <string name="pdf_module_offer">Reflow, contents and search: Perelisto Документы</string>
     <string name="pdf_module_open">Open</string>
 </resources>

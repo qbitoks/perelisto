@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Folio</string>
+    <string name="app_name" translatable="false">Perelisto</string>
     <string name="downloads_channel">Book downloads</string>
     <string name="downloads_many">Downloading %1$d books</string>
     <string name="downloads_waiting">Waiting for the network</string>

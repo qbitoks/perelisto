@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "app.folio.feature.reader"
+    namespace = "app.perelisto.feature.reader"
     compileSdk = 37
 
     defaultConfig {

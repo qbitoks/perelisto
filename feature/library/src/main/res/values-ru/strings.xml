@@ -89,7 +89,7 @@
     <string name="import_exists">Уже есть в библиотеке</string>
     <string name="import_failed">Не удалось открыть %1$s</string>
 
-    <string name="update_title">Доступна версия Folio %1$s</string>
+    <string name="update_title">Доступна версия Perelisto %1$s</string>
     <string name="update_text">Новая версия с GitHub; настройки и книги сохранятся.</string>
     <string name="update_install">Обновить</string>
     <string name="update_downloading">Загрузка…</string>

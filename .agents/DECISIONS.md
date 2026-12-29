@@ -39,7 +39,6 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-10-14 | reader settings | Footer «Нет» drops only the page number; time/battery/left stay in «Свои параметры» | user: wants a clock-only line
 2026-10-14 | reader settings | Defaults: header Chapter, footer «42» without clock/battery, Slide; missing keys follow new defaults | user decision
 2026-10-14 | reader | Scroll: independent Clip/Fade inside each disclosure; fixed block edges, absolute gap, vertical label alignment | user decision
-2026-10-14 | app | Renamed to Folio; package/applicationId `app.folio`, DB `folio.db` | user decision; clean break: old installs do not upgrade, data not migrated
 2026-10-14 | reader | Free colour picker rejected; colours come from palettes and tone/contrast presets | too easy to get unreadable text
 2026-10-14 | reader settings | «На странице»: omit line preset buttons; clock/battery first, advanced disclosure never disables settings | user-approved simplification
 2026-10-14 | reader settings | Footer content: four live capsules (format cycles on tap), chapter/time/battery toggles; width-based wrap | user-approved design, tap cycle per 2026-10-15 correction
@@ -48,7 +47,7 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-10-15 | reader settings | Supersede linked text/custom themes: five palettes, independent text, details disclosure and scoped factory reset | user-approved design
 2026-10-15 | reader settings | Move turning to Basic with no group headings; Advanced starts with unchanged lines, then collapsible font/spacing/tone; reset affects Advanced only | user-approved layout
 2026-10-15 | reader spacing | Use two cyclic cards with custom glyphs; sliders share values; custom taps restart at minimum | user correction
-2026-10-15 | reader theme | Reader UI uses `FolioTheme(palette.uiColors())`: roles mixed from page and text | user request; sepia got white sheets
+2026-10-15 | reader theme | Reader UI uses `PerelistoTheme(palette.uiColors())`: roles mixed from page and text | user request; sepia got white sheets
 2026-10-15 | reader | «Быстрое выцветание» replaced by «Без анимации» (listed first); stored value stays `PageTurn.Fade` | user decision; keeps saved settings
 2026-10-15 | format | Any non-binary file imports as `BookFormat.Text` (content sniff, not extension); regular font, Markdown as is; folder scan takes common text extensions | user decision
 2026-10-16 | format | MOBI, DOCX, RTF, HTML, zipped TXT/HTML/RTF parse into our model, no new deps; binary DOC stays out | user-approved plan
@@ -63,14 +62,14 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-10-16 | catalog | Optional per-catalog sign-in; password AES-GCM with a non-exportable Keystore key in `catalog_auth` prefs | user confirmed relaxing «no accounts» for Librusec
 2026-10-16 | opds | Basic auth sent preemptively, only over HTTPS to the catalog host + mirror, checked per redirect hop | no challenge round-trip; other hosts never get it
 2026-10-16 | catalog | Capsule = last picked format (download `createdAt`); ••• stays, × gone; «Другие форматы» group | user decision; no new storage
-2026-10-16 | designsystem | Own `FolioSheet` instead of `ModalBottomSheet`: close at 35 % pull or fast 80 dp swipe; content scroll never closes | M3 closed sheets on stray flicks
+2026-10-16 | designsystem | Own `PerelistoSheet` instead of `ModalBottomSheet`: close at 35 % pull or fast 80 dp swipe; content scroll never closes | M3 closed sheets on stray flicks
 2026-10-16 | reader | Settings sheet drags to close (reverses «never drag»); half detent, grabber and book strip tried and dropped | user decision
-2026-10-16 | docs | README.md is a Russian promo-style overview of what Folio does, not a feature spec; behaviour details live in area AGENTS.md | user decision; GitHub visitors want a pitch
+2026-10-16 | docs | README.md is a Russian promo-style overview of what Perelisto does, not a feature spec; behaviour details live in area AGENTS.md | user decision; GitHub visitors want a pitch
 2026-10-16 | speech | `core/speech`: `SpeechEngine` interface, system TTS first; platform `MediaSession` + FGS, not Media3 | no new dependency; Piper/Silero become engines
-2026-10-16 | speech | Offline voices are separate TTS engine apps in qbitoks/folio-modules | APK 55 → 6 MB; engines update alone; no code loading
-2026-10-16 | modules | Folio installs engines and its updates via PackageInstaller after SHA-256 + same-cert checks | no Google Play planned (user)
+2026-10-16 | speech | Offline voices are separate TTS engine apps in qbitoks/perelisto-modules | APK 55 → 6 MB; engines update alone; no code loading
+2026-10-16 | modules | Perelisto installs engines and its updates via PackageInstaller after SHA-256 + same-cert checks | no Google Play planned (user)
 2026-10-16 | speech | No migration of 0.5 voices/prefs: `files/voices/` and old speech keys are deleted | user decision: voices are downloaded again in the engines
-2026-10-17 | speech | Voice sheet: engines by name, uninstalled Folio engines last, no modules section | user chose it; uninstall stays with the system
+2026-10-17 | speech | Voice sheet: engines by name, uninstalled Perelisto engines last, no modules section | user chose it; uninstall stays with the system
 2026-10-17 | ui | Settings: `feature/settings`, gear on «Главная»; appearance + reader defaults leave library «•••» | user decision; settings will grow
 2026-10-17 | catalog | Only iKnigi built in; others by address or list import; no OPDS Home, no daily `catalogs.json` | user: no unlicensed libraries shipped
 2026-10-17 | catalog | One-off list import with ticks; re-import updates same id/address; export without sign-ins | user chose it over subscriptions
@@ -79,9 +78,10 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-10-17 | settings | Licenses: hand `OpenSourceList` + assets, checked by a test | no AboutLibraries for ~10 libraries
 2026-10-17 | modules | Viewers in `modules.json` → own `viewers` array; position back via signature-protected `ReadingProvider.call` | 0.9 reads only `modules` and would list them as engines
 2026-10-17 | storage | No migrations or backward compatibility; Room uses destructive fallback (wipes on schema change) | user decision
-2026-10-17 | modules | PDF/DjVu viewer = separate AGPL-3.0 app «Folio Документы» (`app.folio.documents`, `documents/` in folio-modules; MJ PDF + k2pdfopt/Leptonica `.so`, no OCR) | GPL/AGPL code stays out of Folio; KOReader rejected (Lua UI)
-2026-10-19 | modules | DJVU in Folio Документы: DjVuLibre 3.5.28 `.so` + own JNI | user request; MuPDF has no DjVu
-2026-10-19 | format | DjVu is imported (magic `AT&TFORM`) with the generated cover and opens only in the module; without it the viewer offers the install | Folio has no DjVu renderer
+2026-10-17 | modules | PDF/DjVu viewer = separate AGPL-3.0 app «Perelisto Документы» (`app.perelisto.documents`, `documents/` in perelisto-modules; MJ PDF + k2pdfopt/Leptonica `.so`, no OCR) | GPL/AGPL stays out of Perelisto; KOReader rejected (Lua UI)
+2026-10-19 | modules | DJVU in Perelisto Документы: DjVuLibre 3.5.28 `.so` + own JNI | user request; MuPDF has no DjVu
+2026-10-19 | format | DjVu is imported (magic `AT&TFORM`) with the generated cover and opens only in the module; without it the viewer offers the install | Perelisto has no DjVu renderer
 2026-12-29 | repo | Upgraded template to 2026-12-29 (Agent Skills, trigger+globs rules, .gemini/settings.json, hardened lint); dropped non-Gemini/Antigravity adapters | Gemini + Antigravity workflow only; native skills and nested AGENTS.md
 2026-12-29 | ui | Tablet layout (minSdk 34 kept): centred 700 dp reading column, 2–6 col library grid, centred sheets (`AdaptiveMath`) | user chose centred page over spread to preserve curl, guide, selection and TTS
 2026-12-29 | features | Custom fonts (`files/fonts/`), Scroll scrubber, MD note export, `ACTION_PROCESS_TEXT`, edge brightness, Book Info, filters/series, JSON backup, Reading Goals | UX pass with no schema bump or new deps
+2026-12-29 | app | Renamed to Perelisto; package/applicationId `app.perelisto`, DB `perelisto.db`, repos `qbitoks/perelisto` & `perelisto-modules` | user decision ("folio" too common); clean break, no upgrade/migration

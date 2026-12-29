@@ -32,7 +32,7 @@ function Get-ReleaseMetadata {
         minSdk = [int]$sdkMatch.Groups[1].Value
         minimumAndroid = $android
         signingKind = $SigningKind
-        apkName = "Folio-v$version-android${android}plus-universal-$SigningKind-release.apk"
+        apkName = "Perelisto-v$version-android${android}plus-universal-$SigningKind-release.apk"
         apkLabel = "Android $android+ · телефоны и планшеты · универсальная $SigningKind release-сборка"
     }
 }

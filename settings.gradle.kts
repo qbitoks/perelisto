@@ -24,7 +24,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Folio"
+rootProject.name = "Perelisto"
 
 include(":app")
 include(":baselineprofile")

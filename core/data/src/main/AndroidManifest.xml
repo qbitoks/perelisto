@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Folio installs its speech engines and its own updates (ModuleInstaller). -->
+    <!-- Perelisto installs its speech engines and its own updates (ModuleInstaller). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
-        <package android:name="app.folio.tts.piper" />
-        <package android:name="app.folio.tts.silero" />
+        <package android:name="app.perelisto.tts.piper" />
+        <package android:name="app.perelisto.tts.silero" />
     </queries>
 
     <application>

@@ -13,7 +13,7 @@ an update may wipe saved data.
   book id = SHA-1 of its bytes. `files/covers/<id>.jpg`.
 - `files/fonts/<name>.(ttf|otf)` — user-imported reader fonts (key `custom:<filename>`, ≤ 15 MiB).
 - `cache/books/<id>/book.bin` + `res/` — parsed model; rebuilt from the original if the cache is cleared.
-- Room `folio.db` (`FolioDatabase`, v2): books, collections, bookmarks, highlights, sessions, search
+- Room `perelisto.db` (`PerelistoDatabase`, v2): books, collections, bookmarks, highlights, sessions, search
   history, `downloads`. Schemas in `core/data/schemas/`. Bump the version on any schema change and write
   no migration: `fallbackToDestructiveMigration(dropAllTables = true)` wipes the database on upgrade.
 - `files/downloads/<sha1 of link>.part` — catalog download in progress; resumed with HTTP Range, deleted
@@ -55,4 +55,4 @@ an update may wipe saved data.
 
 ## Changing any of this
 - No migrations, no reading of old formats: change keys, files, positions, IDs and schemas freely; drop old data.
-- Keep this file in sync with the layout. Changing Folio's applicationId or APK signature needs a separate decision.
+- Keep this file in sync with the layout. Changing Perelisto's applicationId or APK signature needs a separate decision.

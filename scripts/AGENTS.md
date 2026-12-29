@@ -2,7 +2,7 @@
 
 ## Entry points
 - `scripts/doctor.ps1` — environment checks; `-RequireEmulator -Serial <serial>` also checks a device.
-- `scripts/build.ps1` — root Check command; copies APK to `artifacts/Folio-<versionName>-release.apk`, no install.
+- `scripts/build.ps1` — root Check command; copies APK to `artifacts/Perelisto-<versionName>-release.apk`, no install.
 - `scripts/ci-emulator.ps1` — canonical automated device check: packaged APK install, launch, rotation and restart.
 - `scripts/agent-lint.sh` — agent docs lint; maintenance skill: `.agents/skills/maintenance/SKILL.md`.
 - Read `.agents/rules/release.md` before changing packaging, publishing, metadata, signing or CI.
@@ -17,7 +17,7 @@
 
 ## Phone APK first
 - After finishing implementation and writing tests, run `./gradlew.bat :app:assembleRelease --console=plain` first.
-- Copy `app/build/outputs/apk/release/app-release.apk` to `artifacts/Folio-<versionName>-release.apk`.
+- Copy `app/build/outputs/apk/release/app-release.apk` to `artifacts/Perelisto-<versionName>-release.apk`.
 - Immediately send an absolute Markdown link to that APK in chat; state that checks are still pending.
 - Then run the root Check command, test suites, lint and device checks; report their results separately.
 - If APK assembly fails, fix the build and retry before starting unrelated checks.

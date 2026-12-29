@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "app.folio.core.layout"
+    namespace = "app.perelisto.core.layout"
     compileSdk = 37
 
     defaultConfig {

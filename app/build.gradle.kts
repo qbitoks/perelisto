@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "app.folio"
+    namespace = "app.perelisto"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.folio"
+        applicationId = "app.perelisto"
         minSdk = 34
         targetSdk = 37
         versionCode = 31

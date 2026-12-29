@@ -2,14 +2,14 @@
 
 ## Entry points
 - Read `.agents/design/home-library.md` before changing Home, shelves, library or collections visuals.
-- `feature/library/src/main/kotlin/app/folio/feature/library/LibraryViewModel.kt` — derived shelves, sorting and mutations.
-- `feature/library/src/main/kotlin/app/folio/feature/library/LibraryScreen.kt` — canonical screen/host-callback example.
-- `feature/library/src/main/kotlin/app/folio/feature/library/HomeScreen.kt` — continue-reading, cover shelves and `ReadingGoalsCard` / `ReadingGoalSheet`.
-- `feature/library/src/main/kotlin/app/folio/feature/library/BookInfoSheet.kt` — annotation, file details, metadata and cover editor.
-- `feature/library/src/main/kotlin/app/folio/feature/library/LibraryFilters.kt` — status filter strip and series grouping (`Shelf.Series`).
-- `feature/library/src/main/kotlin/app/folio/feature/library/Common.kt` — context-sensitive book menus and confirmation dialogs.
-- `feature/library/src/main/kotlin/app/folio/feature/library/CollectionsSheet.kt` — built-in/user collection editing.
-- `feature/library/src/main/kotlin/app/folio/feature/library/SearchScreen.kt` — local search and recent queries.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/LibraryViewModel.kt` — derived shelves, sorting and mutations.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/LibraryScreen.kt` — canonical screen/host-callback example.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/HomeScreen.kt` — continue-reading, cover shelves and `ReadingGoalsCard` / `ReadingGoalSheet`.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/BookInfoSheet.kt` — annotation, file details, metadata and cover editor.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/LibraryFilters.kt` — status filter strip and series grouping (`Shelf.Series`).
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/Common.kt` — context-sensitive book menus and confirmation dialogs.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/CollectionsSheet.kt` — built-in/user collection editing.
+- `feature/library/src/main/kotlin/app/perelisto/feature/library/SearchScreen.kt` — local search and recent queries.
 - The gear on «Главная» opens «Настройки» (`feature/settings`); app appearance and «Настройки чтения» live there, not in «•••».
 
 ## Invariants

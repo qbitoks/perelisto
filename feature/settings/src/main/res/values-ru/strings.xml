@@ -16,7 +16,7 @@
     <string name="settings_fonts_text">Шрифты Literata, PT Serif, Source Serif 4, Lora и Inter распространяются по лицензии SIL Open Font License 1.1.</string>
     <string name="settings_back">Назад</string>
     <string name="settings_reading">Настройки чтения</string>
-    <string name="settings_install_title">Доступна версия Folio %1$s</string>
+    <string name="settings_install_title">Доступна версия Perelisto %1$s</string>
     <string name="settings_install_text">Новая версия с GitHub; настройки и книги сохранятся.</string>
     <string name="settings_install_install">Обновить</string>
     <string name="settings_install_downloading">Загрузка…</string>
@@ -30,7 +30,7 @@
     <string name="settings_close">Закрыть</string>
     <string name="settings_modules">Модули</string>
     <string name="settings_module_update">Обновить до %1$s</string>
-    <string name="settings_pdf_in_module">Открывать PDF в Folio Документы</string>
+    <string name="settings_pdf_in_module">Открывать PDF в Perelisto Документы</string>
     <string name="settings_module_install">Установить</string>
     <string name="settings_daily_goal">Дневная цель</string>
     <string name="settings_daily_goal_off">Выкл</string>

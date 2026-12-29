@@ -1,22 +1,22 @@
 # Data and repositories
 
 ## Entry points
-- `core/data/src/main/kotlin/app/folio/core/data/library/LibraryRepository.kt` — canonical import/load/mutation example.
-- `core/data/src/main/kotlin/app/folio/core/data/library/BookFiles.kt` — original, parsed cache and image paths.
-- `core/data/src/main/kotlin/app/folio/core/data/db/FolioDatabase.kt` — Room schema registration; old migrations removed.
-- `core/data/src/main/kotlin/app/folio/core/data/settings/SettingsRepository.kt` — persisted reader/library preferences
+- `core/data/src/main/kotlin/app/perelisto/core/data/library/LibraryRepository.kt` — canonical import/load/mutation example.
+- `core/data/src/main/kotlin/app/perelisto/core/data/library/BookFiles.kt` — original, parsed cache and image paths.
+- `core/data/src/main/kotlin/app/perelisto/core/data/db/PerelistoDatabase.kt` — Room schema registration; old migrations removed.
+- `core/data/src/main/kotlin/app/perelisto/core/data/settings/SettingsRepository.kt` — persisted reader/library preferences
   (`ReaderPreferences.kt` shared codecs, `BookOverrides.kt` per-book overrides).
-- `core/data/src/main/kotlin/app/folio/core/data/catalog/CatalogRepository.kt` — feeds, covers and catalog sources.
-- `core/data/src/main/kotlin/app/folio/core/data/catalog/DownloadManager.kt` — download rows, resume and workers.
-- `core/data/src/main/kotlin/app/folio/core/data/library/FolderScanner.kt` — SAF folder scans and scheduled imports.
-- `core/data/src/main/kotlin/app/folio/core/data/library/ReadingStats.kt` — pure daily goal / streak / year-summary calculator (`ReadingStatsCalculator`).
-- `core/data/src/main/kotlin/app/folio/core/data/backup/BackupManager.kt` — local JSON backup (`BackupCodec` v1, no passwords or book binaries).
-- `core/data/src/main/kotlin/app/folio/core/data/modules/ModuleInstaller.kt` — engine/app installs from `folio-modules`
-  (`ModulesRepository`, `ModuleIndexCodec`; SHA-256 + package + Folio cert check before `PackageInstaller`).
-  `ModuleKind`: engines (`modules`) vs viewers (`viewers`); `PdfModule`/`PdfModuleLauncher` — Folio Документы
-  protocol (sync with its `FolioLink.kt`). Lists: `CatalogRepository.fetchList`/`import`/`exportList` + `CatalogListCodec`;
+- `core/data/src/main/kotlin/app/perelisto/core/data/catalog/CatalogRepository.kt` — feeds, covers and catalog sources.
+- `core/data/src/main/kotlin/app/perelisto/core/data/catalog/DownloadManager.kt` — download rows, resume and workers.
+- `core/data/src/main/kotlin/app/perelisto/core/data/library/FolderScanner.kt` — SAF folder scans and scheduled imports.
+- `core/data/src/main/kotlin/app/perelisto/core/data/library/ReadingStats.kt` — pure daily goal / streak / year-summary calculator (`ReadingStatsCalculator`).
+- `core/data/src/main/kotlin/app/perelisto/core/data/backup/BackupManager.kt` — local JSON backup (`BackupCodec` v1, no passwords or book binaries).
+- `core/data/src/main/kotlin/app/perelisto/core/data/modules/ModuleInstaller.kt` — engine/app installs from `perelisto-modules`
+  (`ModulesRepository`, `ModuleIndexCodec`; SHA-256 + package + Perelisto cert check before `PackageInstaller`).
+  `ModuleKind`: engines (`modules`) vs viewers (`viewers`); `PdfModule`/`PdfModuleLauncher` — Perelisto Документы
+  protocol (sync with its `PerelistoLink.kt`). Lists: `CatalogRepository.fetchList`/`import`/`exportList` + `CatalogListCodec`;
   built-in catalog: `CatalogPresets` (iKnigi only).
-- `core/data/src/main/kotlin/app/folio/core/data/di/DataModule.kt` — Hilt repository bindings; keep UI in feature modules.
+- `core/data/src/main/kotlin/app/perelisto/core/data/di/DataModule.kt` — Hilt repository bindings; keep UI in feature modules.
 
 ## Invariants
 - Load `.agents/rules/storage.md` before changing files, Room schemas, IDs, position strings or preference keys.

@@ -8,16 +8,16 @@ Agent infrastructure (`.agents/`, `scripts/agent-lint.sh`, tool adapters) is des
 - `app/` — Application, Hilt, MainActivity, nav host with tabs Главная/Библиотека/Каталог — `app/AGENTS.md`
 - `core/model/` — JVM book model and codecs — `core/model/AGENTS.md`
 - `core/layout/` — Android pagination, text geometry and Canvas rendering — `core/layout/AGENTS.md`
-- `core/format/` — JVM parsers: FB2, EPUB, MOBI, DOCX, RTF, HTML, TXT; PDF/DjVu detect & unzip (viewer/Folio Документы) — `core/format/AGENTS.md`
+- `core/format/` — JVM parsers: FB2, EPUB, MOBI, DOCX, RTF, HTML, TXT; PDF/DjVu detect & unzip (viewer/Perelisto Документы) — `core/format/AGENTS.md`
 - `core/opds/` — JVM OPDS 1/2 parsers, HTTPS-only requests, safe XML; JUnit tests — `core/opds/AGENTS.md`
 - `core/data/` — Room, files, settings, library/catalog repositories, catalog list and downloads — `core/data/AGENTS.md`
 - `core/designsystem/` — Apple Books theme, fonts, glass, covers, components — `core/designsystem/AGENTS.md`
 - `core/speech/` — read aloud: sentence phrases, system TTS engine/voice choice, controller, media service — `core/speech/AGENTS.md`
-- github.com/qbitoks/folio-modules (separate repo) — engine apps, module index and catalog list; described in its own AGENTS.md
+- github.com/qbitoks/perelisto-modules (separate repo) — engine apps, module index and catalog list; described in its own AGENTS.md
 - `feature/library/` — «Библиотека» and «Главная» screens and ViewModels — `feature/library/AGENTS.md`
 - `feature/reader/` — reader: page turning, scroll mode, header/footer, selection — `feature/reader/AGENTS.md`
 - `feature/catalog/` — «Каталог»: catalog switcher and «Каталоги» list, OPDS home, search, book sheet, downloads — `feature/catalog/AGENTS.md`
-- `feature/settings/` — «Настройки» (gear on «Главная»): appearance, reading, Folio update, about — `feature/settings/AGENTS.md`
+- `feature/settings/` — «Настройки» (gear on «Главная»): appearance, reading, Perelisto update, about — `feature/settings/AGENTS.md`
 - `baselineprofile/` — baseline profile generator (not generated; it uninstalls the app)
 - `scripts/` — PowerShell doctor, build, emulator launch check, release packaging — `scripts/AGENTS.md`
 - `fixtures/` — sample OPDS feeds for `core/opds` parser tests

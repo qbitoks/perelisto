@@ -4,7 +4,7 @@ Detail companion to `feature/reader/AGENTS.md` and `.agents/design/reader.md`.
 
 ## Settings panel
 - Settings (`core/data/.../settings/SettingsRepository.kt`): `ThemesSheet` → `ReadingSettingsSheet`
-  (also `ReadingDefaultsSheet`) in a full-height `FolioSheet`, no grabber; edit via `SettingsEditor`.
+  (also `ReadingDefaultsSheet`) in a full-height `PerelistoSheet`, no grabber; edit via `SettingsEditor`.
 - Pin `PageSettingsPreview` (`PreviewSource`) outside per-tab scrolling; use `Paginator`/`PageView` with
   `samplePreviewSource()`, even in a book (book numbers flicker on re-pagination).
 - Preview taps only step the guide (turning at its ends); tabs/manual scroll navigate settings. Keep

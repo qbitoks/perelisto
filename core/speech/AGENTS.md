@@ -1,15 +1,15 @@
 # Read aloud (core/speech)
 
 ## Entry points
-- `core/speech/src/main/kotlin/app/folio/core/speech/SpeechText.kt` — `Book.utterancesFrom`: sentence phrases with exact `Position` ranges.
+- `core/speech/src/main/kotlin/app/perelisto/core/speech/SpeechText.kt` — `Book.utterancesFrom`: sentence phrases with exact `Position` ranges.
 - `SpeechEngine` — backend interface, bound to `SystemTtsEngine` (Android `TextToSpeech`) in `SpeechModule`.
 - `SpeechVoices` — engine package and per-language voice name in prefs; lists installed engines and an engine's voices.
-- Offline voices are separate engine apps (Folio Piper, Folio Silero) from `github.com/qbitoks/folio-modules`; Folio
+- Offline voices are separate engine apps (Perelisto Piper, Perelisto Silero) from `github.com/qbitoks/perelisto-modules`; Perelisto
   installs them through `core/data/.../modules/ModuleInstaller.kt`. Engine code, models and voice downloads live there.
 - Reader voice UI: `feature/reader/.../VoiceSheet.kt` + `VoiceGroups.kt`, state in `VoiceViewModel`: «Выбранный голос»
   (no sample button), rate/pitch sliders, sleep timer, then installed engines by name, all folded (open set kept in the
-  view model; a Folio engine carries «Скачать голоса…» / «Обновить»), Folio engines not installed last. No «Модули
-  Folio» section, engine picker, «Удалить» or favorites (user decisions). A tap picks engine + voice.
+  view model; a Perelisto engine carries «Скачать голоса…» / «Обновить»), Perelisto engines not installed last. No «Модули
+  Perelisto» section, engine picker, «Удалить» or favorites (user decisions). A tap picks engine + voice.
 - `TtsVoice` is one speaker: its `-local` and `-network` voices merge into one row; the chosen one gets an
   «Онлайн-голос» switch row. `VoicePreview` says «▶» samples through its own `TextToSpeech`.
 - `SpeechController` — app-wide singleton: play/pause/skip/rate/pitch/stop, sleep timer (minutes or chapter end, not
@@ -17,7 +17,7 @@
 - `SpeechService` — `mediaPlayback` foreground service: media notification, `MediaSession`, headset-unplug pause.
 - Reader side: `feature/reader/.../ReaderSpeech.kt` (player shown with the controls, phrase `Mark`), `ReaderViewModel.followSpeech`:
   pages turn with the voice only while the reader is on the spoken phrase; paged away, the player offers «Читать отсюда».
-- Canonical test: `core/speech/src/test/kotlin/app/folio/core/speech/SpeechTextTest.kt`.
+- Canonical test: `core/speech/src/test/kotlin/app/perelisto/core/speech/SpeechTextTest.kt`.
 
 ## Rules
 - Phrases are layout-independent positions, never page indices; the reader turns pages by `goTo(start, record = false)`.
@@ -29,7 +29,7 @@
 - A chosen online voice reads with its on-device twin (same name without `-network`) while the network is not
   validated, or for a minute after it failed mid-phrase (the phrase is said again); `SpeechVoices.offline` tells the UI.
   A voice change flushes the phrase queued ahead.
-- Voice names of Folio engines are `piper-<id>` / `silero-ru_<name>` (`voiceTitle` shows the speaker name).
+- Voice names of Perelisto engines are `piper-<id>` / `silero-ru_<name>` (`voiceTitle` shows the speaker name).
 - Rate, engine and voices are kept in `shared_prefs/speech.xml`; see `.agents/rules/storage.md`.
 
 ## Commands

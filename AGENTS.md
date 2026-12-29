@@ -65,7 +65,7 @@ Put knowledge in the deepest file whose scope covers it. This file holds only re
 <!-- PROJECT-OWNED BELOW: filled by bootstrap; template upgrades never touch it (.agents/skills/upgrade/SKILL.md). -->
 ## Project
 
-- What: Folio, a native Android e-reader with an OPDS catalog. No app server or Folio accounts; optional
+- What: Perelisto, a native Android e-reader with an OPDS catalog. No app server or Perelisto accounts; optional
   per-catalog sign-in (HTTP Basic, `core/data/.../catalog/CatalogCredentials.kt`).
 - Stack: Kotlin, Jetpack Compose, Hilt, Room (AGP/Gradle/SDK versions in `gradle/libs.versions.toml` and `app/build.gradle.kts`).
   Own FB2/EPUB parser and page layout (no Readium), Apple Books–style UI. Areas: `.agents/MAP.md`.
@@ -81,7 +81,7 @@ Commands (PowerShell, repo root; Linux/macOS: `bash ./gradlew`, see `scripts/AGE
 - Setup / env check: `./scripts/doctor.ps1`
 - JVM tests: `./gradlew.bat :core:opds:test :core:format:test :core:layout:testDebugUnitTest :core:data:testDebugUnitTest :core:speech:testDebugUnitTest`
   `:core:designsystem:testDebugUnitTest :feature:reader:testDebugUnitTest :feature:catalog:testDebugUnitTest :feature:settings:testDebugUnitTest --console=plain` (one command)
-- Test one: `./gradlew.bat :core:opds:test --tests 'app.folio.core.opds.OpdsParserTest' --console=plain`
+- Test one: `./gradlew.bat :core:opds:test --tests 'app.perelisto.core.opds.OpdsParserTest' --console=plain`
 - Device checks: install the release APK and verify by hand (`scripts/AGENTS.md`); CI checks launch/crashes.
   - Bug in `core`: reproduce with a regression test first.
 - A check you can't run: name the reason; never report it as passed.

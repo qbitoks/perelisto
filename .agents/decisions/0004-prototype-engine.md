@@ -5,13 +5,13 @@ Date: 2026-10-12 · Status: accepted (supersedes 0001, 0002, 0003)
 ## Context
 A separate prototype app had an Apple Books–style design and a richer reader
 (own pagination, page curl, highlights, notes, guide line, collections). The user asked to move its
-functionality and design into Folio and chose the prototype as the base.
+functionality and design into Perelisto and chose the prototype as the base.
 
 ## Decision
 The prototype multi-module code (Room, Hilt, own FB2/EPUB parser and layout engine) is the app.
 The old app's OPDS/HTTPS/XML code lives on as JVM module `core/opds`, used by `core/data/catalog` and
-the «Каталог» tab (`feature/catalog`). Kotlin packages are `app.folio`;
-applicationId `app.folio`; minSdk stays 34.
+the «Каталог» tab (`feature/catalog`). Kotlin packages are `app.perelisto`;
+applicationId `app.perelisto`; minSdk stays 34.
 
 ## Alternatives rejected
 - Port only the design onto Readium — loses curl, highlights, notes, guide line.

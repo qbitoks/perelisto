@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "app.folio.core.speech"
+    namespace = "app.perelisto.core.speech"
     compileSdk = 37
 
     defaultConfig {

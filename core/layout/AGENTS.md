@@ -1,11 +1,11 @@
 # Page layout
 
 ## Entry points
-- `core/layout/src/main/kotlin/app/folio/core/layout/Paginator.kt` — `LayoutSpec`, pages and chapter pagination.
-- `core/layout/src/main/kotlin/app/folio/core/layout/TextStyler.kt` — paragraph styles and Android text spans.
-- `core/layout/src/main/kotlin/app/folio/core/layout/PageRenderer.kt` — drawing and selection geometry.
-- `core/layout/src/main/kotlin/app/folio/core/layout/ReaderStyle.kt` — typography and injected font/image providers.
-- `core/layout/src/main/kotlin/app/folio/core/layout/TextGeometry.kt` — canonical justified-text geometry example.
+- `core/layout/src/main/kotlin/app/perelisto/core/layout/Paginator.kt` — `LayoutSpec`, pages and chapter pagination.
+- `core/layout/src/main/kotlin/app/perelisto/core/layout/TextStyler.kt` — paragraph styles and Android text spans.
+- `core/layout/src/main/kotlin/app/perelisto/core/layout/PageRenderer.kt` — drawing and selection geometry.
+- `core/layout/src/main/kotlin/app/perelisto/core/layout/ReaderStyle.kt` — typography and injected font/image providers.
+- `core/layout/src/main/kotlin/app/perelisto/core/layout/TextGeometry.kt` — canonical justified-text geometry example.
 
 ## Invariants
 - Keep this Android `StaticLayout`/Canvas layer free of Compose; screen state belongs to `feature/reader/`.

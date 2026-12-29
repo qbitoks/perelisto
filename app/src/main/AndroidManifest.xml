@@ -5,13 +5,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Folio Документы reports reading positions to ReadingProvider; only apps signed like Folio get it. -->
+    <!-- Perelisto Документы reports reading positions to ReadingProvider; only apps signed like Perelisto get it. -->
     <permission
-        android:name="app.folio.permission.READING"
+        android:name="app.perelisto.permission.READING"
         android:protectionLevel="signature" />
 
     <queries>
-        <package android:name="app.folio.documents" />
+        <package android:name="app.perelisto.documents" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
@@ -19,7 +19,7 @@
     </queries>
 
     <application
-        android:name=".FolioApp"
+        android:name=".PerelistoApp"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
@@ -27,7 +27,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.Folio">
+        android:theme="@style/Theme.Perelisto">
 
         <activity
             android:name=".MainActivity"
@@ -93,11 +93,11 @@
 
         <provider
             android:name=".ReadingProvider"
-            android:authorities="app.folio.reading"
+            android:authorities="app.perelisto.reading"
             android:exported="true"
-            android:permission="app.folio.permission.READING" />
+            android:permission="app.perelisto.permission.READING" />
 
-        <!-- WorkManager is initialised by FolioApp so workers can use Hilt. -->
+        <!-- WorkManager is initialised by PerelistoApp so workers can use Hilt. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

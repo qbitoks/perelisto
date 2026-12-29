@@ -1,10 +1,10 @@
 # Book model
 
 ## Entry points
-- `core/model/src/main/kotlin/app/folio/core/model/Book.kt` — chapters, metadata and TOC.
-- `core/model/src/main/kotlin/app/folio/core/model/Block.kt` — block kinds and inline spans.
-- `core/model/src/main/kotlin/app/folio/core/model/Position.kt` — locations, links and progress.
-- `core/model/src/main/kotlin/app/folio/core/model/BookCodec.kt` — canonical cache codec.
+- `core/model/src/main/kotlin/app/perelisto/core/model/Book.kt` — chapters, metadata and TOC.
+- `core/model/src/main/kotlin/app/perelisto/core/model/Block.kt` — block kinds and inline spans.
+- `core/model/src/main/kotlin/app/perelisto/core/model/Position.kt` — locations, links and progress.
+- `core/model/src/main/kotlin/app/perelisto/core/model/BookCodec.kt` — canonical cache codec.
 
 ## Invariants
 - Keep positions independent of pagination; offsets index Kotlin text, and span ends are exclusive.
