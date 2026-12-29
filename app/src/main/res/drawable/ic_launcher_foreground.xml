@@ -1,22 +1,193 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Perelisto: an open book with a page mid-turn (the reader's page-curl). Drawn inside the 66dp
-     adaptive-icon safe zone; single colour so it doubles as the monochrome icon. -->
+<!-- Perelisto: Book-Owl («Сова-фолиант») — arched open-book pages forming an owl's brows,
+     wings and layered feathers, with amber eyes and a silk bookmark ribbon at the spine.
+     Drawn inside the 66dp adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Left page -->
+
+    <!-- Outer translucent page-fan layer (book thickness + outer wing feathers) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M28,40 C37,36 46,36.5 52.5,41 L52.5,74 C46,70 37,69.5 28,73 Z" />
-    <!-- Right page -->
+        android:fillAlpha="0.22"
+        android:pathData="M25.6,47.5 C23.6,57.5 25.8,67.8 32.0,74.0 C37.8,79.2 45.6,81.4 53.2,82.0 L53.2,78.8 C44.5,77.6 35.8,73.2 30.8,64.8 C27.4,59.0 26.0,53.2 25.6,47.5 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M80,40 C71,36 62,36.5 55.5,41 L55.5,74 C62,70 71,69.5 80,73 Z" />
-    <!-- Turning page, lifted off the right side -->
+        android:fillAlpha="0.22"
+        android:pathData="M82.4,47.5 C84.4,57.5 82.2,67.8 76.0,74.0 C70.2,79.2 62.4,81.4 54.8,82.0 L54.8,78.8 C63.5,77.6 72.2,73.2 77.2,64.8 C80.6,59.0 82.0,53.2 82.4,47.5 Z" />
+
+    <!-- Inner page-fan layer -->
     <path
         android:fillColor="#FFFFFF"
-        android:fillAlpha="0.55"
-        android:pathData="M55.5,41 C60,33 66,29 73,28.5 L70.5,61 C64,61.5 58.5,65.5 55.5,74 Z" />
+        android:fillAlpha="0.44"
+        android:pathData="M27.4,43.8 C25.4,53.6 27.0,63.8 32.4,70.2 C37.8,76.0 45.4,78.8 53.2,79.6 L53.2,76.0 C44.2,74.2 35.2,69.4 30.6,60.6 C28.0,55.6 27.2,49.8 27.4,43.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.44"
+        android:pathData="M80.6,43.8 C82.6,53.6 81.0,63.8 75.6,70.2 C70.2,76.0 62.6,78.8 54.8,79.6 L54.8,76.0 C63.8,74.2 72.8,69.4 77.4,60.6 C80.0,55.6 80.8,49.8 80.6,43.8 Z" />
+
+    <!-- Silk bookmark ribbon peeking from bottom spine -->
+    <path android:pathData="M51.2,74.5 L56.8,74.5 L56.8,84.4 L54.0,81.6 L51.2,84.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="73"
+                android:endX="54"
+                android:endY="85">
+                <item android:offset="0" android:color="#FFF05D2E" />
+                <item android:offset="1" android:color="#FFBD2E16" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.22"
+        android:pathData="M52.1,75.0 L53.2,75.0 L53.2,82.2 L52.1,83.2 Z" />
+
+    <!-- Left arched ivory page (ear-tuft, brow & wing) -->
+    <path android:pathData="M31.2,29.0 C40.0,31.2 47.8,36.8 53.3,45.0 L53.3,76.8 C44.2,74.4 35.2,69.5 30.6,60.6 C27.0,53.6 27.0,43.8 29.4,31.8 C29.7,30.1 30.3,28.8 31.2,29.0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="27"
+                android:startY="29"
+                android:endX="54"
+                android:endY="78">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#FFECE2D3" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right arched ivory page (ear-tuft, brow & wing) -->
+    <path android:pathData="M76.8,29.0 C68.0,31.2 60.2,36.8 54.7,45.0 L54.7,76.8 C63.8,74.4 72.8,69.5 77.4,60.6 C81.0,53.6 81.0,43.8 78.6,31.8 C78.3,30.1 77.7,28.8 76.8,29.0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="81"
+                android:startY="29"
+                android:endX="54"
+                android:endY="78">
+                <item android:offset="0" android:color="#FFFDF7EE" />
+                <item android:offset="1" android:color="#FFDED1BC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft 3D spine valley shading inside the spread -->
+    <path android:pathData="M49.5,45.2 L53.3,45.2 L54.7,45.2 L58.5,45.2 L58.5,75.8 C57.2,76.3 55.9,76.6 54.7,76.8 L53.3,76.8 C52.1,76.6 50.8,76.3 49.5,75.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="49.5"
+                android:startY="60"
+                android:endX="58.5"
+                android:endY="60">
+                <item android:offset="0" android:color="#001A2433" />
+                <item android:offset="0.5" android:color="#291A2433" />
+                <item android:offset="1" android:color="#001A2433" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Top-edge page catch-light -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.65"
+        android:strokeWidth="1.0"
+        android:strokeLineCap="round"
+        android:pathData="M32.4,30.6 C39.8,32.6 46.8,37.4 51.8,44.4 M75.6,30.6 C68.2,32.6 61.2,37.4 56.2,44.4" />
+
+    <!-- Delicate feathered page-edge curves -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B8A792"
+        android:strokeAlpha="0.46"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M35.4,61.0 C40.4,64.8 45.4,67.2 50.2,69.0 M38.2,66.2 C42.4,68.8 46.4,70.8 50.2,72.2 M72.6,61.0 C67.6,64.8 62.6,67.2 57.8,69.0 M69.8,66.2 C65.6,68.8 61.6,70.8 57.8,72.2" />
+
+    <!-- Owl eye sockets -->
+    <path
+        android:fillColor="#11202F"
+        android:pathData="M34.5,49.2 a7.7,7.7 0 1,0 15.4,0 a7.7,7.7 0 1,0 -15.4,0 Z" />
+    <path
+        android:fillColor="#11202F"
+        android:pathData="M58.1,49.2 a7.7,7.7 0 1,0 15.4,0 a7.7,7.7 0 1,0 -15.4,0 Z" />
+
+    <!-- Warm amber-gold irises -->
+    <path android:pathData="M36.4,49.2 a5.8,5.8 0 1,0 11.6,0 a5.8,5.8 0 1,0 -11.6,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="42.2"
+                android:startY="43.4"
+                android:endX="42.2"
+                android:endY="55.0">
+                <item android:offset="0" android:color="#FFFFE68F" />
+                <item android:offset="1" android:color="#FFF27D24" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M60.0,49.2 a5.8,5.8 0 1,0 11.6,0 a5.8,5.8 0 1,0 -11.6,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="65.8"
+                android:startY="43.4"
+                android:endX="65.8"
+                android:endY="55.0">
+                <item android:offset="0" android:color="#FFFFE68F" />
+                <item android:offset="1" android:color="#FFF27D24" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Pupils -->
+    <path
+        android:fillColor="#0E1722"
+        android:pathData="M39.85,49.2 a2.85,2.85 0 1,0 5.7,0 a2.85,2.85 0 1,0 -5.7,0 Z" />
+    <path
+        android:fillColor="#0E1722"
+        android:pathData="M62.45,49.2 a2.85,2.85 0 1,0 5.7,0 a2.85,2.85 0 1,0 -5.7,0 Z" />
+
+    <!-- Lively dual eye catchlights -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42.85,47.6 a1.25,1.25 0 1,0 2.5,0 a1.25,1.25 0 1,0 -2.5,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65.45,47.6 a1.25,1.25 0 1,0 2.5,0 a1.25,1.25 0 1,0 -2.5,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.65"
+        android:pathData="M40.15,51.1 a0.65,0.65 0 1,0 1.3,0 a0.65,0.65 0 1,0 -1.3,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.65"
+        android:pathData="M62.75,51.1 a0.65,0.65 0 1,0 1.3,0 a0.65,0.65 0 1,0 -1.3,0 Z" />
+
+    <!-- Faceted golden diamond beak on the spine -->
+    <path android:pathData="M54,51.2 L57.7,56.6 L54,63.0 L50.3,56.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="51"
+                android:endX="54"
+                android:endY="64">
+                <item android:offset="0" android:color="#FFFFE38A" />
+                <item android:offset="1" android:color="#FFEE7320" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.34"
+        android:pathData="M54,51.2 L54,63.0 L50.3,56.6 Z" />
 </vector>

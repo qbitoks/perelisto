@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Perelisto: Twilight Sapphire background with a subtle warm amber reading-light halo. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -10,11 +11,24 @@
             <gradient
                 android:type="linear"
                 android:startX="54"
-                android:startY="0"
+                android:startY="12"
                 android:endX="54"
-                android:endY="108">
-                <item android:offset="0" android:color="#FFA238" />
-                <item android:offset="1" android:color="#F2601F" />
+                android:endY="96">
+                <item android:offset="0" android:color="#FF233B54" />
+                <item android:offset="0.6" android:color="#FF132233" />
+                <item android:offset="1" android:color="#FF081019" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="48"
+                android:gradientRadius="36">
+                <item android:offset="0" android:color="#4DFFBF5E" />
+                <item android:offset="1" android:color="#00FFBF5E" />
             </gradient>
         </aapt:attr>
     </path>
