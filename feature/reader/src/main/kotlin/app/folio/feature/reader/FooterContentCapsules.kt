@@ -79,7 +79,7 @@ internal fun FooterContentCapsules(editor: SettingsEditor, source: PreviewSource
                         Column(Modifier.weight(1f)
                             .then(if (active[i]) Modifier.shadow(2.dp, shape) else Modifier)
                             .clip(shape)
-                            .background(if (active[i]) (if (c.isDark) Color(0xFF636366) else Color.White) else Color.Transparent)
+                            .background(if (active[i]) (if (c.isDark) c.selectedRow else c.card) else Color.Transparent)
                             .then(action)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = descriptions[i]

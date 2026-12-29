@@ -4,10 +4,11 @@
 - Read `.agents/design/design-system.md` before changing shared theme, typography, components or navigation visuals.
 - `core/designsystem/src/main/kotlin/app/folio/core/designsystem/Theme.kt` — semantic colours and `FolioType`.
 - `core/designsystem/src/main/kotlin/app/folio/core/designsystem/ReaderPalette.kt` — reading-surface colours.
-- `core/designsystem/src/main/kotlin/app/folio/core/designsystem/ReaderFonts.kt` — font keys and `TypefaceProvider`.
-- `core/designsystem/src/main/kotlin/app/folio/core/designsystem/BookCover.kt` — local-file and generated covers.
+- `core/designsystem/src/main/kotlin/app/folio/core/designsystem/ReaderFonts.kt` — built-in font keys, user `CustomFonts` (`files/fonts/`, `custom:` prefix) and `TypefaceProvider`.
+- `core/designsystem/src/main/kotlin/app/folio/core/designsystem/BookCover.kt` — local-file (mtime cache-busted) and generated covers.
 - `core/designsystem/src/main/kotlin/app/folio/core/designsystem/components/Sections.kt` — canonical themed component example.
 - `core/designsystem/src/main/kotlin/app/folio/core/designsystem/components/Adaptive.kt` — tablet breakpoints (`AdaptiveMath`, `AdaptiveWidth`), `centeredMaxWidth`, `horizontalSafePadding`.
+- `core/designsystem/src/main/kotlin/app/folio/core/designsystem/components/Dialogs.kt` — `FolioConfirmDialog`, `FolioInputDialog`, `GlassToast` (avoid Material `AlertDialog` / `OutlinedTextField`).
 - `core/designsystem/src/main/kotlin/app/folio/core/designsystem/components/Glass.kt` — backdrop source and glass fallback.
 - `readerChromeTextStyle`, `PageTurnIcons`, `ReaderSpacingIcons` + stacked `SegmentedControl`: preserve page-turn geometry and outline weight.
 

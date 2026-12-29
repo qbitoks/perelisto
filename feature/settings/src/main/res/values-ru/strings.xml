@@ -32,4 +32,14 @@
     <string name="settings_module_update">Обновить до %1$s</string>
     <string name="settings_pdf_in_module">Открывать PDF в Folio Документы</string>
     <string name="settings_module_install">Установить</string>
+    <string name="settings_daily_goal">Дневная цель</string>
+    <string name="settings_daily_goal_off">Выкл</string>
+    <string name="settings_daily_goal_min">%1$d мин</string>
+    <string name="settings_backup">Резервная копия</string>
+    <string name="settings_backup_export">Экспорт данных…</string>
+    <string name="settings_backup_import">Импорт данных…</string>
+    <string name="settings_backup_note">Сохраняет прогресс чтения, закладки, заметки, коллекции, статистику и настройки без файлов книг и паролей каталогов.</string>
+    <string name="settings_backup_exported">Резервная копия сохранена.</string>
+    <string name="settings_backup_imported">Восстановлено: %1$d кн., %2$d заметок, %3$d колл.</string>
+    <string name="settings_backup_error">Не удалось обработать файл резервной копии.</string>
 </resources>

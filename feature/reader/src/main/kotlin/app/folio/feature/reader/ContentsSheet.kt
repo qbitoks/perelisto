@@ -1,16 +1,22 @@
 package app.folio.feature.reader
 
+import android.content.Intent
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,8 +25,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.RemoveCircle
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextDecoration
@@ -48,10 +57,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.folio.core.designsystem.BookCover
+import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.ReaderPalette
 import app.folio.core.designsystem.labelColor
 import app.folio.core.designsystem.UiSans
 import app.folio.core.designsystem.components.CircleButton
+import app.folio.core.designsystem.components.CircleButtonStyle
 import app.folio.core.designsystem.components.FolioSheet
 import app.folio.core.designsystem.components.SegmentedControl
 import app.folio.core.designsystem.components.SheetHeader
@@ -95,7 +106,8 @@ internal fun ContentsSheet(vm: ReaderViewModel, palette: ReaderPalette, onDismis
         val rows = vm.tocRows
         val currentIndex = state.currentTocIndex
         val listState = rememberLazyListState(initialFirstVisibleItemIndex = ((currentIndex ?: 0) - 3).coerceAtLeast(0))
-        LazyColumn(state = listState, modifier = Modifier.fillMaxHeight()) {
+        val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        LazyColumn(state = listState, modifier = Modifier.fillMaxHeight(), contentPadding = PaddingValues(bottom = navBottom + 16.dp)) {
             items(rows.size) { i ->
                 val row = rows[i]
                 val selected = i == currentIndex
@@ -143,13 +155,56 @@ internal fun ContentsSheet(vm: ReaderViewModel, palette: ReaderPalette, onDismis
 internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: FontFamily, onDismiss: () -> Unit) {
     val bookmarks by vm.bookmarks.collectAsStateWithLifecycle()
     val highlights by vm.highlights.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf(false) }
+    val hasAny = bookmarks.isNotEmpty() || highlights.isNotEmpty()
+    val bookmarksLabel = stringResource(R.string.reader_bookmarks)
+    val highlightsLabel = stringResource(R.string.reader_highlights)
+    val untitledLabel = stringResource(R.string.reader_untitled)
+    val exportTitle = stringResource(R.string.reader_export_notes)
     FolioSheet(onDismiss = onDismiss, containerColor = palette.sheet()) {
         SheetHeader(
             title = vm.state.title,
-            leading = { CircleButton(Icons.Rounded.Checklist, null, { editing = !editing }) },
-            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss) },
+            leading = {
+                CircleButton(
+                    icon = if (editing) Icons.Rounded.Check else Icons.Rounded.Checklist,
+                    contentDescription = stringResource(if (editing) R.string.themes_done else R.string.reader_edit),
+                    onClick = { editing = !editing },
+                    style = if (editing) CircleButtonStyle.Confirm else CircleButtonStyle.Glass,
+                )
+            },
+            trailing = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (hasAny && !editing) {
+                        CircleButton(
+                            icon = Icons.Rounded.IosShare,
+                            contentDescription = exportTitle,
+                            onClick = {
+                                val md = formatAnnotationsMarkdown(
+                                    title = vm.state.title,
+                                    author = vm.book?.metadata?.authors?.joinToString(", "),
+                                    bookmarks = bookmarks,
+                                    highlights = highlights,
+                                    pageOf = vm::pageNumberOf,
+                                    labels = ExportLabels(
+                                        bookmarksTitle = bookmarksLabel,
+                                        highlightsTitle = highlightsLabel,
+                                        untitled = untitledLabel,
+                                        pageLabel = { n -> context.getString(R.string.reader_export_page, n) },
+                                    ),
+                                )
+                                val send = Intent(Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(Intent.EXTRA_SUBJECT, vm.state.title)
+                                    .putExtra(Intent.EXTRA_TEXT, md)
+                                runCatching { context.startActivity(Intent.createChooser(send, exportTitle)) }
+                            },
+                        )
+                    }
+                    CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
+                }
+            },
         )
         Box(Modifier.padding(horizontal = 20.dp)) {
             SegmentedControl(
@@ -159,8 +214,9 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
             )
         }
         Spacer(Modifier.height(8.dp))
+        val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         if (tab == 1 && highlights.isNotEmpty()) {
-            LazyColumn(Modifier.fillMaxHeight()) {
+            LazyColumn(Modifier.fillMaxHeight(), contentPadding = PaddingValues(bottom = navBottom + 16.dp)) {
                 items(highlights, key = { it.id }) { h ->
                     HighlightRow(vm, h, palette, bookFont, editing, onOpen = {
                         vm.spanOf(h)?.let { vm.goTo(it.start) }
@@ -183,7 +239,7 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
             Spacer(Modifier.fillMaxHeight())
             return@FolioSheet
         }
-        LazyColumn(Modifier.fillMaxHeight()) {
+        LazyColumn(Modifier.fillMaxHeight(), contentPadding = PaddingValues(bottom = navBottom + 16.dp)) {
             items(bookmarks, key = { it.id }) { bm ->
                 Row(
                     Modifier
@@ -197,7 +253,7 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
                 ) {
                     if (editing) {
                         Icon(
-                            Icons.Rounded.RemoveCircle, stringResource(R.string.reader_delete), tint = Color(0xFFFF3B30),
+                            Icons.Rounded.RemoveCircle, stringResource(R.string.reader_delete), tint = Folio.colors.destructive,
                             modifier = Modifier.padding(end = 14.dp).size(24.dp).clip(RoundedCornerShape(12.dp)).clickable { vm.deleteBookmark(bm.id) },
                         )
                     }
@@ -247,7 +303,7 @@ private fun HighlightRow(
     ) {
         if (editing) {
             Icon(
-                Icons.Rounded.RemoveCircle, stringResource(R.string.reader_delete), tint = Color(0xFFFF3B30),
+                Icons.Rounded.RemoveCircle, stringResource(R.string.reader_delete), tint = Folio.colors.destructive,
                 modifier = Modifier.padding(end = 14.dp, top = 2.dp).size(24.dp).clip(RoundedCornerShape(12.dp)).clickable { vm.deleteHighlight(h.id) },
             )
         }

@@ -10,6 +10,7 @@
     <string name="home_empty_title">Библиотека пуста</string>
     <string name="home_empty_text">Добавьте книги EPUB или FB2 с телефона. Они хранятся только на этом устройстве.</string>
     <string name="add_books">Добавить книги</string>
+    <string name="open_catalog">Открыть каталог</string>
     <string name="library_title">Библиотека</string>
     <string name="library_collections">Коллекции</string>
     <string name="library_more">Ещё</string>
@@ -96,4 +97,84 @@
     <string name="update_permission">Разрешите установку</string>
     <string name="update_retry">Повторить</string>
     <string name="home_settings">Настройки</string>
+
+    <!-- Filters & Series -->
+    <string name="filter_all">Все</string>
+    <string name="filter_reading">Читаю</string>
+    <string name="filter_new">Новые</string>
+    <string name="filter_finished">Законченные</string>
+    <string name="filter_series">Серии</string>
+    <string name="filter_empty_title">Подходящих книг нет</string>
+    <string name="filter_empty_text">Попробуйте другой фильтр или вернитесь к списку «Все».</string>
+    <string name="series_empty_title">Серий пока нет</string>
+    <string name="series_empty_text">Здесь группируются книги с серией в метаданных или указанной в окне «О книге…».</string>
+    <plurals name="series_books_count">
+        <item quantity="one">%d книга</item>
+        <item quantity="few">%d книги</item>
+        <item quantity="many">%d книг</item>
+        <item quantity="other">%d книги</item>
+    </plurals>
+    <string name="series_number">№ %1$d</string>
+
+    <!-- Book Info -->
+    <string name="action_book_info">О книге…</string>
+    <string name="book_info_title">О книге</string>
+    <string name="book_info_save">Сохранить</string>
+    <string name="book_info_close">Закрыть</string>
+    <string name="book_info_field_title">Название</string>
+    <string name="book_info_field_author">Автор</string>
+    <string name="book_info_field_series">Серия</string>
+    <string name="book_info_field_series_index">Номер в серии</string>
+    <string name="book_info_optional">необязательно</string>
+    <string name="book_info_change_cover">Сменить обложку</string>
+    <string name="book_info_remove_cover">Убрать обложку</string>
+    <string name="book_info_cover_error">Не удалось загрузить изображение.</string>
+    <string name="book_info_description">Аннотация</string>
+    <string name="book_info_show_more">ещё</string>
+    <string name="book_info_open_series">Открыть серию</string>
+    <string name="book_info_details">Сведения</string>
+    <string name="book_info_details_format">Формат</string>
+    <string name="book_info_details_size">Размер</string>
+    <string name="book_info_details_language">Язык</string>
+    <string name="book_info_details_progress">Прогресс</string>
+
+    <!-- Reading Goals -->
+    <string name="goals_title">Цели по чтению</string>
+    <string name="goals_subtitle">Читайте каждый день и наблюдайте, как растёт привычка.</string>
+    <string name="goals_today">Чтение сегодня</string>
+    <string name="goals_minutes">%1$d мин</string>
+    <string name="goals_target">Цель: %1$d мин</string>
+    <string name="goals_met">Цель выполнена</string>
+    <plurals name="goals_streak">
+        <item quantity="one">%d день подряд</item>
+        <item quantity="few">%d дня подряд</item>
+        <item quantity="many">%d дней подряд</item>
+        <item quantity="other">%d дня подряд</item>
+    </plurals>
+    <string name="goals_streak_zero">Начните серию чтения сегодня</string>
+    <plurals name="goals_best_streak">
+        <item quantity="one">Рекорд: %d день</item>
+        <item quantity="few">Рекорд: %d дня</item>
+        <item quantity="many">Рекорд: %d дней</item>
+        <item quantity="other">Рекорд: %d дня</item>
+    </plurals>
+    <string name="goals_sheet_title">Дневная цель</string>
+    <string name="goals_off">Выкл</string>
+    <string name="goals_stat_total">Всего прочитано</string>
+    <string name="goals_stat_finished_year">Прочитано в этом году</string>
+    <string name="goals_stat_streak">Текущая серия</string>
+    <string name="goals_stat_best">Рекорд серии</string>
+    <string name="goals_hours_min">%1$d ч %2$d мин</string>
+    <plurals name="goals_days_count">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <plurals name="goals_books_count">
+        <item quantity="one">%d книга</item>
+        <item quantity="few">%d книги</item>
+        <item quantity="many">%d книг</item>
+        <item quantity="other">%d книги</item>
+    </plurals>
 </resources>

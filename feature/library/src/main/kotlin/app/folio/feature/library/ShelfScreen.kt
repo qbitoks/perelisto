@@ -64,6 +64,7 @@ fun shelfTitle(vm: LibraryViewModel, shelf: Shelf): String = when (shelf) {
     Shelf.Books -> SystemCollection.Books.title()
     Shelf.Previous -> stringResource(R.string.home_previous)
     is Shelf.Collection -> vm.collectionName(shelf.id).orEmpty()
+    is Shelf.Series -> shelf.name
 }
 
 /**
@@ -162,6 +163,16 @@ private fun LargeRow(vm: LibraryViewModel, item: BookItem, context: MenuContext,
                 )
             }
             Column(Modifier.weight(1f).padding(start = 24.dp)) {
+                if (context is MenuContext.InShelf && context.shelf is Shelf.Series) {
+                    item.entity.seriesIndex?.let { idx ->
+                        Text(
+                            stringResource(R.string.series_number, idx),
+                            style = FolioType.caption,
+                            color = c.secondaryLabel,
+                            modifier = Modifier.padding(bottom = 2.dp),
+                        )
+                    }
+                }
                 Text(item.title, style = FolioType.bookTitle, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(item.author ?: stringResource(R.string.book_unknown_author), style = FolioType.subheadline, color = c.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

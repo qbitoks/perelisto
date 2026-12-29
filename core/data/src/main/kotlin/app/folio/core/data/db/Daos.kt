@@ -12,6 +12,9 @@ interface BookDao {
     @Query("SELECT * FROM books ORDER BY COALESCE(lastOpenedAt, addedAt) DESC")
     fun observeAll(): Flow<List<BookEntity>>
 
+    @Query("SELECT * FROM books")
+    suspend fun all(): List<BookEntity>
+
     @Query("SELECT * FROM books WHERE id = :id")
     fun observe(id: String): Flow<BookEntity?>
 
@@ -56,12 +59,45 @@ interface BookDao {
 
     @Query("SELECT id FROM books WHERE hasCover = 1 AND coverColors IS NULL")
     suspend fun idsMissingCoverColors(): List<String>
+
+    @Query("UPDATE books SET customTitle = :customTitle, authors = :authors, series = :series, seriesIndex = :seriesIndex WHERE id = :id")
+    suspend fun updateMetadata(id: String, customTitle: String?, authors: String, series: String?, seriesIndex: Int?)
+
+    @Query("UPDATE books SET hasCover = :hasCover, coverColors = :coverColors WHERE id = :id")
+    suspend fun updateCover(id: String, hasCover: Boolean, coverColors: String?)
+
+    @Query(
+        "UPDATE books SET position = :position, progress = :progress, lastOpenedAt = :lastOpenedAt, " +
+            "finishedAt = :finishedAt, wantToRead = :wantToRead, customTitle = :customTitle, " +
+            "authors = :authors, series = :series, seriesIndex = :seriesIndex, " +
+            "manualOrder = :manualOrder, hiddenFromContinue = :hiddenFromContinue WHERE id = :id",
+    )
+    suspend fun restoreBook(
+        id: String,
+        position: String?,
+        progress: Float,
+        lastOpenedAt: Long?,
+        finishedAt: Long?,
+        wantToRead: Boolean,
+        customTitle: String?,
+        authors: String,
+        series: String?,
+        seriesIndex: Int?,
+        manualOrder: Int,
+        hiddenFromContinue: Boolean,
+    )
 }
 
 @Dao
 interface CollectionDao {
     @Query("SELECT * FROM collections ORDER BY sortOrder, createdAt")
     fun observeAll(): Flow<List<CollectionEntity>>
+
+    @Query("SELECT * FROM collections ORDER BY sortOrder, createdAt")
+    suspend fun all(): List<CollectionEntity>
+
+    @Query("SELECT * FROM collection_books")
+    suspend fun allLinks(): List<CollectionBookEntity>
 
     @Query("SELECT bookId FROM collection_books WHERE collectionId = :id ORDER BY addedAt DESC")
     fun observeBookIds(id: Long): Flow<List<String>>
@@ -111,6 +147,9 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmarks WHERE bookId = :bookId ORDER BY progress")
     fun observe(bookId: String): Flow<List<BookmarkEntity>>
 
+    @Query("SELECT * FROM bookmarks")
+    suspend fun all(): List<BookmarkEntity>
+
     @Insert
     suspend fun insert(bookmark: BookmarkEntity): Long
 
@@ -122,6 +161,9 @@ interface BookmarkDao {
 interface HighlightDao {
     @Query("SELECT * FROM highlights WHERE bookId = :bookId ORDER BY progress")
     fun observe(bookId: String): Flow<List<HighlightEntity>>
+
+    @Query("SELECT * FROM highlights")
+    suspend fun all(): List<HighlightEntity>
 
     @Insert
     suspend fun insert(highlight: HighlightEntity): Long
@@ -138,6 +180,12 @@ interface HighlightDao {
 
 @Dao
 interface SessionDao {
+    @Query("SELECT * FROM reading_sessions ORDER BY startedAt DESC")
+    fun observeAll(): Flow<List<ReadingSessionEntity>>
+
+    @Query("SELECT * FROM reading_sessions ORDER BY startedAt ASC")
+    suspend fun all(): List<ReadingSessionEntity>
+
     @Insert
     suspend fun insert(session: ReadingSessionEntity)
 }

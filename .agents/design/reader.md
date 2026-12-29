@@ -142,7 +142,7 @@
 - Default blocks to 36 dp without overriding explicit heights; order details by look, position, separation (text boundary), behaviour.
   Name the rule «Разделительная линия» and the absolute Scroll gap «Зазор до текста».
 - Everything in the panel except brightness can be set per book, the guide included; highlight colour stays shared.
-- Use licensed Cyrillic fonts from `ReaderFonts`; EPUB publisher `@font-face` remains unsupported.
+- Use licensed Cyrillic fonts from `ReaderFonts` plus user-imported TTF/OTF/TTC files in `files/fonts/` (picked/deleted in `FontSettingsCard`); EPUB publisher `@font-face` remains unsupported.
 
 ## Turning and scroll reference
 - Step the guide by one visual row with left/right-half taps, even with a multi-line plate; a tap on the plate toggles controls.
@@ -159,13 +159,12 @@
 - For «Без анимации» (stored as `PageTurn.Fade`, listed first), replace the page at once; a swipe only picks the direction; for «Загиб», deform from edge in both directions,
   with mirrored text showing through the back and a soft shadow; follow the dragging finger.
 - Keep scroll positions and page numbers consistent with paged mode, including chapter jumps and seams.
-- Treat the right-edge draggable scroll scrubber with «Глава … / с. N» bubble as a remaining reference
-  detail; it is not present in the current `ScrollReader`.
+- Right-edge draggable `ScrollScrubber` in Scroll mode shows a floating «Глава … / с. N» bubble and commits jumps on release. Optional left-edge vertical brightness drag (`EdgeBrightnessOverlay`) is opt-in under Screen settings.
 
 ## Selection, highlights, notes and images
 - Long-press a word to select blue with circular blue handles; allow range dragging within a page.
 - Show glass «Выделить │ Добавить заметку │ ›» capsule, then expanded actions «Выделить»,
-  «Добавить заметку», «Найти», «Скопировать», «Поделиться…»; omit «Перевести» and web «Искать».
+  «Добавить заметку», «Читать вслух отсюда», «Найти», «Словарь / Перевод» (via `ACTION_PROCESS_TEXT` when an app handles it), «Скопировать», «Поделиться…». Footnotes render in the book's font; `FragmentsSheet` exports highlights/bookmarks to Markdown.
 - On «Выделить» or tapping a saved highlight, show five color circles plus «U», separated by thin lines:
   yellow `#EFD038`, green `#9ADC82`, blue `#94B9FF`, pink `#FF9BB5`, purple `#C5AFFA`.
 - Darken the highlight while its palette is open; render rounded per-line fills by multiplying with

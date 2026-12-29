@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -139,7 +140,12 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
                     },
                 )
                 if (query.isNotEmpty()) {
-                    Icon(Icons.Rounded.Cancel, null, tint = c.tertiaryLabel, modifier = Modifier.size(20.dp).clickable { vm.setQuery("") })
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).clickable { vm.setQuery("") },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.Cancel, stringResource(R.string.search_clear), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }

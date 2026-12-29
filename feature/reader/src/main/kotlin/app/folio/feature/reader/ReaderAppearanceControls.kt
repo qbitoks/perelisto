@@ -50,7 +50,13 @@ import kotlin.math.roundToInt
 
 /** Basic settings: palettes first, then text size, screen controls and turning, each under a short heading. */
 @Composable
-internal fun ReaderAppearanceSettings(editor: SettingsEditor, brightness: SheetBrightness?, rotation: SheetRotation?, volumeKeys: SheetToggle?) {
+internal fun ReaderAppearanceSettings(
+    editor: SettingsEditor,
+    brightness: SheetBrightness?,
+    rotation: SheetRotation?,
+    volumeKeys: SheetToggle?,
+    edgeBrightness: SheetToggle? = null,
+) {
     val settings = editor.settings
     val dark = ReaderPalettes.isDark(settings.appearance, androidInDarkTheme())
     SettingsGroupHeader(stringResource(R.string.settings_basic_theme))
@@ -71,12 +77,23 @@ internal fun ReaderAppearanceSettings(editor: SettingsEditor, brightness: SheetB
     }
     SettingsGroupHeader(stringResource(R.string.settings_basic_text))
     GroupedCard { FontSizeSlider(settings.fontSize) { size -> editor.edit { it.copy(fontSize = size) } } }
-    if (brightness != null || rotation != null) {
+    if (brightness != null || rotation != null || edgeBrightness != null) {
         SettingsGroupHeader(stringResource(R.string.settings_basic_screen))
         GroupedCard {
-            if (brightness != null) BrightnessSlider(brightness.value, brightness.onChange)
-            if (brightness != null && rotation != null) SettingsDivider()
-            if (rotation != null) SettingsToggle(stringResource(R.string.reader_rotation_lock), rotation.locked, rotation.onChange)
+            var hasPrevious = false
+            if (brightness != null) {
+                BrightnessSlider(brightness.value, brightness.onChange)
+                hasPrevious = true
+            }
+            if (edgeBrightness != null) {
+                if (hasPrevious) SettingsDivider()
+                SettingsToggle(stringResource(R.string.settings_edge_brightness), edgeBrightness.on, edgeBrightness.onChange)
+                hasPrevious = true
+            }
+            if (rotation != null) {
+                if (hasPrevious) SettingsDivider()
+                SettingsToggle(stringResource(R.string.reader_rotation_lock), rotation.locked, rotation.onChange)
+            }
         }
     }
     SettingsGroupHeader(stringResource(R.string.settings_page_turn))

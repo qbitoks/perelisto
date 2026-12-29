@@ -10,10 +10,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -60,7 +62,7 @@ private val Light = FolioColors(
     selectedRow = Color(0xFFE5E5EA),
     label = Color(0xFF000000),
     secondaryLabel = Color(0xFF8A8A8E),
-    tertiaryLabel = Color(0xFFB6B6B8),
+    tertiaryLabel = Color(0xFFAEAEB2),
     separator = Color(0xFFDCDCDE),
     fill = Color(0xFFEDEDEF),
     capsule = Color(0xFFE5E5E7),
@@ -85,7 +87,7 @@ private val Dark = FolioColors(
     selectedRow = Color(0xFF414143),
     label = Color(0xFFFFFFFF),
     secondaryLabel = Color(0xFFA5A5A7),
-    tertiaryLabel = Color(0xFF5A5A5E),
+    tertiaryLabel = Color(0xFF7C7C80),
     separator = Color(0xFF38383A),
     fill = Color(0xFF2C2C2E),
     capsule = Color(0xFF343434),
@@ -105,17 +107,24 @@ private val Dark = FolioColors(
 /** Serif for screen and section titles (the role New York plays in Apple Books). */
 val SerifDisplay = FontFamily(
     Font(R.font.source_serif_regular_400, FontWeight.Normal),
-    Font(R.font.source_serif_regular_700, FontWeight.SemiBold),
+    Font(R.font.source_serif_regular_600, FontWeight.SemiBold),
     Font(R.font.source_serif_regular_700, FontWeight.Bold),
     Font(R.font.source_serif_italic_400, FontWeight.Normal, FontStyle.Italic),
 )
 
-/** Interface sans (the role SF Pro plays). */
+@OptIn(ExperimentalTextApi::class)
+internal fun interFont(weight: FontWeight): Font = Font(
+    resId = R.font.inter_variable,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+)
+
+/** Interface sans (the role SF Pro plays), with real Medium (500) and SemiBold (600) weights. */
 val UiSans = FontFamily(
-    Font(R.font.inter_regular_400, FontWeight.Normal),
-    Font(R.font.inter_regular_400, FontWeight.Medium),
-    Font(R.font.inter_regular_700, FontWeight.SemiBold),
-    Font(R.font.inter_regular_700, FontWeight.Bold),
+    interFont(FontWeight.Normal),
+    interFont(FontWeight.Medium),
+    interFont(FontWeight.SemiBold),
+    interFont(FontWeight.Bold),
     Font(R.font.inter_italic_400, FontWeight.Normal, FontStyle.Italic),
 )
 

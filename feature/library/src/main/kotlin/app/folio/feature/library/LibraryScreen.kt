@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -29,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -40,9 +43,13 @@ import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -59,6 +66,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -73,6 +81,7 @@ import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.components.AdaptiveMath
 import app.folio.core.designsystem.components.AdaptiveWidth
+import app.folio.core.designsystem.components.CapsuleButton
 import app.folio.core.designsystem.components.LargeTitleHeader
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.CircleButtonStyle
@@ -89,9 +98,12 @@ class LibraryHostActions(
     val onPickFolder: () -> Unit,
     val onCollections: () -> Unit,
     val onAddToCollection: (Set<String>) -> Unit,
+    val onOpenCatalog: () -> Unit,
+    val onOpenShelf: (Shelf) -> Unit,
 )
 
 /** «Библиотека» (guideline § 5, white spots 19–21). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
     vm: LibraryViewModel,
@@ -100,13 +112,18 @@ fun LibraryScreen(
     actions: LibraryHostActions,
     modifier: Modifier = Modifier,
 ) {
-    val books by vm.libraryBooks.collectAsStateWithLifecycle()
+    val allBooks by vm.libraryBooks.collectAsStateWithLifecycle()
+    val books by vm.filteredLibraryBooks.collectAsStateWithLifecycle()
+    val seriesGroups by vm.seriesGroups.collectAsStateWithLifecycle()
     val prefs by vm.librarySettings.collectAsStateWithLifecycle()
     val grid = prefs.layout == LibraryLayout.Grid
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val c = Folio.colors
     var deleting by remember { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
+    val refreshState = rememberPullToRefreshState()
+    val canPullRefresh = prefs.watchedFolder != null && !vm.selecting
     val reorder = rememberReorderableLazyGridState(gridState) { from, to ->
         val fromKey = from.key as? String
         val toKey = to.key as? String
@@ -121,7 +138,16 @@ fun LibraryScreen(
     BackHandler(enabled = vm.selecting) { vm.endSelection() }
     DisposableEffect(Unit) { onDispose { vm.endSelection() } }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .pullToRefresh(
+                isRefreshing = vm.scanning,
+                state = refreshState,
+                enabled = canPullRefresh,
+                onRefresh = vm::scanNow,
+            ),
+    ) {
         val gridColumns = AdaptiveMath.libraryGridColumns(maxWidth.value)
         LazyVerticalGrid(
             state = gridState,
@@ -136,7 +162,7 @@ fun LibraryScreen(
             modifier = Modifier.fillMaxSize().horizontalSafePadding(),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
-                Box(if (grid) Modifier.bleed(32.dp) else Modifier.centeredMaxWidth(AdaptiveWidth.List)) {
+                Box(if (grid) Modifier.bleed(32.dp) else Modifier) {
                     if (vm.selecting) {
                         LargeTitleHeader(stringResource(R.string.library_title)) {
                             GlassCapsule(stringResource(R.string.library_select_all), { vm.selectAll(books.map { it.id }) })
@@ -150,32 +176,121 @@ fun LibraryScreen(
                     }
                 }
             }
-            items(books, key = { it.id }) { item ->
-                if (grid) {
-                    ReorderableItem(reorder, key = item.id, enabled = !vm.selecting) { dragging ->
-                        GridBook(
-                            vm = vm,
-                            item = item,
-                            selected = item.id in vm.selection,
-                            coverModifier = Modifier.longPressDraggableHandle(
-                                enabled = !vm.selecting,
-                                onDragStarted = { haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
-                            ),
-                            dragging = dragging,
-                            onClick = { if (vm.selecting) vm.toggleSelected(item.id) else BookTransition.open("library-${item.id}", item.id, onOpen) },
-                            onAddToCollection = addToCollection,
-                        )
-                    }
-                } else {
-                    ListBook(
-                        vm = vm,
-                        item = item,
-                        selected = item.id in vm.selection,
-                        onClick = { if (vm.selecting) vm.toggleSelected(item.id) else BookTransition.open("library-${item.id}", item.id, onOpen) },
-                        onAddToCollection = addToCollection,
+            if (allBooks.isNotEmpty() && !vm.selecting) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "filters") {
+                    LibraryFilterRow(
+                        selected = vm.filter,
+                        onSelect = { vm.filter = it },
+                        modifier = if (grid) Modifier.bleed(32.dp) else Modifier,
                     )
                 }
             }
+            when {
+                allBooks.isEmpty() -> {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
+                        Column(
+                            Modifier
+                                .then(if (grid) Modifier.bleed(32.dp) else Modifier)
+                                .centeredMaxWidth(AdaptiveWidth.Settings)
+                                .padding(horizontal = 32.dp, vertical = 72.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(Modifier.size(68.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
+                                Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = c.secondaryLabel, modifier = Modifier.size(32.dp))
+                            }
+                            Spacer(Modifier.height(18.dp))
+                            Text(stringResource(R.string.home_empty_title), style = FolioType.sheetTitle, color = c.label, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.home_empty_text), style = FolioType.subheadline, color = c.secondaryLabel, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(24.dp))
+                            CapsuleButton(stringResource(R.string.add_books), actions.onAddBooks, container = c.label, contentColor = c.background)
+                            Spacer(Modifier.height(10.dp))
+                            CapsuleButton(stringResource(R.string.open_catalog), actions.onOpenCatalog, container = c.fill, contentColor = c.label)
+                        }
+                    }
+                }
+                vm.filter == LibraryFilter.Series -> {
+                    if (seriesGroups.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "series-empty") {
+                            Column(
+                                Modifier
+                                    .then(if (grid) Modifier.bleed(32.dp) else Modifier)
+                                    .centeredMaxWidth(AdaptiveWidth.Settings)
+                                    .padding(horizontal = 36.dp, vertical = 64.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text(stringResource(R.string.series_empty_title), style = FolioType.sheetTitle, color = c.label, textAlign = TextAlign.Center)
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(R.string.series_empty_text), style = FolioType.subheadline, color = c.secondaryLabel, textAlign = TextAlign.Center)
+                            }
+                        }
+                    } else {
+                        items(seriesGroups, key = { "series:${it.name}" }, span = { GridItemSpan(maxLineSpan) }) { group ->
+                            SeriesRow(
+                                group = group,
+                                onClick = { actions.onOpenShelf(Shelf.Series(group.name)) },
+                                modifier = if (grid) Modifier.bleed(32.dp) else Modifier,
+                            )
+                        }
+                    }
+                }
+                books.isEmpty() -> {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "filter-empty") {
+                        Column(
+                            Modifier
+                                .then(if (grid) Modifier.bleed(32.dp) else Modifier)
+                                .centeredMaxWidth(AdaptiveWidth.Settings)
+                                .padding(horizontal = 36.dp, vertical = 64.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(stringResource(R.string.filter_empty_title), style = FolioType.sheetTitle, color = c.label, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.filter_empty_text), style = FolioType.subheadline, color = c.secondaryLabel, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(20.dp))
+                            CapsuleButton(stringResource(R.string.filter_all), { vm.filter = LibraryFilter.All }, container = c.fill, contentColor = c.label)
+                        }
+                    }
+                }
+                else -> {
+                    items(books, key = { it.id }) { item ->
+                        if (grid) {
+                            val canDrag = !vm.selecting && vm.filter == LibraryFilter.All
+                            ReorderableItem(reorder, key = item.id, enabled = canDrag) { dragging ->
+                                GridBook(
+                                    vm = vm,
+                                    item = item,
+                                    selected = item.id in vm.selection,
+                                    coverModifier = Modifier.longPressDraggableHandle(
+                                        enabled = canDrag,
+                                        onDragStarted = { haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
+                                    ),
+                                    dragging = dragging,
+                                    onClick = { if (vm.selecting) vm.toggleSelected(item.id) else BookTransition.open("library-${item.id}", item.id, onOpen) },
+                                    onAddToCollection = addToCollection,
+                                )
+                            }
+                        } else {
+                            ListBook(
+                                vm = vm,
+                                item = item,
+                                selected = item.id in vm.selection,
+                                onClick = { if (vm.selecting) vm.toggleSelected(item.id) else BookTransition.open("library-${item.id}", item.id, onOpen) },
+                                onAddToCollection = addToCollection,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (canPullRefresh) {
+            PullToRefreshDefaults.Indicator(
+                state = refreshState,
+                isRefreshing = vm.scanning,
+                containerColor = c.card,
+                color = c.label,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
+            )
         }
 
         AnimatedVisibility(
@@ -277,9 +392,8 @@ private fun GridBook(
                 if (vm.selecting) SelectionMark(selected, Modifier.padding(8.dp))
             }
         }
-        if (!vm.selecting) {
-            BookCaption(vm, item, MenuContext.Library, Modifier.padding(top = 10.dp), onAddToCollection = onAddToCollection)
-        }
+        // Keep caption space in selection mode so covers don't jump vertically.
+        BookCaption(vm, item, MenuContext.Library, Modifier.padding(top = 8.dp), interactive = !vm.selecting, onAddToCollection = onAddToCollection)
     }
 }
 
@@ -303,6 +417,13 @@ private fun ListBook(
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(item.title, style = FolioType.body, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(item.author ?: stringResource(R.string.book_unknown_author), style = FolioType.subheadline, color = c.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val seriesName = item.entity.series?.trim()?.takeIf { it.isNotEmpty() }
+                if (seriesName != null) {
+                    val seriesLine = item.entity.seriesIndex?.let { idx ->
+                        "$seriesName · ${stringResource(R.string.series_number, idx)}"
+                    } ?: seriesName
+                    Text(seriesLine, style = FolioType.caption, color = c.tertiaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 if (!vm.selecting) {
                     BookCaption(vm, item, MenuContext.Library, Modifier.padding(top = 2.dp), onAddToCollection = onAddToCollection)
                 }

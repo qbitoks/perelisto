@@ -3,6 +3,7 @@ package app.folio.core.designsystem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -11,7 +12,8 @@ import app.folio.core.data.settings.ChromeStyle
 /** Shared typography for the page and its preset preview. */
 @Composable
 fun readerChromeTextStyle(style: ChromeStyle, palette: ReaderPalette, bookFont: String): TextStyle {
-    val family = remember(bookFont) { ReaderFont.of(bookFont).composeFamily }
+    val context = LocalContext.current
+    val family = remember(bookFont) { ReaderFont.composeFamily(context, bookFont) }
     return when (style) {
         ChromeStyle.Quiet -> TextStyle(fontFamily = UiSans, fontSize = 12.sp, lineHeight = 16.sp,
             color = lerp(palette.background, palette.text, 0.58f))

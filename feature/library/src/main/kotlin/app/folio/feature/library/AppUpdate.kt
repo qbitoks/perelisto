@@ -2,6 +2,7 @@ package app.folio.feature.library
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -25,6 +27,7 @@ import app.folio.core.data.modules.ModuleApk
 import app.folio.core.data.modules.ModuleInstaller
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.softShadow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
@@ -67,11 +70,14 @@ fun AppUpdateCard(modifier: Modifier = Modifier, vm: AppUpdateViewModel = hiltVi
         is InstallState.Failed -> stringResource(R.string.update_retry)
         InstallState.Idle -> stringResource(R.string.update_install)
     }
+    val shape = RoundedCornerShape(14.dp)
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .then(if (!c.isDark) Modifier.softShadow(radius = 8.dp, offsetY = 2.dp, color = Color.Black.copy(alpha = 0.08f), cornerRadius = 14.dp) else Modifier)
+            .clip(shape)
             .background(c.card)
+            .border(0.5.dp, c.separator.copy(alpha = if (c.isDark) 0.5f else 0.7f), shape)
             .clickable(enabled = state !is InstallState.Downloading && state != InstallState.Installing) { vm.install(apk) }
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -107,6 +107,15 @@ class CatalogViewModel @Inject constructor(
 
     val canGoBack: Boolean get() = stack.isNotEmpty() || results != null
 
+    val homeRefreshing: Boolean
+        get() = when (val r = results) {
+            null -> (root.loading && root.page != null) ||
+                (newBooks?.let { it.loading && it.page != null } == true) ||
+                (popular?.let { it.loading && it.page != null } == true)
+            else -> (r.books.loading && r.books.page != null) ||
+                (r.authors?.let { it.loading && it.page != null } == true)
+        }
+
     init {
         loadHome()
         viewModelScope.launch { downloads.collect(::fallBack) }
@@ -280,6 +289,26 @@ class CatalogViewModel @Inject constructor(
             return true
         }
         return false
+    }
+
+    /** Returns directly to the catalog home screen from any folder depth. */
+    fun popToRoot() {
+        if (stack.isEmpty()) return
+        stack.forEach(::cancel)
+        stack.clear()
+        syncSaved()
+    }
+
+    fun refresh(feed: Feed) = load(feed, fresh = true)
+
+    fun refreshHome() {
+        val r = results
+        if (r != null) {
+            retry(r.books)
+            r.authors?.let(::retry)
+        } else if (catalog != null) {
+            loadHome(fresh = true)
+        }
     }
 
     fun more(feed: Feed) { if (feed.canLoadMore) load(feed, more = true) }

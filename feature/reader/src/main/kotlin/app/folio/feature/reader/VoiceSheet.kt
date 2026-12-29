@@ -62,7 +62,7 @@ internal fun VoiceSheet(reader: ReaderViewModel, palette: ReaderPalette, onDismi
         SheetHeader(stringResource(R.string.speech_voice), trailing = {
             CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
         })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             val list by vm.engines.collectAsStateWithLifecycle()
             val current = list
             if (current == null) {

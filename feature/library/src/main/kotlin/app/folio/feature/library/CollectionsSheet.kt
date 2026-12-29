@@ -3,6 +3,7 @@ package app.folio.feature.library
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +32,7 @@ import app.folio.core.data.settings.SystemCollection
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.components.CircleButton
+import app.folio.core.designsystem.components.CircleButtonStyle
 import app.folio.core.designsystem.components.GlassCapsule
 import app.folio.core.designsystem.components.GroupedCard
 import app.folio.core.designsystem.components.GroupedRow
@@ -71,7 +73,7 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
             SheetHeader(
                 title = stringResource(R.string.collections_title),
                 titleStyle = FolioType.sheetTitle,
-                trailing = { CircleButton(Icons.Rounded.Check, stringResource(R.string.library_done), { editing = false }) },
+                trailing = { CircleButton(Icons.Rounded.Check, stringResource(R.string.library_done), { editing = false }, style = CircleButtonStyle.Confirm) },
             )
         } else {
             SheetHeader(
@@ -84,7 +86,7 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
                 },
             )
         }
-        Column(Modifier.fillMaxHeight(0.9f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.fillMaxHeight(0.9f).verticalScroll(rememberScrollState()).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Spacer(Modifier.height(4.dp))
             val system = (if (editing) allRows else rows).filter { it.system != null }
             if (system.isNotEmpty()) {
@@ -180,7 +182,7 @@ fun AddToCollectionSheet(vm: LibraryViewModel, bookIds: Set<String>, onDone: () 
             titleStyle = FolioType.sheetTitle,
             trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.cancel), onDone) },
         )
-        Column(Modifier.fillMaxHeight(0.9f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.fillMaxHeight(0.9f).verticalScroll(rememberScrollState()).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Spacer(Modifier.height(4.dp))
             val system = rows.filter { it.system != null }
             GroupedCard {

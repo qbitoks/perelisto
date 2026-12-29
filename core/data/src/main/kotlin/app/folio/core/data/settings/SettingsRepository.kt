@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -153,6 +154,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val hiddenSystem = stringSetPreferencesKey("hidden_system_collections")
         val volumeKeys = booleanPreferencesKey("volume_keys_turn")
         val pdfInModule = booleanPreferencesKey("pdf_in_module")
+        val edgeBrightness = booleanPreferencesKey("edge_brightness_gesture")
+        val dailyGoalMinutes = intPreferencesKey("daily_goal_minutes")
     }
 
     /** Settings shared by all books. */
@@ -188,6 +191,72 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun setPdfInModule(value: Boolean) {
         store.edit { it[Keys.pdfInModule] = value }
+    }
+
+    /** Vertical drag near the left edge of the reader adjusts brightness (opt-in). */
+    val edgeBrightness: Flow<Boolean> = store.data.map { it[Keys.edgeBrightness] ?: false }.distinctUntilChanged()
+
+    suspend fun setEdgeBrightness(value: Boolean) {
+        store.edit { it[Keys.edgeBrightness] = value }
+    }
+
+    /** Daily reading goal in minutes (0 disables the goal ring on Home). */
+    val dailyGoalMinutes: Flow<Int> = store.data.map { (it[Keys.dailyGoalMinutes] ?: DEFAULT_DAILY_GOAL).coerceIn(0, 240) }.distinctUntilChanged()
+
+    suspend fun setDailyGoalMinutes(minutes: Int) {
+        store.edit { it[Keys.dailyGoalMinutes] = minutes.coerceIn(0, 240) }
+    }
+
+    /** Snapshot of exportable preferences for local backup. */
+    suspend fun exportSnapshot(): SettingsBackupSnapshot {
+        val p = store.data.first()
+        val shared = ReaderPreferences.read(p)
+        val overrides = linkedMapOf<String, String>()
+        for ((key, value) in p.asMap()) {
+            if (key.name.startsWith("book_reader_") && value is String && value.isNotBlank()) {
+                overrides[key.name.removePrefix("book_reader_")] = value
+            }
+        }
+        return SettingsBackupSnapshot(
+            appAppearance = enumOr(p[Keys.appAppearance], Appearance.Auto).name,
+            libraryLayout = enumOr(p[Keys.libraryLayout], LibraryLayout.Grid).name,
+            librarySort = enumOr(p[Keys.librarySort], LibrarySort.Recent).name,
+            hiddenSystemCollections = p[Keys.hiddenSystem].orEmpty().sorted(),
+            volumeKeys = p[Keys.volumeKeys] ?: true,
+            pdfInModule = p[Keys.pdfInModule] ?: true,
+            edgeBrightness = p[Keys.edgeBrightness] ?: false,
+            dailyGoalMinutes = (p[Keys.dailyGoalMinutes] ?: DEFAULT_DAILY_GOAL).coerceIn(0, 240),
+            highlightColor = shared.highlightColor,
+            sharedReader = BookOverrides.between(ReaderSettings(), shared).encode(),
+            bookOverrides = overrides,
+        )
+    }
+
+    /** Restores preferences from a local backup snapshot. */
+    suspend fun restoreSnapshot(snapshot: SettingsBackupSnapshot) {
+        store.edit { p ->
+            enumOr<Appearance>(snapshot.appAppearance, Appearance.Auto).let { p[Keys.appAppearance] = it.name }
+            enumOr<LibraryLayout>(snapshot.libraryLayout, LibraryLayout.Grid).let { p[Keys.libraryLayout] = it.name }
+            enumOr<LibrarySort>(snapshot.librarySort, LibrarySort.Recent).let { p[Keys.librarySort] = it.name }
+            p[Keys.hiddenSystem] = snapshot.hiddenSystemCollections
+                .mapNotNull { runCatching { SystemCollection.valueOf(it).name }.getOrNull() }
+                .toSet()
+            p[Keys.volumeKeys] = snapshot.volumeKeys
+            p[Keys.pdfInModule] = snapshot.pdfInModule
+            p[Keys.edgeBrightness] = snapshot.edgeBrightness
+            p[Keys.dailyGoalMinutes] = snapshot.dailyGoalMinutes.coerceIn(0, 240)
+            val restored = BookOverrides.decode(snapshot.sharedReader)
+                .applyTo(ReaderSettings())
+                .copy(highlightColor = snapshot.highlightColor.ifBlank { "yellow" })
+            ReaderPreferences.write(p, restored)
+            snapshot.bookOverrides.forEach { (bookId, encoded) ->
+                if (bookId.isNotBlank()) ReaderPreferences.writeBook(p, bookId, BookOverrides.decode(encoded))
+            }
+        }
+    }
+
+    companion object {
+        const val DEFAULT_DAILY_GOAL = 15
     }
 
     suspend fun currentReader(): ReaderSettings = reader.first()
@@ -246,3 +315,18 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
         name?.let { runCatching { enumValueOf<E>(it) }.getOrNull() } ?: default
 }
+
+/** Portable preferences snapshot stored inside a Folio backup JSON file. */
+data class SettingsBackupSnapshot(
+    val appAppearance: String = Appearance.Auto.name,
+    val libraryLayout: String = LibraryLayout.Grid.name,
+    val librarySort: String = LibrarySort.Recent.name,
+    val hiddenSystemCollections: List<String> = emptyList(),
+    val volumeKeys: Boolean = true,
+    val pdfInModule: Boolean = true,
+    val edgeBrightness: Boolean = false,
+    val dailyGoalMinutes: Int = SettingsRepository.DEFAULT_DAILY_GOAL,
+    val highlightColor: String = "yellow",
+    val sharedReader: String = "",
+    val bookOverrides: Map<String, String> = emptyMap(),
+)

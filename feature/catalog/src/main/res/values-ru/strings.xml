@@ -3,6 +3,7 @@
     <string name="tab_catalog">Каталог</string>
     <string name="catalog_title">Каталог</string>
     <string name="catalog_back">Назад</string>
+    <string name="catalog_home">В начало каталога</string>
     <string name="catalog_close">Закрыть</string>
     <string name="catalog_more_actions">Ещё</string>
     <string name="catalog_retry">Повторить</string>

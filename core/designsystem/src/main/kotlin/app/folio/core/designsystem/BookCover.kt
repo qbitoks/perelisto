@@ -3,6 +3,7 @@ package app.folio.core.designsystem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.folio.core.designsystem.components.softShadow
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import java.io.File
 
 const val COVER_ASPECT = 2f / 3f
@@ -54,9 +57,19 @@ fun BookCover(
 ) {
     val shape = RoundedCornerShape(1.5.dp)
     val shadow = Modifier.softShadow(radius = elevation * 1.6f, offsetY = elevation * 0.45f, cornerRadius = 1.5.dp)
-    if (coverFile != null && naturalAspect) {
+    val context = LocalContext.current
+    val stamp = coverFile?.lastModified() ?: 0L
+    val coverRequest = remember(coverFile, stamp) {
+        coverFile?.let { f ->
+            ImageRequest.Builder(context)
+                .data(f)
+                .memoryCacheKey("${f.path}:$stamp")
+                .build()
+        }
+    }
+    if (coverRequest != null && naturalAspect) {
         AsyncImage(
-            model = coverFile,
+            model = coverRequest,
             contentDescription = title,
             contentScale = ContentScale.FillWidth,
             modifier = modifier.then(shadow).clip(shape).hardcover(),
@@ -64,9 +77,9 @@ fun BookCover(
         return
     }
     Box(modifier.aspectRatio(COVER_ASPECT).then(shadow).clip(shape).hardcover()) {
-        if (coverFile != null) {
+        if (coverRequest != null) {
             AsyncImage(
-                model = coverFile,
+                model = coverRequest,
                 contentDescription = title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -80,34 +93,44 @@ fun BookCover(
 @Composable
 private fun GeneratedCover(title: String, author: String?, titleSize: TextUnit) {
     val (top, bottom) = remember(title) { coverColors(title) }
-    Column(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(top, bottom)))
-            .padding(horizontal = 10.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(Brush.verticalGradient(listOf(top, bottom))),
     ) {
-        Text(
-            text = title,
-            color = Color.White,
-            fontFamily = ReaderFont.Literata.composeFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = titleSize,
-            lineHeight = titleSize * 1.2f,
-            textAlign = TextAlign.Center,
-            maxLines = 5,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (!author.isNullOrBlank()) {
+        val compact = maxWidth < 56.dp
+        val padH = (maxWidth * 0.11f).coerceIn(3.dp, 10.dp)
+        val padV = (maxHeight * 0.11f).coerceIn(4.dp, 14.dp)
+        val showAuthor = !compact && !author.isNullOrBlank()
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = padH, vertical = padV),
+            verticalArrangement = if (showAuthor) Arrangement.SpaceBetween else Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
-                text = author,
-                color = Color.White.copy(alpha = 0.85f),
-                fontSize = titleSize * 0.72f,
+                text = title,
+                color = Color.White,
+                fontFamily = ReaderFont.Literata.composeFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = titleSize,
+                lineHeight = titleSize * 1.2f,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = if (compact) 4 else 5,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (showAuthor) {
+                Text(
+                    text = author,
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = titleSize * 0.72f,
+                    lineHeight = titleSize * 0.92f,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

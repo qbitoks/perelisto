@@ -157,6 +157,7 @@ internal fun ReaderSurface(
             }
         }
         val speech by vm.speechState.collectAsStateWithLifecycle()
+        val edgeBrightness by vm.edgeBrightness.collectAsStateWithLifecycle()
         NoVoiceEffect(vm, speech)
         val pageMarks = speechMark(speech, vm.bookId, palette, cornerPx)?.let { savedMarks + it } ?: savedMarks
         LaunchedEffect(state.page) {
@@ -189,6 +190,25 @@ internal fun ReaderSurface(
         Box(Modifier.fillMaxSize().then(source)) {
             ReaderPages(vm, settings, palette, controls, layout, pageMarks, highlights, marks, interaction, locator, footerWords, clock, battery, onClose)
         }
+        if (scroll) {
+            ScrollScrubber(
+                vm = vm,
+                palette = palette,
+                topPadding = layout.padding.calculateTopPadding(),
+                bottomPadding = layout.padding.calculateBottomPadding(),
+                endPadding = endInset,
+                visible = !controls.chromeVisible && vm.selection == null,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        EdgeBrightnessOverlay(
+            enabled = edgeBrightness && !controls.chromeVisible && vm.selection == null,
+            brightness = controls.brightness,
+            palette = palette,
+            startInset = startInset,
+            onChange = { controls.brightness = it },
+            modifier = Modifier.fillMaxSize(),
+        )
         ReaderSelectionOverlays(vm, settings, palette, controls, layout, highlights, locator)
         ReaderChrome(vm, settings, palette, controls, layout, fragments, marks, footerWords, clock, battery, onClose, interaction.onFooterTap,
             compact = maxHeight < 500.dp, screenHeight = maxHeight)
@@ -196,7 +216,16 @@ internal fun ReaderSurface(
         androidx.compose.animation.AnimatedVisibility(controls.chromeVisible && (controls.speechPlayer || speech.bookId == vm.bookId),
             Modifier.align(Alignment.BottomCenter).padding(bottom = controls.bottomPanelHeight + 12.dp),
             enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-            SpeechMiniPlayer(vm, speech, palette, onVoice = { controls.sheet = ReaderSheet.Voice })
+            SpeechMiniPlayer(
+                vm = vm,
+                state = speech,
+                palette = palette,
+                onVoice = { controls.sheet = ReaderSheet.Voice },
+                onStop = {
+                    if (speech.bookId == vm.bookId) vm.stopSpeech()
+                    controls.speechPlayer = false
+                },
+            )
         }
     }
     }

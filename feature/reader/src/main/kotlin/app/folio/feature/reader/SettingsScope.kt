@@ -14,10 +14,8 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Publish
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import app.folio.core.data.settings.BookOverrides
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
+import app.folio.core.designsystem.components.FolioConfirmDialog
 import app.folio.core.designsystem.components.PullDownMenu
 
 /**
@@ -68,18 +67,14 @@ internal fun SettingsScopeButton(
         }
     }
     confirm?.let { share ->
-        AlertDialog(
-            onDismissRequest = { confirm = null },
-            containerColor = c.surface,
-            title = { Text(stringResource(if (share) R.string.settings_share_own_title else R.string.settings_reset_own_title), style = FolioType.headline) },
-            text = { Text(stringResource(if (share) R.string.settings_share_own_text else R.string.settings_reset_own_text), style = FolioType.subheadline) },
-            confirmButton = {
-                TextButton(onClick = { confirm = null; if (share) onShare() else onReset() }) {
-                    Text(stringResource(if (share) R.string.settings_share_own_confirm else R.string.settings_reset_own_confirm),
-                        color = if (share) c.label else c.destructive)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.settings_cancel), color = c.secondaryLabel) } },
+        FolioConfirmDialog(
+            title = stringResource(if (share) R.string.settings_share_own_title else R.string.settings_reset_own_title),
+            text = stringResource(if (share) R.string.settings_share_own_text else R.string.settings_reset_own_text),
+            confirmText = stringResource(if (share) R.string.settings_share_own_confirm else R.string.settings_reset_own_confirm),
+            cancelText = stringResource(R.string.settings_cancel),
+            destructive = !share,
+            onConfirm = { confirm = null; if (share) onShare() else onReset() },
+            onDismiss = { confirm = null },
         )
     }
 }

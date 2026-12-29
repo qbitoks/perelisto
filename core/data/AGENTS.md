@@ -9,6 +9,8 @@
 - `core/data/src/main/kotlin/app/folio/core/data/catalog/CatalogRepository.kt` — feeds, covers and catalog sources.
 - `core/data/src/main/kotlin/app/folio/core/data/catalog/DownloadManager.kt` — download rows, resume and workers.
 - `core/data/src/main/kotlin/app/folio/core/data/library/FolderScanner.kt` — SAF folder scans and scheduled imports.
+- `core/data/src/main/kotlin/app/folio/core/data/library/ReadingStats.kt` — pure daily goal / streak / year-summary calculator (`ReadingStatsCalculator`).
+- `core/data/src/main/kotlin/app/folio/core/data/backup/BackupManager.kt` — local JSON backup (`BackupCodec` v1, no passwords or book binaries).
 - `core/data/src/main/kotlin/app/folio/core/data/modules/ModuleInstaller.kt` — engine/app installs from `folio-modules`
   (`ModulesRepository`, `ModuleIndexCodec`; SHA-256 + package + Folio cert check before `PackageInstaller`).
   `ModuleKind`: engines (`modules`) vs viewers (`viewers`); `PdfModule`/`PdfModuleLauncher` — Folio Документы

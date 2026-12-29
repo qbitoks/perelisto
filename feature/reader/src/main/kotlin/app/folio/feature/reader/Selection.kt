@@ -22,9 +22,11 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FindInPage
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.IosShare
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -36,7 +38,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,8 +50,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.ReaderPalette
 import app.folio.core.designsystem.UiSans
+import app.folio.core.designsystem.components.glass
 import app.folio.core.layout.Page
 import app.folio.core.layout.PageRenderer
 import app.folio.core.layout.TextSpan
@@ -67,6 +71,8 @@ internal class SelectionActions(
     val onHighlight: () -> Unit,
     val onRemove: () -> Unit,
     val onNote: () -> Unit,
+    val onSpeak: () -> Unit,
+    val onLookup: (() -> Unit)?,
     val onFind: () -> Unit,
     val onCopy: () -> Unit,
     val onShare: () -> Unit,
@@ -175,73 +181,77 @@ private fun Handle(x: Float, top: Float, bottom: Float, knobOnTop: Boolean, onDr
 
 @Composable
 private fun SelectionCapsule(palette: ReaderPalette, actions: SelectionActions, onMore: () -> Unit) {
-    val container = palette.menuCapsule()
+    val label = Folio.colors.label
     Row(
         Modifier
-            .height(40.dp)
-            .shadow(10.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
-            .background(container, CircleShape)
-            .padding(start = 6.dp, end = 4.dp),
+            .height(44.dp)
+            .glass(CircleShape, tint = palette.menuCapsule().copy(alpha = 0.86f), elevation = 10.dp)
+            .padding(start = 6.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CapsuleItem(stringResource(R.string.selection_highlight), palette, actions.onHighlight)
-        CapsuleDivider(palette)
-        CapsuleItem(stringResource(R.string.selection_add_note), palette, actions.onNote)
+        CapsuleItem(stringResource(R.string.selection_highlight), label, actions.onHighlight)
+        CapsuleDivider(label)
+        CapsuleItem(stringResource(R.string.selection_add_note), label, actions.onNote)
         Box(
             Modifier
                 .padding(start = 4.dp)
-                .size(32.dp)
-                .background(palette.text.copy(alpha = 0.08f), CircleShape)
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(label.copy(alpha = 0.08f))
                 .clickable(onClick = onMore),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.selection_more), tint = palette.text, modifier = Modifier.size(22.dp))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.selection_more), tint = label, modifier = Modifier.size(22.dp))
         }
     }
 }
 
 @Composable
-private fun CapsuleItem(text: String, palette: ReaderPalette, onClick: () -> Unit) {
+private fun CapsuleItem(text: String, color: Color, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 12.dp),
+        Modifier.fillMaxHeight().clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = palette.text, fontFamily = UiSans, fontSize = 15.sp, maxLines = 1)
+        Text(text, color = color, fontFamily = UiSans, fontSize = 15.sp, maxLines = 1)
     }
 }
 
 @Composable
-private fun CapsuleDivider(palette: ReaderPalette) {
-    Box(Modifier.width(0.5.dp).height(22.dp).background(palette.text.copy(alpha = 0.2f)))
+private fun CapsuleDivider(color: Color) {
+    Box(Modifier.width(0.5.dp).height(22.dp).background(color.copy(alpha = 0.2f)))
 }
 
 /** The full menu behind › (#20). «Перевести» and «Искать» are left out (decision A). */
 @Composable
 private fun SelectionMenu(palette: ReaderPalette, actions: SelectionActions, modifier: Modifier) {
+    val label = Folio.colors.label
     Column(
         modifier
             .width(250.dp)
-            .shadow(16.dp, RoundedCornerShape(22.dp), ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f))
-            .background(palette.menuCapsule(), RoundedCornerShape(22.dp))
+            .glass(RoundedCornerShape(22.dp), tint = palette.menuCapsule().copy(alpha = 0.90f), elevation = 14.dp)
             .padding(vertical = 6.dp),
     ) {
-        MenuRow(Icons.Outlined.Edit, stringResource(R.string.selection_highlight), palette, actions.onHighlight)
-        MenuRow(Icons.Outlined.StickyNote2, stringResource(R.string.selection_add_note), palette, actions.onNote)
+        MenuRow(Icons.Outlined.Edit, stringResource(R.string.selection_highlight), actions.onHighlight, tint = label)
+        MenuRow(Icons.Outlined.StickyNote2, stringResource(R.string.selection_add_note), actions.onNote, tint = label)
         if (actions.canRemove) {
-            MenuRow(Icons.Outlined.RemoveCircleOutline, stringResource(R.string.selection_remove), palette, actions.onRemove, tint = Color(0xFFFF3B30))
+            MenuRow(Icons.Outlined.RemoveCircleOutline, stringResource(R.string.selection_remove), actions.onRemove, tint = Folio.colors.destructive)
         }
-        MenuDivider(palette)
-        MenuRow(Icons.Outlined.FindInPage, stringResource(R.string.selection_find), palette, actions.onFind)
-        MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.selection_copy), palette, actions.onCopy)
-        MenuDivider(palette)
-        MenuRow(Icons.Outlined.IosShare, stringResource(R.string.selection_share), palette, actions.onShare)
+        MenuDivider(label)
+        MenuRow(Icons.Outlined.Headphones, stringResource(R.string.selection_read_aloud), actions.onSpeak, tint = label)
+        actions.onLookup?.let { lookup ->
+            MenuRow(Icons.Outlined.Translate, stringResource(R.string.selection_lookup), lookup, tint = label)
+        }
+        MenuRow(Icons.Outlined.FindInPage, stringResource(R.string.selection_find), actions.onFind, tint = label)
+        MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.selection_copy), actions.onCopy, tint = label)
+        MenuDivider(label)
+        MenuRow(Icons.Outlined.IosShare, stringResource(R.string.selection_share), actions.onShare, tint = label)
     }
 }
 
 @Composable
-private fun MenuRow(icon: ImageVector, text: String, palette: ReaderPalette, onClick: () -> Unit, tint: Color = palette.text) {
+private fun MenuRow(icon: ImageVector, text: String, onClick: () -> Unit, tint: Color) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 42.dp).clickable(onClick = onClick).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onClick).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -251,8 +261,8 @@ private fun MenuRow(icon: ImageVector, text: String, palette: ReaderPalette, onC
 }
 
 @Composable
-private fun MenuDivider(palette: ReaderPalette) {
-    HorizontalDivider(color = palette.text.copy(alpha = 0.12f), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp))
+private fun MenuDivider(color: Color) {
+    HorizontalDivider(color = color.copy(alpha = 0.14f), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp))
 }
 
 /** Shares a passage as Apple does: the quote, then where it comes from. */

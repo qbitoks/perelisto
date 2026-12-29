@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
@@ -59,7 +60,7 @@ import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FootnoteSheet(blocks: List<Block>, palette: ReaderPalette, onDismiss: () -> Unit) {
+internal fun FootnoteSheet(blocks: List<Block>, palette: ReaderPalette, bookFont: FontFamily, onDismiss: () -> Unit) {
     FolioSheet(onDismiss = onDismiss, containerColor = palette.chrome, contentColor = palette.text, handle = true) {
         Column(
             Modifier
@@ -67,10 +68,10 @@ internal fun FootnoteSheet(blocks: List<Block>, palette: ReaderPalette, onDismis
                 .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 32.dp),
         ) {
-            Text(stringResource(R.string.footnote), color = palette.secondary, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text(stringResource(R.string.footnote), color = palette.secondary, fontFamily = UiSans, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp))
             blocks.forEach { block ->
                 if (block is Block.Text) {
-                    Text(block.toAnnotated(), fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(block.toAnnotated(), fontFamily = bookFont, fontSize = 17.sp, lineHeight = 25.sp, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
         }

@@ -104,7 +104,9 @@ fun GroupedRow(
             }
             when {
                 leading != null -> Box(Modifier.width(36.dp)) { leading() }
-                icon != null -> Icon(icon, null, tint = c.label.copy(alpha = contentAlpha), modifier = Modifier.width(36.dp).size(24.dp))
+                icon != null -> Box(Modifier.width(36.dp), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = c.label.copy(alpha = contentAlpha), modifier = Modifier.size(24.dp))
+                }
             }
             if (leading != null || icon != null) Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f).padding(vertical = if (subtitle != null) 9.dp else 13.dp)) {

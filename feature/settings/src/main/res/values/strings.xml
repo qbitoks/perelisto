@@ -32,4 +32,14 @@
     <string name="settings_module_update">Update to %1$s</string>
     <string name="settings_pdf_in_module">Open PDF in Folio Документы</string>
     <string name="settings_module_install">Install</string>
+    <string name="settings_daily_goal">Daily Reading Goal</string>
+    <string name="settings_daily_goal_off">Off</string>
+    <string name="settings_daily_goal_min">%1$d min</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_export">Export Data…</string>
+    <string name="settings_backup_import">Import Data…</string>
+    <string name="settings_backup_note">Saves reading progress, bookmarks, notes, collections, reading stats and settings without book files or catalog passwords.</string>
+    <string name="settings_backup_exported">Backup saved.</string>
+    <string name="settings_backup_imported">Restored: %1$d books, %2$d notes, %3$d collections.</string>
+    <string name="settings_backup_error">Couldn’t process backup file.</string>
 </resources>

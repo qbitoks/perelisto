@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,6 +15,8 @@ import app.folio.core.data.db.CollectionEntity
 import app.folio.core.data.library.FolderScanner
 import app.folio.core.data.library.ImportResult
 import app.folio.core.data.library.LibraryRepository
+import app.folio.core.data.library.ReadingStats
+import app.folio.core.data.library.ReadingStatsCalculator
 import app.folio.core.data.settings.LibraryLayout
 import app.folio.core.data.settings.LibrarySettings
 import app.folio.core.data.settings.LibrarySort
@@ -36,7 +39,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
-/** A list of books shown on its own screen: a built-in collection, a user collection, or «Предыдущие». */
+/** A list of books shown on its own screen: a built-in collection, a user collection, a series, or «Предыдущие». */
 sealed interface Shelf {
     val key: String
 
@@ -45,6 +48,7 @@ sealed interface Shelf {
     data object Books : Shelf { override val key = "books" }
     data object Previous : Shelf { override val key = "previous" }
     data class Collection(val id: Long) : Shelf { override val key = "c$id" }
+    data class Series(val name: String) : Shelf { override val key = "s:$name" }
 
     companion object {
         fun fromKey(key: String): Shelf = when {
@@ -52,11 +56,17 @@ sealed interface Shelf {
             key == Finished.key -> Finished
             key == Books.key -> Books
             key == Previous.key -> Previous
+            key.startsWith("s:") -> Series(key.drop(2))
             key.startsWith("c") -> Collection(key.drop(1).toLongOrNull() ?: 0)
             else -> Books
         }
     }
 }
+
+enum class LibraryFilter { All, Reading, New, Finished, Series }
+
+/** A named book series grouped from local metadata, books sorted by series number then title. */
+data class SeriesGroup(val name: String, val books: List<BookItem>, val author: String?)
 
 data class BookItem(val entity: BookEntity, val cover: File?) {
     val id: String get() = entity.id
@@ -126,6 +136,45 @@ class LibraryViewModel @Inject constructor(
     val libraryBooks: StateFlow<List<BookItem>> = combine(books, librarySettings) { all, prefs -> sort(all, prefs.sort) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    var filter by mutableStateOf(LibraryFilter.All)
+
+    val filteredLibraryBooks: StateFlow<List<BookItem>> = combine(libraryBooks, snapshotFlow { filter }) { all, active ->
+        when (active) {
+            LibraryFilter.All -> all
+            LibraryFilter.Reading -> all.filter { it.entity.isStarted && !it.entity.isFinished }
+            LibraryFilter.New -> all.filter { !it.entity.isStarted && !it.entity.isFinished }
+            LibraryFilter.Finished -> all.filter { it.entity.isFinished }
+            LibraryFilter.Series -> all.filter { !it.entity.series.isNullOrBlank() }
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val seriesGroups: StateFlow<List<SeriesGroup>> = books.map { all ->
+        all.filter { !it.entity.series.isNullOrBlank() }
+            .groupBy { it.entity.series!!.trim().lowercase() }
+            .values
+            .map { group ->
+                val ordered = group.sortedWith(compareBy<BookItem>({ it.entity.seriesIndex ?: Int.MAX_VALUE }, { it.title.lowercase() }))
+                val displayName = ordered.first().entity.series!!.trim()
+                val author = ordered.mapNotNull { it.author }.distinct().singleOrNull()
+                    ?: ordered.firstNotNullOfOrNull { it.author }
+                SeriesGroup(displayName, ordered, author)
+            }
+            .sortedBy { it.name.lowercase() }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val dailyGoalMinutes: StateFlow<Int> =
+        settings.dailyGoalMinutes.stateIn(viewModelScope, SharingStarted.Eagerly, 15)
+
+    val readingStats: StateFlow<ReadingStats> = combine(library.readingSessions, books, dailyGoalMinutes) { sessions, all, goal ->
+        ReadingStatsCalculator.compute(
+            sessions = sessions,
+            finishedAtTimestamps = all.mapNotNull { it.entity.finishedAt },
+            goalMinutes = goal,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ReadingStats())
+
+    fun setDailyGoalMinutes(minutes: Int) = viewModelScope.launch { settings.setDailyGoalMinutes(minutes) }
+
     val collectionRows: StateFlow<List<CollectionRow>> = combine(
         books, collections, library.collectionCounts, librarySettings,
     ) { all, user, counts, prefs ->
@@ -157,6 +206,10 @@ class LibraryViewModel @Inject constructor(
                 val byId = all.associateBy { it.id }
                 ids.mapNotNull { byId[it] }
             }
+        }
+        is Shelf.Series -> books.map { all ->
+            all.filter { it.entity.series?.trim().equals(shelf.name, ignoreCase = true) }
+                .sortedWith(compareBy<BookItem>({ it.entity.seriesIndex ?: Int.MAX_VALUE }, { it.title.lowercase() }))
         }
     }
 
@@ -199,7 +252,12 @@ class LibraryViewModel @Inject constructor(
         if (needle.isEmpty()) {
             emptyList()
         } else {
-            all.filter { normalize(it.title).contains(needle) || normalize(it.entity.authors).contains(needle) || normalize(it.entity.title).contains(needle) }
+            all.filter {
+                normalize(it.title).contains(needle) ||
+                    normalize(it.entity.authors).contains(needle) ||
+                    normalize(it.entity.title).contains(needle) ||
+                    normalize(it.entity.series.orEmpty()).contains(needle)
+            }
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -246,9 +304,20 @@ class LibraryViewModel @Inject constructor(
         if (uri != null) scanNow()
     }
 
-    fun scanNow() = viewModelScope.launch {
-        val added = runCatching { scanner.scan() }.getOrDefault(0)
-        if (added > 0) _messages.send(LibraryMessage.Added(added))
+    var scanning by mutableStateOf(false)
+        private set
+
+    fun scanNow() {
+        if (scanning) return
+        viewModelScope.launch {
+            scanning = true
+            try {
+                val added = runCatching { scanner.scan() }.getOrDefault(0)
+                if (added > 0) _messages.send(LibraryMessage.Added(added))
+            } finally {
+                scanning = false
+            }
+        }
     }
 
     // --- Book actions ---
@@ -256,6 +325,11 @@ class LibraryViewModel @Inject constructor(
     fun setWantToRead(id: String, value: Boolean) = viewModelScope.launch { library.setWantToRead(id, value) }
     fun setFinished(id: String, value: Boolean) = viewModelScope.launch { library.setFinished(id, value) }
     fun rename(id: String, title: String) = viewModelScope.launch { library.rename(id, title) }
+    fun updateMetadata(id: String, title: String, authors: String, series: String?, seriesIndex: Int?) = viewModelScope.launch {
+        library.updateMetadata(id, title, authors, series, seriesIndex)
+    }
+    suspend fun updateCover(id: String, uri: Uri?): Boolean = library.updateCover(id, uri)
+    suspend fun loadDescription(id: String): String? = library.description(id)
     fun removeFromContinue(id: String) = viewModelScope.launch { library.setHiddenFromContinue(id, true) }
     fun delete(ids: Collection<String>) = viewModelScope.launch {
         ids.forEach {
@@ -282,7 +356,7 @@ class LibraryViewModel @Inject constructor(
             Shelf.Finished -> library.setFinished(id, false)
             is Shelf.Collection -> library.removeFromCollection(shelf.id, id)
             Shelf.Previous -> library.setHiddenFromContinue(id, false)
-            Shelf.Books -> Unit
+            Shelf.Books, is Shelf.Series -> Unit
         }
     }
 

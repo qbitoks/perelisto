@@ -9,7 +9,9 @@ Why: one place for the on-disk layout. No migrations and no compatibility with e
 an update may wipe saved data.
 
 ## Layout (app-private, see `core/data/.../library/BookFiles.kt`)
-- `files/books/<sha1>.<ext>` — original file (PDF: `.pdf`, no `cache/books` entry; position = `Position(page)`); book id = SHA-1 of its bytes. `files/covers/<id>.jpg`.
+- `files/books/<sha1>.<ext>` — original file (PDF: `.pdf`, no `cache/books` entry; position = `Position(page)`);
+  book id = SHA-1 of its bytes. `files/covers/<id>.jpg`.
+- `files/fonts/<name>.(ttf|otf)` — user-imported reader fonts (key `custom:<filename>`, ≤ 15 MiB).
 - `cache/books/<id>/book.bin` + `res/` — parsed model; rebuilt from the original if the cache is cleared.
 - Room `folio.db` (`FolioDatabase`, v2): books, collections, bookmarks, highlights, sessions, search
   history, `downloads`. Schemas in `core/data/schemas/`. Bump the version on any schema change and write
@@ -41,7 +43,10 @@ an update may wipe saved data.
   (built-in Piper/Silero voices) are deleted on start (`SpeechVoices`): engines are separate apps now, no migration (user decision).
 - `files/catalog-presets.json` and `catalog.xml` `presets_checked` (before 0.9: the daily preset list) are deleted on
   start. Catalog list files for import/export: `CatalogListCodec` (`{"version":1,"catalogs":[…]}`, no sign-ins).
-- DataStore `settings` `volume_keys_turn` — volume buttons turn pages (absent = on), shared, never a book's own.
+- DataStore `settings` shared keys (never per-book): `volume_keys_turn` (absent = on),
+  `edge_brightness_gesture` (absent = off), `daily_goal_minutes` (absent = 15, `0` = off).
+- Local JSON backup (`BackupCodec`/`BackupManager`, `{"version":1,...}`, ≤ 20 MiB): progress, custom metadata,
+  bookmarks, highlights, collections, sessions and settings; excludes book binaries and catalog passwords.
 - `shared_prefs/modules.xml`: `index` (last `modules.json`), `checked` (fetch time). `cache/modules/<id>.apk` — APK
   being installed, deleted after the installer answers.
 - `shared_prefs/catalog_auth.xml` (`CatalogCredentials`): catalog id → `login\n<base64 IV+AES-GCM ciphertext>`, key

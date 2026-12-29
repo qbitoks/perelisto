@@ -63,7 +63,7 @@ internal fun ReaderNavigationPanel(
     val c = Folio.colors
     val speech by vm.speechState.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).glass(RectangleShape, tint = palette.background.copy(alpha = 0.94f))
+    Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).glass(RectangleShape, tint = palette.background.copy(alpha = 0.84f))
         .readerPanelInput().padding(bottom = bottomInset)) {
         HorizontalDivider(color = palette.text.copy(alpha = 0.12f), thickness = 0.5.dp)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState(), overscrollEffect = null)
@@ -138,12 +138,24 @@ private fun NavigationAction(
     val c = Folio.colors
     val label = if (badge > 0) "$description, $badge" else description
     Box(modifier.heightIn(min = 52.dp).clip(CircleShape)
-        .background(if (active) c.label.copy(alpha = 0.08f) else Color.Transparent)
+        .background(if (active) c.label.copy(alpha = if (c.isDark) 0.14f else 0.09f) else Color.Transparent)
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .semantics {
             if (activeTint != null || icon == Icons.Rounded.CalendarViewDay || icon == Icons.Rounded.Headphones) selected = active
         }, contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = if (!enabled) c.secondaryLabel.copy(alpha = 0.45f) else if (active) activeTint ?: c.label else c.label,
-            modifier = Modifier.size(26.dp))
+        Box {
+            Icon(icon, label, tint = if (!enabled) c.secondaryLabel.copy(alpha = 0.45f) else if (active) activeTint ?: c.label else c.label,
+                modifier = Modifier.size(26.dp))
+            if (badge > 0) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 3.dp, y = (-2).dp)
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(c.accent),
+                )
+            }
+        }
     }
 }

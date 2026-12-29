@@ -26,7 +26,7 @@ class ReaderUiColorsTest {
     fun `chrome labels stay readable on every reader surface`() {
         for ((name, palette) in palettes) {
             val c = palette.uiColors()
-            for ((role, surface) in listOf("surface" to c.surface, "card" to c.card, "capsule" to c.capsule, "background" to c.background)) {
+            for ((role, surface) in listOf("surface" to c.surface, "card" to c.card, "selectedRow" to c.selectedRow, "capsule" to c.capsule, "background" to c.background)) {
                 val ratio = contrast(c.label, surface)
                 assertTrue("$name label on $role: $ratio", ratio >= 4.5f)
             }
@@ -40,5 +40,7 @@ class ReaderUiColorsTest {
         // A sepia page gets warm sheets, not the app's neutral white or grey.
         assertTrue(c.surface.red > c.surface.blue + 0.05f)
         assertTrue(c.card.red > c.card.blue + 0.03f)
+        val darkCalm = ReaderPalettes.of(ReaderTheme.Calm, true).uiColors()
+        assertTrue(darkCalm.selectedRow.red > darkCalm.selectedRow.blue + 0.03f)
     }
 }

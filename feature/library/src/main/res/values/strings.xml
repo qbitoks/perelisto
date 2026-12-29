@@ -10,6 +10,7 @@
     <string name="home_empty_title">Your library is empty</string>
     <string name="home_empty_text">Add EPUB or FB2 books from your phone. They stay on this device.</string>
     <string name="add_books">Add Books</string>
+    <string name="open_catalog">Open Catalog</string>
     <string name="library_title">Library</string>
     <string name="library_collections">Collections</string>
     <string name="library_more">More</string>
@@ -92,4 +93,74 @@
     <string name="update_permission">Allow installing</string>
     <string name="update_retry">Retry</string>
     <string name="home_settings">Settings</string>
+
+    <!-- Filters & Series -->
+    <string name="filter_all">All</string>
+    <string name="filter_reading">Reading</string>
+    <string name="filter_new">New</string>
+    <string name="filter_finished">Finished</string>
+    <string name="filter_series">Series</string>
+    <string name="filter_empty_title">No Matching Books</string>
+    <string name="filter_empty_text">Try another filter or switch back to All.</string>
+    <string name="series_empty_title">No Series Yet</string>
+    <string name="series_empty_text">Books with a series in their metadata or set in Book Info appear grouped here.</string>
+    <plurals name="series_books_count">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <string name="series_number">#%1$d</string>
+
+    <!-- Book Info -->
+    <string name="action_book_info">Book Info…</string>
+    <string name="book_info_title">Book Info</string>
+    <string name="book_info_save">Save</string>
+    <string name="book_info_close">Close</string>
+    <string name="book_info_field_title">Title</string>
+    <string name="book_info_field_author">Author</string>
+    <string name="book_info_field_series">Series</string>
+    <string name="book_info_field_series_index">Number in series</string>
+    <string name="book_info_optional">optional</string>
+    <string name="book_info_change_cover">Change Cover</string>
+    <string name="book_info_remove_cover">Remove Cover</string>
+    <string name="book_info_cover_error">Couldn’t use that image.</string>
+    <string name="book_info_description">Description</string>
+    <string name="book_info_show_more">more</string>
+    <string name="book_info_open_series">Open Series</string>
+    <string name="book_info_details">Details</string>
+    <string name="book_info_details_format">Format</string>
+    <string name="book_info_details_size">Size</string>
+    <string name="book_info_details_language">Language</string>
+    <string name="book_info_details_progress">Progress</string>
+
+    <!-- Reading Goals -->
+    <string name="goals_title">Reading Goals</string>
+    <string name="goals_subtitle">Read every day and watch your reading habit grow.</string>
+    <string name="goals_today">Today’s Reading</string>
+    <string name="goals_minutes">%1$d min</string>
+    <string name="goals_target">Goal: %1$d min</string>
+    <string name="goals_met">Goal reached</string>
+    <plurals name="goals_streak">
+        <item quantity="one">%d day streak</item>
+        <item quantity="other">%d day streak</item>
+    </plurals>
+    <string name="goals_streak_zero">Start a reading streak today</string>
+    <plurals name="goals_best_streak">
+        <item quantity="one">Best: %d day</item>
+        <item quantity="other">Best: %d days</item>
+    </plurals>
+    <string name="goals_sheet_title">Daily Reading Goal</string>
+    <string name="goals_off">Off</string>
+    <string name="goals_stat_total">Total reading time</string>
+    <string name="goals_stat_finished_year">Finished this year</string>
+    <string name="goals_stat_streak">Current streak</string>
+    <string name="goals_stat_best">Best streak</string>
+    <string name="goals_hours_min">%1$d h %2$d min</string>
+    <plurals name="goals_days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="goals_books_count">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
 </resources>

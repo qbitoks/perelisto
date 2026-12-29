@@ -1,6 +1,7 @@
 package app.folio.feature.reader
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -47,6 +49,11 @@ internal fun ReaderSelectionOverlays(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val haptic = LocalHapticFeedback.current
+    val listenFrom = rememberListenFrom(vm)
+    val hasProcessText = remember(context) {
+        val probe = Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain")
+        context.packageManager.queryIntentActivities(probe, PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+    }
     // Selection and the highlight palette sit on the page they were made on: the current page,
     // or in the scroll mode the page under the finger, wherever the list has it now.
     // Reading the list's layout recomposes on every scroll frame, so only while something is open.
@@ -78,6 +85,22 @@ internal fun ReaderSelectionOverlays(
                         NoteTarget(null, selection, "", HighlightColor.of(settings.highlightColor))
                     }
                     done()
+                },
+                onSpeak = {
+                    listenFrom(selection.start)
+                    controls.speechPlayer = true
+                    done()
+                },
+                onLookup = if (!hasProcessText) null else {
+                    {
+                        val query = vm.textOf(selection)
+                        val intent = Intent(Intent.ACTION_PROCESS_TEXT)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_PROCESS_TEXT, query)
+                            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+                        runCatching { context.startActivity(Intent.createChooser(intent, null)) }
+                        done()
+                    }
                 },
                 onFind = { vm.search(vm.textOf(selection)); done(); controls.sheet = ReaderSheet.Search },
                 onCopy = {
@@ -127,7 +150,7 @@ internal fun NoteMarkers(
     palette: ReaderPalette,
     onOpen: (NoteTarget) -> Unit,
 ) {
-    val markerHalf = with(LocalDensity.current) { 11.dp.toPx() }
+    val markerHalf = with(LocalDensity.current) { 22.dp.toPx() }
     highlights.forEach { h ->
         val note = h.note ?: return@forEach
         val span = vm.spanOf(h) ?: return@forEach

@@ -2,7 +2,13 @@ package app.folio.feature.catalog
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,13 +46,18 @@ import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Downloading
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -56,6 +67,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -73,6 +85,7 @@ import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.components.AdaptiveMath
 import app.folio.core.designsystem.components.AdaptiveWidth
+import app.folio.core.designsystem.components.CapsuleButton
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.LargeTitleHeader
 import app.folio.core.designsystem.components.PullDownMenu
@@ -92,6 +105,7 @@ import java.io.File
  * a glass search capsule, «Новинки» as a shelf of covers and the catalog's sections as a list,
  * each on its gradient band. Folders open as pushed screens; books open [BookSheet].
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (String) -> Unit) {
     val downloads by vm.downloads.collectAsStateWithLifecycle()
@@ -119,49 +133,68 @@ fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (
             if (top != null) {
                 FeedScreen(vm, top, byLink, contentPadding)
             } else {
-                LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
-                    item(key = "header") {
-                        SectionBand(first = true) {
-                            LargeTitleHeader(stringResource(R.string.catalog_title)) {
-                                DownloadsButton(downloads) { downloadsOpen = true }
-                                MoreMenu(vm, onCatalogs = { catalogsOpen = true })
+                val c = Folio.colors
+                val refreshState = rememberPullToRefreshState()
+                val refreshing = vm.homeRefreshing
+                PullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = { if (!searchActive || vm.results != null) vm.refreshHome() },
+                    state = refreshState,
+                    modifier = Modifier.fillMaxSize(),
+                    indicator = {
+                        PullToRefreshDefaults.Indicator(
+                            state = refreshState,
+                            isRefreshing = refreshing,
+                            containerColor = c.card,
+                            color = c.label,
+                            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
+                        )
+                    },
+                ) {
+                    LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
+                        item(key = "header") {
+                            SectionBand(first = true) {
+                                LargeTitleHeader(stringResource(R.string.catalog_title)) {
+                                    DownloadsButton(downloads) { downloadsOpen = true }
+                                    MoreMenu(vm, onCatalogs = { catalogsOpen = true })
+                                }
+                                CatalogSwitcher(vm, onOpen = { catalogsOpen = true })
+                                if (vm.bookSearch != null || vm.results != null) {
+                                    SearchField(
+                                        vm,
+                                        active = searchActive,
+                                        onActivate = { searchActive = true },
+                                        onCancel = {
+                                            searchActive = false
+                                            vm.closeSearch()
+                                            focus.clearFocus()
+                                        },
+                                        onSearch = { focus.clearFocus(); vm.search() },
+                                    )
+                                }
+                                val results = vm.results
+                                if (results?.authors != null) {
+                                    SegmentedControl(
+                                        options = listOf(
+                                            stringResource(R.string.catalog_scope_all),
+                                            stringResource(R.string.catalog_scope_books),
+                                            stringResource(R.string.catalog_scope_authors),
+                                        ),
+                                        selected = results.scope.ordinal,
+                                        onSelect = { vm.setScope(SearchScope.entries[it]) },
+                                        modifier = Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(start = 21.dp, end = 21.dp, top = 12.dp),
+                                    )
+                                }
+                                Spacer(Modifier.height(if (searchActive || results != null) 8.dp else 20.dp))
                             }
-                            CatalogSwitcher(vm, onOpen = { catalogsOpen = true })
-                            if (vm.bookSearch != null || vm.results != null) {
-                                SearchField(
-                                    vm,
-                                    active = searchActive,
-                                    onActivate = { searchActive = true },
-                                    onCancel = {
-                                        searchActive = false
-                                        vm.closeSearch()
-                                        focus.clearFocus()
-                                    },
-                                    onSearch = { focus.clearFocus(); vm.search() },
-                                )
-                            }
-                            val results = vm.results
-                            if (results?.authors != null) {
-                                SegmentedControl(
-                                    options = listOf(
-                                        stringResource(R.string.catalog_scope_all),
-                                        stringResource(R.string.catalog_scope_books),
-                                        stringResource(R.string.catalog_scope_authors),
-                                    ),
-                                    selected = results.scope.ordinal,
-                                    onSelect = { vm.setScope(SearchScope.entries[it]) },
-                                    modifier = Modifier.horizontalSafePadding().widthIn(max = AdaptiveWidth.SearchBar).padding(start = 21.dp, end = 21.dp, top = 12.dp),
-                                )
-                            }
-                            Spacer(Modifier.height(if (searchActive || results != null) 8.dp else 20.dp))
                         }
-                    }
-                    val results = vm.results
-                    when {
-                        results != null -> searchResults(vm, results, byLink)
-                        searchActive -> recentSearches(vm, onPick = { focus.clearFocus(); vm.search(it) })
-                        vm.catalog == null -> item(key = "no-catalog") { NoCatalogBlock(onAdd = { catalogsOpen = true }) }
-                        else -> homeSections(vm, byLink, twoColumnSections, onCatalogs = { catalogsOpen = true })
+                        val results = vm.results
+                        when {
+                            results != null -> searchResults(vm, results, byLink)
+                            searchActive -> recentSearches(vm, onPick = { focus.clearFocus(); vm.search(it) })
+                            vm.catalog == null -> item(key = "no-catalog") { NoCatalogBlock(onAdd = { catalogsOpen = true }) }
+                            else -> homeSections(vm, byLink, twoColumnSections, onCatalogs = { catalogsOpen = true })
+                        }
                     }
                 }
             }
@@ -181,35 +214,58 @@ fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (
 }
 
 /** A folder opened from the catalog: back button, its title, its entries with endless scrolling. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FeedScreen(vm: CatalogViewModel, feed: Feed, downloads: Map<String, DownloadItem>, contentPadding: PaddingValues) {
     val c = Folio.colors
-    LazyColumn(
-        Modifier.fillMaxSize().background(c.background).horizontalSafePadding(),
-        state = feed.list,
-        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+    val refreshState = rememberPullToRefreshState()
+    val refreshing = feed.loading && feed.page != null
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = { vm.refresh(feed) },
+        state = refreshState,
+        modifier = Modifier.fillMaxSize().background(c.background),
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = refreshState,
+                isRefreshing = refreshing,
+                containerColor = c.card,
+                color = c.label,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
+            )
+        },
     ) {
-        item(key = "header") {
-            Column(Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) {
-                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.catalog_back), { vm.back() })
-                    Spacer(Modifier.weight(1f))
-                    FolderMenu(vm, feed)
+        LazyColumn(
+            Modifier.fillMaxSize().horizontalSafePadding(),
+            state = feed.list,
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+        ) {
+            item(key = "header") {
+                Column(Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) {
+                    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.catalog_back), { vm.back() })
+                        if (vm.stack.size > 1) {
+                            Spacer(Modifier.width(10.dp))
+                            CircleButton(Icons.Rounded.Home, stringResource(R.string.catalog_home), vm::popToRoot)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        FolderMenu(vm, feed)
+                    }
+                    Text(
+                        feed.title,
+                        style = if (feed.title.length <= 22) FolioType.largeTitle else FolioType.section,
+                        color = c.label,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 4.dp, bottom = 12.dp),
+                    )
                 }
-                Text(
-                    feed.title,
-                    style = if (feed.title.length <= 22) FolioType.largeTitle else FolioType.section,
-                    color = c.label,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 4.dp, bottom = 12.dp),
-                )
             }
+            feed.page?.facets?.takeIf { it.isNotEmpty() }?.let { groups ->
+                item(key = "facets") { FacetRow(groups, vm::openFacet, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) }
+            }
+            feedItems(feed, downloads, onOpen = vm::open, onMore = { vm.more(feed) }, onRetry = { vm.retry(feed) })
         }
-        feed.page?.facets?.takeIf { it.isNotEmpty() }?.let { groups ->
-            item(key = "facets") { FacetRow(groups, vm::openFacet, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) }
-        }
-        feedItems(feed, downloads, onOpen = vm::open, onMore = { vm.more(feed) }, onRetry = { vm.retry(feed) })
     }
 }
 
@@ -305,14 +361,26 @@ private fun BooksShelf(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
     val books = remember(feed.page) { readableEntries(feed.entries).first.filter { it.isBook }.take(24) }
     when {
         feed.page == null && feed.error != null -> ErrorBlock(feed.error, onRetry = { vm.retry(feed) })
-        feed.page == null -> LazyRow(
-            contentPadding = PaddingValues(horizontal = 32.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            userScrollEnabled = false,
-            modifier = Modifier.horizontalSafePadding(),
-        ) {
-            items(5) {
-                Box(Modifier.width(112.dp).aspectRatio(COVER_ASPECT).clip(RoundedCornerShape(2.dp)).background(c.fill))
+        feed.page == null -> {
+            val pulse by rememberInfiniteTransition(label = "shelfPulse").animateFloat(
+                initialValue = 0.45f,
+                targetValue = 0.9f,
+                animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+                label = "pulseAlpha",
+            )
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 32.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                userScrollEnabled = false,
+                modifier = Modifier.horizontalSafePadding().alpha(pulse),
+            ) {
+                items(5) {
+                    Column(Modifier.width(112.dp)) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT).clip(RoundedCornerShape(2.dp)).background(c.fill))
+                        Box(Modifier.padding(top = 10.dp).fillMaxWidth(0.88f).height(12.dp).clip(CircleShape).background(c.fill))
+                        Box(Modifier.padding(top = 6.dp).fillMaxWidth(0.58f).height(11.dp).clip(CircleShape).background(c.fill))
+                    }
+                }
             }
         }
         else -> LazyRow(
@@ -340,9 +408,9 @@ private fun BooksShelf(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
 @Composable
 private fun SearchField(vm: CatalogViewModel, active: Boolean, onActivate: () -> Unit, onCancel: () -> Unit, onSearch: () -> Unit) {
     val c = Folio.colors
-    Row(Modifier.horizontalSafePadding().widthIn(max = AdaptiveWidth.SearchBar).fillMaxWidth().padding(horizontal = 21.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(horizontal = 21.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).height(48.dp).glass(CircleShape, elevation = 2.dp).padding(horizontal = 16.dp),
+            Modifier.weight(1f).height(48.dp).glass(CircleShape, elevation = 2.dp).padding(start = 16.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
@@ -361,10 +429,12 @@ private fun SearchField(vm: CatalogViewModel, active: Boolean, onActivate: () ->
                 },
             )
             if (vm.query.isNotEmpty()) {
-                Icon(
-                    Icons.Rounded.Cancel, stringResource(R.string.catalog_search_clear), tint = c.tertiaryLabel,
-                    modifier = Modifier.size(20.dp).clip(CircleShape).clickable { vm.updateQuery("") },
-                )
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape).clickable { vm.updateQuery("") },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Cancel, stringResource(R.string.catalog_search_clear), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
+                }
             }
         }
         AnimatedVisibility(active) {
@@ -491,10 +561,18 @@ private fun DownloadsButton(downloads: List<DownloadItem>, onClick: () -> Unit) 
         )
         if (active > 0) {
             Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(20.dp).clip(CircleShape).background(c.label),
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp, y = (-4).dp)
+                    .widthIn(min = 20.dp)
+                    .height(20.dp)
+                    .clip(CircleShape)
+                    .background(c.label)
+                    .border(1.5.dp, c.background, CircleShape)
+                    .padding(horizontal = 5.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(active.toString(), style = FolioType.caption.copy(fontWeight = FolioType.headline.fontWeight), color = c.background)
+                Text(active.toString(), style = FolioType.caption.copy(fontWeight = FolioType.headline.fontWeight), color = c.background, maxLines = 1)
             }
         }
     }
@@ -576,6 +654,7 @@ private fun FolderMenu(vm: CatalogViewModel, feed: Feed) {
     Box {
         CircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.catalog_more_actions), { open = true })
         PullDownMenu(open, { open = false }) {
+            Item(stringResource(R.string.catalog_refresh), { vm.refresh(feed) }, icon = Icons.Rounded.Refresh)
             Item(
                 stringResource(if (added) R.string.catalog_added else R.string.catalog_add_folder),
                 { if (!added) added = vm.addAsCatalog(feed) == null },
@@ -588,12 +667,9 @@ private fun FolderMenu(vm: CatalogViewModel, feed: Feed) {
 
 @Composable
 private fun NoCatalogBlock(onAdd: () -> Unit) {
-    Column {
+    val c = Folio.colors
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         EmptyBlock(stringResource(R.string.catalog_none), stringResource(R.string.catalog_none_text))
-        Text(
-            stringResource(R.string.catalog_add),
-            style = FolioType.headline, color = Folio.colors.label, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onAdd).padding(vertical = 12.dp),
-        )
+        CapsuleButton(stringResource(R.string.catalog_add), onAdd, container = c.label, contentColor = c.background)
     }
 }

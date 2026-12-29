@@ -2,6 +2,7 @@ package app.folio.feature.catalog
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -105,16 +106,18 @@ private fun DownloadRow(vm: CatalogViewModel, item: DownloadItem, onOpen: (Strin
         when {
             item.readable -> ActionPill(stringResource(R.string.catalog_read), { onOpen(e.bookId!!) })
             item.state == DownloadState.Queued || item.state == DownloadState.Running ->
-                CircleButton(Icons.Rounded.Pause, stringResource(R.string.catalog_pause), { vm.pause(item.id) }, size = 36.dp)
+                CircleButton(Icons.Rounded.Pause, stringResource(R.string.catalog_pause), { vm.pause(item.id) }, size = 40.dp)
             item.state == DownloadState.Paused ->
-                CircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.catalog_resume), { vm.resume(item.id) }, size = 36.dp)
+                CircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.catalog_resume), { vm.resume(item.id) }, size = 40.dp)
             item.state == DownloadState.Failed ->
-                CircleButton(Icons.Rounded.Refresh, stringResource(R.string.catalog_retry), { vm.resume(item.id) }, size = 36.dp)
+                CircleButton(Icons.Rounded.Refresh, stringResource(R.string.catalog_retry), { vm.resume(item.id) }, size = 40.dp)
         }
-        Icon(
-            Icons.Rounded.Close, stringResource(R.string.catalog_remove), tint = c.tertiaryLabel,
-            modifier = Modifier.padding(start = 6.dp).size(30.dp).clip(CircleShape).clickable { vm.remove(item.id) }.padding(6.dp),
-        )
+        Box(
+            Modifier.padding(start = 4.dp).size(40.dp).clip(CircleShape).clickable { vm.remove(item.id) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Close, stringResource(R.string.catalog_remove), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
+        }
     }
 }
 

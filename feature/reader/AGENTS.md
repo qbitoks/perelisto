@@ -13,7 +13,8 @@
 - `ReaderKeys` / `ReaderKeysEffect` — hardware page keys from `MainActivity.onKeyDown/onKeyUp` into `controls.keyTurns` (pager and scroll); not in PDF.
 - `ReaderViewModel` — snapshot `state`, `PaginationEngine`, navigation/history, eager flows and coroutine scope.
 - `ReaderSearch` / `searchBook` — search job/state, normalization and snippets; `ReaderAnnotations` — range/text and persistence.
-- `HorizontalPageTurner` — Slide/Curl/Fade; `tapZone` — pure gesture math; `ScrollReader` / `planScrollWindow` — scroll/window.
+- `HorizontalPageTurner` — Slide/Curl/Fade; `tapZone` — pure gesture math; `ScrollReader` / `planScrollWindow` / `ScrollScrubber` — scroll, window and edge scrubber.
+- `EdgeBrightnessOverlay` — opt-in left-edge brightness drag; `AnnotationsExport` — Markdown export from `FragmentsSheet`.
 - `footerCenter`, `headerText`, `rememberClock`, `rememberBattery` — page chrome; `ReaderPageSettings` — inline page settings.
 - `ChapterProgress` — shared TOC rows, titles and remaining pages; `GuideNavigation` — line state after successful turns.
 - Settings (`ThemesSheet`, `ReadingSettingsSheet`, `SettingsEditor`): see `feature/reader/docs/agents/settings-and-scroll.md`.

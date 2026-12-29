@@ -84,3 +84,4 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-10-19 | format | DjVu is imported (magic `AT&TFORM`) with the generated cover and opens only in the module; without it the viewer offers the install | Folio has no DjVu renderer
 2026-12-29 | repo | Upgraded template to 2026-12-29 (Agent Skills, trigger+globs rules, .gemini/settings.json, hardened lint); dropped non-Gemini/Antigravity adapters | Gemini + Antigravity workflow only; native skills and nested AGENTS.md
 2026-12-29 | ui | Tablet layout (minSdk 34 kept): centred 700 dp reading column, 2–6 col library grid, centred sheets (`AdaptiveMath`) | user chose centred page over spread to preserve curl, guide, selection and TTS
+2026-12-29 | features | Custom fonts (`files/fonts/`), Scroll scrubber, MD note export, `ACTION_PROCESS_TEXT`, edge brightness, Book Info, filters/series, JSON backup, Reading Goals | UX pass with no schema bump or new deps

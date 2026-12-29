@@ -35,6 +35,7 @@
     <string name="reader_no_bookmarks">Нет закладок</string>
     <string name="reader_no_bookmarks_hint">Нажмите на значок закладки во время чтения, чтобы добавить её.</string>
     <string name="reader_delete">Удалить</string>
+    <string name="reader_edit">Править</string>
     <string name="reader_search_hint">В этой книге</string>
     <string name="search_cancel">Отменить</string>
     <string name="search_no_results">Ничего не найдено</string>
@@ -117,6 +118,8 @@
     <string name="selection_find">Найти</string>
     <string name="selection_copy">Скопировать</string>
     <string name="selection_share">Поделиться…</string>
+    <string name="selection_read_aloud">Читать вслух отсюда</string>
+    <string name="selection_lookup">Словарь / Перевод</string>
     <string name="selection_copied">Скопировано</string>
     <string name="note_title">Заметка</string>
     <string name="note_done">Готово</string>
@@ -346,6 +349,14 @@
     <string name="speech_online_voice">Онлайн-голос</string>
     <string name="speech_selected_voice">Выбранный голос</string>
     <string name="settings_volume_keys">Листать кнопками громкости</string>
+    <string name="settings_edge_brightness">Яркость свайпом у левого края</string>
+    <string name="reader_export_notes">Экспорт заметок</string>
+    <string name="reader_export_page">с. %1$d</string>
+    <string name="settings_font_add">Добавить…</string>
+    <string name="settings_font_invalid">Не удалось открыть этот файл шрифта.</string>
+    <string name="settings_font_delete_title">Удалить шрифт «%1$s»?</string>
+    <string name="settings_font_delete_text">Импортированный файл шрифта будет удалён из Folio.</string>
+    <string name="settings_font_delete_confirm">Удалить</string>
     <string name="pdf_module_offer">Как книга, оглавление и поиск — в Folio Документы</string>
     <string name="pdf_module_open">Открыть</string>
 </resources>

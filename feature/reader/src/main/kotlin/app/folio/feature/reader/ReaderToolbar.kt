@@ -36,7 +36,7 @@ internal fun ReaderTopBar(
     title: String, author: String, palette: ReaderPalette, topInset: Dp,
     onClose: () -> Unit, onShare: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth().glass(RectangleShape, tint = palette.background.copy(alpha = 0.92f))
+    Box(Modifier.fillMaxWidth().glass(RectangleShape, tint = palette.background.copy(alpha = 0.82f))
         .readerPanelInput().padding(top = topInset)) {
         Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome)
             .padding(horizontal = 16.dp, vertical = 8.dp),

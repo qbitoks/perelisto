@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -25,6 +26,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +47,7 @@ import app.folio.core.designsystem.components.glass
 import app.folio.core.layout.Mark
 import app.folio.core.layout.MarkStyle
 import app.folio.core.layout.TextSpan
+import app.folio.core.model.Position
 import app.folio.core.speech.SpeechState
 
 /** Speeds the rate chip cycles through. */
@@ -67,6 +73,25 @@ internal fun rememberListen(vm: ReaderViewModel): () -> Unit {
     }
 }
 
+/** Starts reading aloud from an explicit [Position] (selection menu), asking notification permission once. */
+@Composable
+internal fun rememberListenFrom(vm: ReaderViewModel): (Position) -> Unit {
+    val context = LocalContext.current
+    var pending by remember { mutableStateOf<Position?>(null) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        pending?.let(vm::readFrom)
+        pending = null
+    }
+    return { pos ->
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            vm.readFrom(pos)
+        } else {
+            pending = pos
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
 /** No voice for the book's language: say so and open the system TTS settings to install one. */
 @Composable
 internal fun NoVoiceEffect(vm: ReaderViewModel, state: SpeechState) {
@@ -85,13 +110,20 @@ internal fun NoVoiceEffect(vm: ReaderViewModel, state: SpeechState) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun SpeechMiniPlayer(vm: ReaderViewModel, state: SpeechState, palette: ReaderPalette, onVoice: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SpeechMiniPlayer(
+    vm: ReaderViewModel,
+    state: SpeechState,
+    palette: ReaderPalette,
+    onVoice: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val c = Folio.colors
     val listen = rememberListen(vm)
     val loaded = state.bookId == vm.bookId
     val playing = loaded && state.playing
     val away = loaded && state.current?.let { !vm.speechShown(it.start) } == true
-    Row(modifier.clip(RoundedCornerShape(28.dp)).glass(RoundedCornerShape(28.dp), tint = palette.background.copy(alpha = 0.92f))
+    Row(modifier.glass(RoundedCornerShape(28.dp), tint = palette.background.copy(alpha = 0.84f), elevation = 6.dp)
         .readerPanelInput().padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.speech_previous)) { if (loaded) vm.skipSpeech(-1) }
@@ -107,7 +139,7 @@ internal fun SpeechMiniPlayer(vm: ReaderViewModel, state: SpeechState, palette: 
         } else {
             val rate = state.rate
             // A tap steps the rate, a long press opens «Голос» with the exact sliders.
-            Box(Modifier.heightIn(min = 48.dp).widthIn(min = 56.dp).clip(CircleShape)
+            Box(Modifier.heightIn(min = 48.dp).widthIn(min = 52.dp).clip(CircleShape)
                 .combinedClickable(role = Role.Button, onClickLabel = stringResource(R.string.speech_rate),
                     onLongClickLabel = stringResource(R.string.speech_voice), onLongClick = onVoice) { vm.setSpeechRate(nextSpeechRate(rate)) },
                 contentAlignment = Alignment.Center) {
@@ -116,6 +148,7 @@ internal fun SpeechMiniPlayer(vm: ReaderViewModel, state: SpeechState, palette: 
         }
         if (loaded && state.sleep != null) PlayerButton(Icons.Rounded.Bedtime, stringResource(R.string.speech_sleep_on), onVoice)
         PlayerButton(Icons.Rounded.RecordVoiceOver, stringResource(R.string.speech_voice), onVoice)
+        PlayerButton(Icons.Rounded.Close, stringResource(R.string.speech_stop), onStop)
     }
 }
 

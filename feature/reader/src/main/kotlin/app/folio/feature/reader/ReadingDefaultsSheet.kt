@@ -26,8 +26,10 @@ import javax.inject.Inject
 class ReadingDefaultsViewModel @Inject constructor(private val settingsRepository: SettingsRepository) : ViewModel() {
     val settings: StateFlow<ReaderSettings> = settingsRepository.reader.stateIn(viewModelScope, SharingStarted.Eagerly, ReaderSettings())
     val volumeKeys: StateFlow<Boolean> = settingsRepository.volumeKeys.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val edgeBrightness: StateFlow<Boolean> = settingsRepository.edgeBrightness.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setVolumeKeys(on: Boolean) = viewModelScope.launch { settingsRepository.setVolumeKeys(on) }
+    fun setEdgeBrightness(on: Boolean) = viewModelScope.launch { settingsRepository.setEdgeBrightness(on) }
 
     /** Closing the panel never cancels a save. */
     fun save(change: (ReaderSettings) -> ReaderSettings) = viewModelScope.launch { settingsRepository.updateReader(change) }
@@ -41,6 +43,7 @@ class ReadingDefaultsViewModel @Inject constructor(private val settingsRepositor
 fun ReadingDefaultsSheet(onDismiss: () -> Unit, vm: ReadingDefaultsViewModel = hiltViewModel()) {
     val saved by vm.settings.collectAsStateWithLifecycle()
     val volumeKeys by vm.volumeKeys.collectAsStateWithLifecycle()
+    val edgeBrightness by vm.edgeBrightness.collectAsStateWithLifecycle()
     val editor = rememberSettingsEditor(saved, BookOverrides(), bookScope = false,
         save = { change -> vm.save(change).join() })
     FolioTheme(readerPalette(editor.settings).uiColors()) {
@@ -51,6 +54,7 @@ fun ReadingDefaultsSheet(onDismiss: () -> Unit, vm: ReadingDefaultsViewModel = h
             preview = samplePreviewSource(),
             brightness = null,
             volumeKeys = SheetToggle(volumeKeys) { vm.setVolumeKeys(it) },
+            edgeBrightness = SheetToggle(edgeBrightness) { vm.setEdgeBrightness(it) },
             onDismiss = onDismiss,
         )
     }

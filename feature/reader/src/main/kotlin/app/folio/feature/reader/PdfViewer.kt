@@ -21,14 +21,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,8 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,12 +59,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.folio.core.data.modules.InstallState
+import app.folio.core.designsystem.Folio
+import app.folio.core.designsystem.FolioTheme
+import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.CircleButton
+import app.folio.core.designsystem.components.GlassScope
+import app.folio.core.designsystem.components.IosSlider
 import app.folio.core.designsystem.components.centeredMaxWidth
+import app.folio.core.designsystem.components.glass
+import app.folio.core.designsystem.components.horizontalSafePadding
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -73,60 +82,102 @@ private const val MAX_ZOOM = 5f
  */
 @Composable
 internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) {
-    var chrome by rememberSaveable { mutableStateOf(false) }
-    ImmersiveMode(showBars = chrome, lightBars = false)
-    BackHandler(enabled = chrome) { chrome = false }
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        if (kind !is ReaderKind.Pdf) {
-            Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                val djvu = kind is ReaderKind.NeedsModule
-                Text(
-                    stringResource(if (djvu) R.string.djvu_needs_module else R.string.pdf_broken), color = Color.White,
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 16.dp),
-                )
-                // DjVu opens only in the module: offer it right here.
-                if (djvu) ModuleOffer(vm, page = { 0 }, onClose = onClose)
-            }
-            Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
-                CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
-            }
-            return@Box
-        }
-        val pager = rememberPagerState(initialPage = kind.startPage) { kind.pageCount }
-        var zoomed by remember { mutableStateOf(false) }
-        LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { vm.onPage(it, kind.pageCount) } }
-        HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !zoomed, beyondViewportPageCount = 1, key = { it }) { index ->
-            PdfPage(vm, index, active = index == pager.currentPage, onZoomed = { zoomed = it }, onTap = { chrome = !chrome })
-        }
-        val scope = rememberCoroutineScope()
-        AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Row(Modifier.centeredMaxWidth(AdaptiveWidth.ReaderChrome), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        kind.title, color = Color.White, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    )
-                    CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
-                }
-                Column(
-                    Modifier.centeredMaxWidth(AdaptiveWidth.ReaderChrome).background(Color(0xCC1C1C1E), RoundedCornerShape(20.dp))
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    ModuleOffer(vm, page = { pager.currentPage }, onClose = onClose)
-                    var drag by remember { mutableStateOf<Float?>(null) }
-                    val shown = drag?.roundToInt() ?: pager.currentPage
-                    Text(stringResource(R.string.pdf_page, shown + 1, kind.pageCount), color = Color.White, fontSize = 13.sp)
-                    if (kind.pageCount > 1) {
-                        Slider(
-                            value = drag ?: pager.currentPage.toFloat(),
-                            onValueChange = { drag = it },
-                            onValueChangeFinished = {
-                                drag?.let { target -> scope.launch { pager.scrollToPage(target.roundToInt()) } }
-                                drag = null
-                            },
-                            valueRange = 0f..(kind.pageCount - 1).toFloat(),
+    FolioTheme(dark = true) {
+        var chrome by rememberSaveable { mutableStateOf(false) }
+        ImmersiveMode(showBars = chrome, lightBars = false)
+        BackHandler(enabled = chrome) { chrome = false }
+        GlassScope { source ->
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                if (kind !is ReaderKind.Pdf) {
+                    Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        val djvu = kind is ReaderKind.NeedsModule
+                        Text(
+                            stringResource(if (djvu) R.string.djvu_needs_module else R.string.pdf_broken),
+                            style = FolioType.body,
+                            color = Folio.colors.label,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(bottom = 16.dp),
                         )
+                        // DjVu opens only in the module: offer it right here.
+                        if (djvu) ModuleOffer(vm, page = { 0 }, onClose = onClose)
+                    }
+                    Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
+                        CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
+                    }
+                    return@Box
+                }
+                val pager = rememberPagerState(initialPage = kind.startPage) { kind.pageCount }
+                var zoomed by remember { mutableStateOf(false) }
+                LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { vm.onPage(it, kind.pageCount) } }
+                Box(Modifier.fillMaxSize().then(source)) {
+                    HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !zoomed, beyondViewportPageCount = 1, key = { it }) { index ->
+                        PdfPage(vm, index, active = index == pager.currentPage, onZoomed = { zoomed = it }, onTap = { chrome = !chrome })
+                    }
+                }
+                val scope = rememberCoroutineScope()
+                AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .glass(RectangleShape, tint = Color(0xCC121214))
+                            .readerPanelInput()
+                            .statusBarsPadding(),
+                    ) {
+                        Row(
+                            Modifier
+                                .horizontalSafePadding()
+                                .centeredMaxWidth(AdaptiveWidth.ReaderChrome)
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(
+                                kind.title,
+                                style = FolioType.headline,
+                                color = Folio.colors.label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                            )
+                            CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
+                        }
+                    }
+                }
+                AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
+                    Column(
+                        Modifier
+                            .horizontalSafePadding()
+                            .centeredMaxWidth(AdaptiveWidth.ReaderChrome)
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .glass(RoundedCornerShape(20.dp), tint = Color(0xCC1C1C1E), elevation = 6.dp)
+                            .readerPanelInput()
+                            .padding(horizontal = 18.dp, vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        ModuleOffer(vm, page = { pager.currentPage }, onClose = onClose)
+                        var drag by remember { mutableStateOf<Float?>(null) }
+                        val shown = drag?.roundToInt() ?: pager.currentPage
+                        Text(
+                            stringResource(R.string.pdf_page, shown + 1, kind.pageCount),
+                            style = FolioType.footnote,
+                            color = Folio.colors.secondaryLabel,
+                        )
+                        if (kind.pageCount > 1) {
+                            IosSlider(
+                                value = drag ?: pager.currentPage.toFloat(),
+                                onValueChange = { drag = it },
+                                onValueChangeFinished = {
+                                    drag?.let { target -> scope.launch { pager.scrollToPage(target.roundToInt()) } }
+                                    drag = null
+                                },
+                                onValueChangeCancelled = { drag = null },
+                                valueRange = 0f..(kind.pageCount - 1).toFloat(),
+                                steps = 1f,
+                                contentDescription = stringResource(R.string.reader_progress),
+                                modifier = Modifier.padding(top = 6.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -218,22 +269,29 @@ private fun ModuleOffer(vm: PdfViewModel, page: () -> Int, onClose: () -> Unit) 
         else -> stringResource(R.string.speech_module_install)
     }
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 6.dp).clickable {
-            if (ready) {
-                scope.launch {
-                    vm.moduleIntent(page())?.let { runCatching { context.startActivity(it) } }
-                    onClose()
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable {
+                if (ready) {
+                    scope.launch {
+                        vm.moduleIntent(page())?.let { runCatching { context.startActivity(it) } }
+                        onClose()
+                    }
+                } else if (apk != null && state !is InstallState.Downloading && state != InstallState.Installing) {
+                    vm.installModule(apk)
                 }
-            } else if (apk != null && state !is InstallState.Downloading && state != InstallState.Installing) {
-                vm.installModule(apk)
             }
-        }.padding(vertical = 6.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            stringResource(R.string.pdf_module_offer), color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp,
+            stringResource(R.string.pdf_module_offer),
+            style = FolioType.footnote,
+            color = Folio.colors.secondaryLabel,
             modifier = Modifier.weight(1f),
         )
-        Text(action, color = Color(0xFF0A84FF), fontSize = 15.sp, modifier = Modifier.padding(start = 12.dp))
+        Text(action, style = FolioType.subheadline, color = Folio.colors.accent, modifier = Modifier.padding(start = 12.dp))
     }
 }

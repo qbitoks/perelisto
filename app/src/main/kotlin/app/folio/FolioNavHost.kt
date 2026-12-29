@@ -11,7 +11,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,6 +51,7 @@ import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.components.AdaptiveWidth
 import app.folio.core.designsystem.components.FloatingTabBar
 import app.folio.core.designsystem.components.GlassScope
+import app.folio.core.designsystem.components.GlassToast
 import app.folio.core.designsystem.components.TabSpec
 import app.folio.core.designsystem.components.centeredMaxWidth
 import app.folio.core.designsystem.components.horizontalSafePadding
@@ -59,6 +62,7 @@ import app.folio.feature.library.LibraryHostActions
 import app.folio.feature.library.LibraryMessage
 import app.folio.feature.library.LibraryScreen
 import app.folio.feature.library.LibraryViewModel
+import app.folio.feature.library.LocalOpenShelf
 import app.folio.feature.library.SearchScreen
 import app.folio.feature.library.Shelf
 import app.folio.feature.library.ShelfScreen
@@ -185,7 +189,7 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
     }
     val openShelf: (Shelf) -> Unit = { shelf ->
         collectionsOpen = false
-        inner.navigate("shelf/${shelf.key}")
+        inner.navigate("shelf/${Uri.encode(shelf.key)}")
     }
     val tabBarVisible = route != SEARCH && route != SETTINGS && !vm.selecting
     val bottomPadding = PaddingValues(bottom = 96.dp)
@@ -194,8 +198,11 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
         onPickFolder = { folderLauncher.launch(null) },
         onCollections = { collectionsOpen = true },
         onAddToCollection = { addToCollection = it },
+        onOpenCatalog = { selectTab(2) },
+        onOpenShelf = openShelf,
     )
 
+    CompositionLocalProvider(LocalOpenShelf provides openShelf) {
     GlassScope { source ->
         Box(Modifier.fillMaxSize().background(Folio.colors.background)) {
             NavHost(
@@ -213,6 +220,7 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
                         HomeScreen(
                             vm, bottomPadding, onOpen = onOpen, onOpenShelf = openShelf,
                             onAddBooks = hostActions.onAddBooks,
+                            onOpenCatalog = hostActions.onOpenCatalog,
                             onAddToCollection = { addToCollection = setOf(it.id) },
                             onSettings = { inner.navigate(SETTINGS) { launchSingleTop = true } },
                         )
@@ -220,17 +228,39 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
                         CatalogScreen(catalog, bottomPadding, onOpen = onOpen)
                     }
                 }
-                composable(SHELF, arguments = listOf(navArgument("key") { type = NavType.StringType })) { e ->
+                composable(
+                    SHELF,
+                    arguments = listOf(navArgument("key") { type = NavType.StringType }),
+                    enterTransition = { slideInHorizontally(tween(260)) { it / 3 } + fadeIn(tween(220)) },
+                    exitTransition = { fadeOut(tween(180)) },
+                    popEnterTransition = { fadeIn(tween(180)) },
+                    popExitTransition = { slideOutHorizontally(tween(220)) { it / 3 } + fadeOut(tween(180)) },
+                ) { e ->
                     val shelf = Shelf.fromKey(e.arguments?.getString("key").orEmpty())
                     ShelfScreen(vm, shelf, bottomPadding, onBack = { inner.popBackStack() }, onOpen = onOpen, onAddToCollection = { addToCollection = it })
                 }
-                composable(SEARCH) { SearchScreen(vm, onClose = { inner.popBackStack() }, onOpen = onOpen) }
-                composable(SETTINGS) {
+                composable(
+                    SEARCH,
+                    enterTransition = { fadeIn(tween(180)) },
+                    exitTransition = { fadeOut(tween(150)) },
+                    popEnterTransition = { fadeIn(tween(150)) },
+                    popExitTransition = { fadeOut(tween(150)) },
+                ) { SearchScreen(vm, onClose = { inner.popBackStack() }, onOpen = onOpen) }
+                composable(
+                    SETTINGS,
+                    enterTransition = { slideInHorizontally(tween(260)) { it / 3 } + fadeIn(tween(220)) },
+                    exitTransition = { fadeOut(tween(180)) },
+                    popEnterTransition = { fadeIn(tween(180)) },
+                    popExitTransition = { slideOutHorizontally(tween(220)) { it / 3 } + fadeOut(tween(180)) },
+                ) {
                     SettingsScreen(onBack = { inner.popBackStack() }, onReadingSettings = { readingSettingsOpen = true })
                 }
             }
 
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ActionBar).padding(bottom = 90.dp))
+            SnackbarHost(
+                snackbar,
+                Modifier.align(Alignment.BottomCenter).horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ActionBar).padding(bottom = 90.dp),
+            ) { data -> GlassToast(data.visuals.message) }
 
             AnimatedVisibility(
                 visible = tabBarVisible,
@@ -256,6 +286,7 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
     if (collectionsOpen) CollectionsSheet(vm, onOpen = openShelf, onDismiss = { collectionsOpen = false })
     if (readingSettingsOpen) ReadingDefaultsSheet(onDismiss = { readingSettingsOpen = false })
     addToCollection?.let { ids -> AddToCollectionSheet(vm, ids, onDone = { addToCollection = null; vm.endSelection() }) }
+    }
 }
 
 /** Lays out and draws only the [selected] child; the others stay composed but invisible and untouchable. */

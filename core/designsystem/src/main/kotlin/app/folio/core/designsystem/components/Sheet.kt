@@ -134,19 +134,16 @@ fun FolioSheet(
                 Modifier
                     .fillMaxSize()
                     .drawBehind { drawRect(scrimColor, alpha = motion.scrimFraction()) }
-                    .then(
-                        if (tablet) {
-                            Modifier.pointerInput(sheetLeftPx, sheetRightPx) {
-                                detectTapGestures { pos ->
-                                    if (pos.x < sheetLeftPx || pos.x > sheetRightPx || pos.y < motion.visualOffset()) {
-                                        motion.hide()
-                                    }
-                                }
+                    .pointerInput(tablet, sheetLeftPx, sheetRightPx) {
+                        detectTapGestures { pos ->
+                            val outside = if (tablet) {
+                                pos.x < sheetLeftPx || pos.x > sheetRightPx || pos.y < motion.visualOffset()
+                            } else {
+                                pos.y < motion.visualOffset()
                             }
-                        } else {
-                            Modifier
-                        },
-                    ),
+                            if (outside) motion.hide()
+                        }
+                    },
             )
             Column(
                 modifier
@@ -229,8 +226,14 @@ private class SheetMotion(private val scope: CoroutineScope, density: Density) {
     private fun refresh() {
         if (measured == 0 || dragging || hiding) return
         if (offset.isNaN()) offset = hidden
-        val moving = job?.isActive == true && abs(jobTarget - top) < 0.5f
-        if (abs(offset - top) > 0.5f && !moving) animateTo(top, 0f)
+        when (SheetMath.refreshAction(offset, top, job?.isActive == true, jobTarget)) {
+            SheetRefreshAction.Animate -> animateTo(top, 0f)
+            SheetRefreshAction.Cancel -> {
+                job?.cancel()
+                jobTarget = Float.NaN
+            }
+            SheetRefreshAction.Keep -> Unit
+        }
     }
 
     fun pressed(): Int { contentScrolled = false; return ++gestures }

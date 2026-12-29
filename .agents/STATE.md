@@ -24,8 +24,7 @@ status: active
   so engine tags build in CI.
 - Generate the baseline profile on a disposable emulator (the generator uninstalls the app).
 - Replace archived Readium regressions with checks for the current UI; CI uses `scripts/ci-emulator.ps1`.
-- Optional follow-ups (user's call): scroll scrubber with chapter/page bubble; keep or drop
-  folio-modules `catalogs.json`.
+- Optional follow-ups (user's call): keep or drop folio-modules `catalogs.json`.
 
 ## Known issues / verification gaps
 - Emulator DNS proxy fails behind host VPN; a fresh AVD with `-dns-server` works.

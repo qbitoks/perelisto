@@ -1,35 +1,75 @@
 package app.folio.feature.reader
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.folio.core.data.settings.BookOverrides
 import app.folio.core.data.settings.TextSet
+import app.folio.core.designsystem.CustomFontItem
+import app.folio.core.designsystem.CustomFonts
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.ReaderFont
+import app.folio.core.designsystem.components.FolioConfirmDialog
 import app.folio.core.designsystem.components.GroupedCard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** Font group: one scrolling row of «Аа» tiles drawn in each font; bold sits in the header to save a row. */
+private val fontMimeTypes = arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream", "*/*")
+
+/** Font group: built-in fonts + user-imported TTF/OTF fonts + an Add tile; bold sits in the header. */
 @Composable
 internal fun FontSettingsCard(text: TextSet, own: Boolean, update: (TextSet) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var reload by remember { mutableIntStateOf(0) }
+    var importError by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<CustomFontItem?>(null) }
+    val customFonts = remember(reload) { CustomFonts.list(context) }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        importError = false
+        scope.launch {
+            val imported = withContext(Dispatchers.IO) { CustomFonts.importFont(context, uri) }
+            if (imported != null) {
+                reload++
+                update(text.copy(font = imported.key))
+            } else {
+                importError = true
+            }
+        }
+    }
+
     Column {
         SettingsGroupHeader(stringResource(R.string.settings_font), own = own) {
             BoldButton(text.boldText) { update(text.copy(boldText = it)) }
@@ -38,22 +78,115 @@ internal fun FontSettingsCard(text: TextSet, own: Boolean, update: (TextSet) -> 
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ReaderFont.entries.forEach { font ->
-                    FontTile(font, text.boldText, font.key == ReaderFont.of(text.font).key) {
+                    val selected = !CustomFonts.isCustom(text.font) && font.key == ReaderFont.of(text.font).key
+                    FontTile(font.displayName, font.composeFamily, text.boldText, selected) {
+                        importError = false
                         update(text.copy(font = font.key))
                     }
                 }
+                customFonts.forEach { item ->
+                    val family = remember(item.key, item.file.lastModified()) {
+                        CustomFonts.composeFamily(context, item.key) ?: FontFamily.Default
+                    }
+                    CustomFontTile(
+                        name = item.displayName,
+                        family = family,
+                        bold = text.boldText,
+                        selected = text.font == item.key,
+                        onSelect = {
+                            importError = false
+                            update(text.copy(font = item.key))
+                        },
+                        onLongPress = { pendingDelete = item },
+                    )
+                }
+                AddFontTile { picker.launch(fontMimeTypes) }
+            }
+            if (importError) {
+                Text(
+                    stringResource(R.string.settings_font_invalid),
+                    style = FolioType.footnote,
+                    color = Folio.colors.destructive,
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
+                )
             }
         }
     }
+
+    pendingDelete?.let { item ->
+        FolioConfirmDialog(
+            title = stringResource(R.string.settings_font_delete_title, item.displayName),
+            text = stringResource(R.string.settings_font_delete_text),
+            confirmText = stringResource(R.string.settings_font_delete_confirm),
+            cancelText = stringResource(R.string.settings_cancel),
+            destructive = true,
+            onConfirm = {
+                CustomFonts.delete(context, item.key)
+                if (text.font == item.key) update(text.copy(font = ReaderFont.Literata.key))
+                reload++
+                pendingDelete = null
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
 }
 
-/** A choice, unlike the cyclic spacing tiles: the shared tile with «Аа» drawn in the font. */
 @Composable
-private fun FontTile(font: ReaderFont, bold: Boolean, selected: Boolean, onClick: () -> Unit) =
-    ChoiceTile(font.displayName, selected, Folio.colors.card, Modifier.width(84.dp), onClick = onClick) {
-        Text("Аа", color = Folio.colors.label, maxLines = 1, style = FolioType.body.copy(fontFamily = font.composeFamily,
+private fun FontTile(name: String, family: FontFamily, bold: Boolean, selected: Boolean, onClick: () -> Unit) =
+    ChoiceTile(name, selected, Folio.colors.card, Modifier.width(84.dp), onClick = onClick) {
+        Text("Аа", color = Folio.colors.label, maxLines = 1, style = FolioType.body.copy(fontFamily = family,
             fontSize = 24.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal))
     }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CustomFontTile(
+    name: String,
+    family: FontFamily,
+    bold: Boolean,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    onLongPress: () -> Unit,
+) {
+    val c = Folio.colors
+    val tick = rememberSelectionTick()
+    val haptic = LocalHapticFeedback.current
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier
+            .width(84.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .combinedClickable(
+                role = Role.RadioButton,
+                onClick = { if (!selected) tick(); onSelect() },
+                onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLongPress() },
+            )
+            .semantics(mergeDescendants = true) { contentDescription = name },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().selectionRing(selected, 12.dp)) {
+            Box(
+                Modifier.fillMaxWidth().height(64.dp).clip(shape).background(c.card).border(0.5.dp, c.separator, shape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Аа", color = c.label, maxLines = 1, style = FolioType.body.copy(fontFamily = family,
+                    fontSize = 24.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal))
+            }
+        }
+        Text(name, style = FolioType.caption, color = if (selected) c.label else c.secondaryLabel,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { })
+    }
+}
+
+@Composable
+private fun AddFontTile(onClick: () -> Unit) {
+    val c = Folio.colors
+    val label = stringResource(R.string.settings_font_add)
+    ChoiceTile(label, false, c.fill, Modifier.width(84.dp), onClick = onClick) {
+        Icon(Icons.Rounded.Add, null, tint = c.label, modifier = Modifier.size(26.dp))
+    }
+}
 
 /** Compact bold toggle; 44 dp touch target around a smaller filled/outlined glyph. */
 @Composable

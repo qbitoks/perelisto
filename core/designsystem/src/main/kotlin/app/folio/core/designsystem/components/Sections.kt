@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.folio.core.designsystem.Folio
 import app.folio.core.designsystem.FolioType
@@ -38,7 +39,7 @@ fun LargeTitleHeader(title: String, modifier: Modifier = Modifier, trailing: @Co
             .padding(start = 32.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = FolioType.largeTitle, color = Folio.colors.label, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(title, style = FolioType.largeTitle, color = Folio.colors.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { trailing() }
     }
 }

@@ -147,7 +147,7 @@ internal fun ImportCatalogs(vm: CatalogViewModel, preloaded: List<CatalogPreset>
                             Text(item.catalog.title, style = FolioType.body, color = c.label)
                             Text(item.description.ifEmpty { item.catalog.host }, style = FolioType.footnote, color = c.secondaryLabel)
                             val note = listOfNotNull(stringResource(R.string.catalog_import_update).takeIf { known }, item.note).joinToString(" · ")
-                            if (note.isNotEmpty()) Text(note, style = FolioType.footnote, color = c.tertiaryLabel)
+                            if (note.isNotEmpty()) Text(note, style = FolioType.footnote, color = c.secondaryLabel)
                         }
                     }
                     if (i < shown.lastIndex) HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 54.dp))

@@ -43,4 +43,20 @@ class SheetMathTest {
         assertEquals(top - 100f, SheetMath.drag(top - 99.9f, -10_000f, top, limit = 100f), 0.5f)
         assertEquals(top - 100f, SheetMath.drag(top - 100f, -500f, top, limit = 100f), 0.01f)
     }
+
+    @Test fun staleAnimationIsCancelledWhenTopReturnsBeforeFirstFrame() {
+        // Content shrank briefly (started animating toward 2350), then grew back to top=100 while offset is still 100.
+        assertEquals(
+            SheetRefreshAction.Cancel,
+            SheetMath.refreshAction(offset = top, top = top, jobActive = true, jobTarget = 2350f),
+        )
+        assertEquals(
+            SheetRefreshAction.Keep,
+            SheetMath.refreshAction(offset = 500f, top = top, jobActive = true, jobTarget = top),
+        )
+        assertEquals(
+            SheetRefreshAction.Animate,
+            SheetMath.refreshAction(offset = 500f, top = top, jobActive = true, jobTarget = 2350f),
+        )
+    }
 }

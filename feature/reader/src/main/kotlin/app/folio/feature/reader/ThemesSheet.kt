@@ -1,6 +1,8 @@
 package app.folio.feature.reader
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -21,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -50,6 +53,7 @@ internal fun ThemesSheet(vm: ReaderViewModel, brightness: SheetBrightness, rotat
     val effective by vm.settings.collectAsStateWithLifecycle()
     val own by vm.ownSettings.collectAsStateWithLifecycle()
     val volumeKeys by vm.volumeKeys.collectAsStateWithLifecycle()
+    val edgeBrightness by vm.edgeBrightness.collectAsStateWithLifecycle()
     // A book with its own settings opens on them; otherwise edits go to all books.
     var bookScope by rememberSaveable { mutableStateOf(!vm.ownSettings.value.isEmpty) }
     val editor = rememberSettingsEditor(if (bookScope) effective else shared, own, bookScope,
@@ -66,6 +70,7 @@ internal fun ThemesSheet(vm: ReaderViewModel, brightness: SheetBrightness, rotat
         brightness = brightness,
         rotation = rotation,
         volumeKeys = SheetToggle(volumeKeys, vm::setVolumeKeys),
+        edgeBrightness = SheetToggle(edgeBrightness, vm::setEdgeBrightness),
         onDismiss = onDismiss,
     )
 }
@@ -81,6 +86,7 @@ internal fun ReadingSettingsSheet(
     onDismiss: () -> Unit,
     rotation: SheetRotation? = null,
     volumeKeys: SheetToggle? = null,
+    edgeBrightness: SheetToggle? = null,
 ) {
     var section by rememberSaveable { mutableIntStateOf(0) }
     val tabStates = rememberSaveableStateHolder()
@@ -115,7 +121,7 @@ internal fun ReadingSettingsSheet(
                         Column(Modifier.weight(1f).verticalScroll(scrollStates[section], overscrollEffect = null).padding(bottom = 24.dp)) {
                             tabStates.SaveableStateProvider(section) {
                                 when (section) {
-                                    0 -> ReaderAppearanceSettings(editor, brightness, rotation, volumeKeys)
+                                    0 -> ReaderAppearanceSettings(editor, brightness, rotation, volumeKeys, edgeBrightness)
                                     1 -> ReaderAdvancedSettings(editor, preview)
                                 }
                             }
@@ -150,19 +156,51 @@ private fun SettingsTabs(selected: Int, onSelect: (Int) -> Unit) {
     BoxWithConstraints(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
         .clip(CircleShape).background(c.fill).padding(3.dp)) {
         val fits = widths.sumOf { it.value.toDouble() } <= maxWidth.value
+        val raised = if (c.isDark) c.selectedRow else c.card
         LaunchedEffect(selected, fits) {
             if (!fits) scroll.animateScrollTo(with(density) { widths.take(selected).sumOf { it.toPx().toDouble() }.toInt() })
         }
-        Row((if (fits) Modifier.fillMaxWidth() else Modifier.horizontalScroll(scroll)).selectableGroup()) {
-            labels.forEachIndexed { i, label ->
-                Box((if (fits) Modifier.weight(widths[i].value) else Modifier.width(widths[i]))
-                    .clip(CircleShape)
-                    .background(if (i == selected) (if (c.isDark) c.selectedRow else c.card) else Color.Transparent)
-                    .selectable(i == selected, role = Role.Tab) { onSelect(i) }
-                    .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-                    Text(label, style = FolioType.subheadline,
-                        fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = c.label, textAlign = TextAlign.Center, maxLines = 1)
+        if (fits && widths.isNotEmpty() && selected in widths.indices) {
+            val totalWeight = widths.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(1f)
+            val startFraction = widths.take(selected).sumOf { it.value.toDouble() }.toFloat() / totalWeight
+            val widthFraction = widths[selected].value / totalWeight
+            val pillOffset by animateDpAsState(maxWidth * startFraction, spring(dampingRatio = 0.85f, stiffness = 550f), label = "tabOffset")
+            val pillWidth by animateDpAsState(maxWidth * widthFraction, spring(dampingRatio = 0.85f, stiffness = 550f), label = "tabWidth")
+            Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                Box(
+                    Modifier
+                        .offset(x = pillOffset)
+                        .width(pillWidth)
+                        .fillMaxHeight()
+                        .shadow(2.dp, CircleShape)
+                        .clip(CircleShape)
+                        .background(raised),
+                )
+                Row(Modifier.fillMaxWidth().selectableGroup()) {
+                    labels.forEachIndexed { i, label ->
+                        Box(Modifier.weight(widths[i].value)
+                            .clip(CircleShape)
+                            .selectable(i == selected, role = Role.Tab) { onSelect(i) }
+                            .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                            Text(label, style = FolioType.subheadline,
+                                fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = c.label, textAlign = TextAlign.Center, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        } else {
+            Row(Modifier.horizontalScroll(scroll).selectableGroup()) {
+                labels.forEachIndexed { i, label ->
+                    Box(Modifier.width(widths[i])
+                        .clip(CircleShape)
+                        .then(if (i == selected) Modifier.shadow(2.dp, CircleShape).background(raised) else Modifier)
+                        .selectable(i == selected, role = Role.Tab) { onSelect(i) }
+                        .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                        Text(label, style = FolioType.subheadline,
+                            fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = c.label, textAlign = TextAlign.Center, maxLines = 1)
+                    }
                 }
             }
         }

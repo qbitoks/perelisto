@@ -3,6 +3,7 @@ package app.folio.feature.reader
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import app.folio.core.designsystem.ReaderPalette
 import app.folio.core.designsystem.UiSans
 import app.folio.core.designsystem.components.FolioSheet
+import app.folio.core.designsystem.components.glass
 import app.folio.core.designsystem.labelColor
 import app.folio.core.layout.TextSpan
 import kotlin.math.pow
@@ -98,15 +103,14 @@ internal fun HighlightPalette(palette: ReaderPalette, onPick: (HighlightColor) -
     Row(
         modifier
             .height(44.dp)
-            .shadow(10.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
-            .background(palette.menuCapsule(), CircleShape)
+            .glass(CircleShape, tint = palette.menuCapsule().copy(alpha = 0.88f), elevation = 10.dp)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HighlightColor.entries.forEachIndexed { i, color ->
             if (i > 0) Box(Modifier.width(0.5.dp).height(22.dp).background(palette.labelColor().copy(alpha = 0.15f)))
             Box(
-                Modifier.width(48.dp).fillMaxHeight().clickable { onPick(color) },
+                Modifier.width(48.dp).fillMaxHeight().clip(CircleShape).clickable { onPick(color) },
                 contentAlignment = Alignment.Center,
             ) {
                 if (color == HighlightColor.Underline) {
@@ -122,20 +126,32 @@ internal fun HighlightPalette(palette: ReaderPalette, onPick: (HighlightColor) -
 /**
  * Note marker at the start of a highlight with a note (#78): a disc in the highlight colour
  * ringed with the page colour, a small page-coloured square inside. Tapping opens the note.
+ * Keeps a 44 dp invisible touch target centred on the 22 dp visual disc.
  */
 @Composable
 internal fun NoteMarker(color: Color, palette: ReaderPalette, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
-            .size(22.dp)
-            .shadow(2.dp, CircleShape)
-            .background(palette.background, CircleShape)
-            .padding(2.dp)
-            .background(color, CircleShape)
-            .clickable(onClick = onClick),
+            .size(44.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(8.dp).background(palette.background, RoundedCornerShape(2.dp)))
+        Box(
+            Modifier
+                .size(22.dp)
+                .shadow(2.dp, CircleShape)
+                .background(palette.background, CircleShape)
+                .padding(2.dp)
+                .background(color, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(8.dp).background(palette.background, RoundedCornerShape(2.dp)))
+        }
     }
 }
 
@@ -161,7 +177,7 @@ internal fun NoteSheet(
     }
     val sheet = palette.sheet()
     FolioSheet(onDismiss = { onDone(text) }, containerColor = sheet, contentColor = palette.labelColor()) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.93f).imePadding().padding(start = 28.dp, end = 16.dp, top = 16.dp)) {
+        Column(Modifier.fillMaxWidth().fillMaxHeight(0.93f).navigationBarsPadding().imePadding().padding(start = 28.dp, end = 16.dp, top = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.note_title), color = palette.labelColor(), fontFamily = UiSans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Text(" $time", color = palette.secondary, fontFamily = UiSans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f))

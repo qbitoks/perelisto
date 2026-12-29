@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -170,7 +171,12 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                         },
                     )
                     if (query.isNotEmpty()) {
-                        Icon(Icons.Rounded.Cancel, null, tint = palette.secondary, modifier = Modifier.size(20.dp).clickable { query = ""; vm.search("") })
+                        Box(
+                            Modifier.size(36.dp).clip(CircleShape).clickable { query = ""; vm.search("") },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.Cancel, stringResource(R.string.search_cancel), tint = palette.secondary, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
                 RoundButton(Icons.Rounded.Close, stringResource(R.string.reader_close), field, palette.labelColor(), size = 48.dp, onClick = onDismiss)

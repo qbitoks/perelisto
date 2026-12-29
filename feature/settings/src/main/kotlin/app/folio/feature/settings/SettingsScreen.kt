@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -39,6 +40,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import app.folio.core.data.backup.BackupImportSummary
+import app.folio.core.data.backup.BackupManager
 import app.folio.core.data.modules.InstallState
 import app.folio.core.data.modules.ModuleApk
 import app.folio.core.data.modules.ModuleInstaller
@@ -73,9 +76,12 @@ enum class UpdateCheck { Checking, Done, Failed }
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val installer: ModuleInstaller,
+    private val backup: BackupManager,
 ) : ViewModel() {
     val appearance: StateFlow<Appearance> =
         settings.appAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, Appearance.Auto)
+    val dailyGoalMinutes: StateFlow<Int> =
+        settings.dailyGoalMinutes.stateIn(viewModelScope, SharingStarted.Eagerly, 15)
     val update: StateFlow<ModuleApk?> = installer.appUpdate
     val states: StateFlow<Map<String, InstallState>> = installer.states
     val viewers: StateFlow<List<ModuleApk>> = installer.viewers
@@ -104,6 +110,12 @@ class SettingsViewModel @Inject constructor(
 
     fun setAppearance(value: Appearance) = viewModelScope.launch { settings.setAppAppearance(value) }
 
+    fun setDailyGoalMinutes(minutes: Int) = viewModelScope.launch { settings.setDailyGoalMinutes(minutes) }
+
+    suspend fun exportBackupJson(): String = backup.exportJson()
+
+    suspend fun importBackupJson(text: String): BackupImportSummary = backup.importJson(text)
+
     fun setPdfInModule(value: Boolean) {
         viewModelScope.launch { settings.setPdfInModule(value) }
     }
@@ -126,6 +138,8 @@ class SettingsViewModel @Inject constructor(
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val c = Folio.colors
+    val dailyGoal by vm.dailyGoalMinutes.collectAsStateWithLifecycle()
+    var goalSheetOpen by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
@@ -142,12 +156,28 @@ fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: Settin
             AppearanceGroup(vm)
             GroupHeader(stringResource(R.string.settings_reading_header))
             GroupedCard {
-                GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Rounded.TextFields, chevron = true, showDivider = false, onClick = onReadingSettings)
+                GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Rounded.TextFields, chevron = true, onClick = onReadingSettings)
+                GroupedRow(
+                    stringResource(R.string.settings_daily_goal),
+                    icon = Icons.Rounded.Timer,
+                    value = if (dailyGoal <= 0) stringResource(R.string.settings_daily_goal_off) else stringResource(R.string.settings_daily_goal_min, dailyGoal),
+                    chevron = true,
+                    showDivider = false,
+                    onClick = { goalSheetOpen = true },
+                )
             }
+            BackupGroup(vm)
             UpdateGroup(vm)
             ModulesGroup(vm)
             AboutGroup()
         }
+    }
+    if (goalSheetOpen) {
+        DailyGoalSheet(
+            currentMinutes = dailyGoal,
+            onPick = vm::setDailyGoalMinutes,
+            onDismiss = { goalSheetOpen = false },
+        )
     }
 }
 

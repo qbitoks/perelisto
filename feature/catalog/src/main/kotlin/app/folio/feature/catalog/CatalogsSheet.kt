@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -159,7 +160,7 @@ private fun CatalogList(vm: CatalogViewModel, onDismiss: () -> Unit, onEdit: (Ca
     }
     SheetHeader(
         stringResource(R.string.catalog_catalogs),
-        leading = { CircleButton(Icons.Rounded.Close, stringResource(R.string.catalog_close), onDismiss, style = CircleButtonStyle.Light) },
+        trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.catalog_close), onDismiss) },
     )
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(bottom = 24.dp)) {
         FindField(query) { query = it }
@@ -192,8 +193,8 @@ private fun Catalog.matches(query: String): Boolean {
 private fun FindField(value: String, onChange: (String) -> Unit) {
     val c = Folio.colors
     Row(
-        Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth().height(40.dp)
-            .clip(RoundedCornerShape(12.dp)).background(c.fill).padding(horizontal = 10.dp),
+        Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth().height(42.dp)
+            .clip(RoundedCornerShape(12.dp)).background(c.fill).padding(start = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(20.dp))
@@ -210,10 +211,12 @@ private fun FindField(value: String, onChange: (String) -> Unit) {
             },
         )
         if (value.isNotEmpty()) {
-            Icon(
-                Icons.Rounded.Cancel, stringResource(R.string.catalog_search_clear), tint = c.tertiaryLabel,
-                modifier = Modifier.size(20.dp).clip(CircleShape).clickable { onChange("") },
-            )
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).clickable { onChange("") },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Cancel, stringResource(R.string.catalog_search_clear), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
+            }
         }
     }
 }
@@ -246,15 +249,20 @@ private fun CatalogRow(
                     if (preset != null && !CatalogDirectory.isEdited(catalog)) preset.description else catalog.host,
                     style = FolioType.footnote, color = c.secondaryLabel,
                 )
-                if (note != null) Text(note, style = FolioType.footnote, color = c.tertiaryLabel)
+                if (note != null) Text(note, style = FolioType.footnote, color = c.secondaryLabel)
             }
             if (current) Icon(Icons.Rounded.Check, null, tint = c.label, modifier = Modifier.padding(start = 10.dp).size(20.dp))
-            Icon(
-                if (catalog.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                stringResource(if (catalog.favorite) R.string.catalog_favorite_remove else R.string.catalog_favorite_add),
-                tint = if (catalog.favorite) c.accent else c.tertiaryLabel,
-                modifier = Modifier.padding(start = 4.dp).clip(CircleShape).clickable(onClick = onStar).padding(8.dp).size(22.dp),
-            )
+            Box(
+                Modifier.padding(start = 2.dp).size(44.dp).clip(CircleShape).clickable(onClick = onStar),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (catalog.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    stringResource(if (catalog.favorite) R.string.catalog_favorite_remove else R.string.catalog_favorite_add),
+                    tint = if (catalog.favorite) c.accent else c.tertiaryLabel,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
         if (divider) HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp, end = 16.dp))
     }

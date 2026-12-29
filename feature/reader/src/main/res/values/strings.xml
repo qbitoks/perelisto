@@ -33,6 +33,7 @@
     <string name="reader_no_bookmarks">No Bookmarks</string>
     <string name="reader_no_bookmarks_hint">Tap the bookmark button while reading to add one.</string>
     <string name="reader_delete">Delete</string>
+    <string name="reader_edit">Edit</string>
     <string name="reader_search_hint">In This Book</string>
     <string name="search_cancel">Cancel</string>
     <string name="search_no_results">No Results</string>
@@ -113,6 +114,8 @@
     <string name="selection_find">Find</string>
     <string name="selection_copy">Copy</string>
     <string name="selection_share">Share…</string>
+    <string name="selection_read_aloud">Read Aloud Here</string>
+    <string name="selection_lookup">Look Up / Translate</string>
     <string name="selection_copied">Copied</string>
     <string name="note_title">Note</string>
     <string name="note_done">Done</string>
@@ -336,6 +339,14 @@
     <string name="speech_online_voice">Online voice</string>
     <string name="speech_selected_voice">Selected voice</string>
     <string name="settings_volume_keys">Turn Pages with Volume Buttons</string>
+    <string name="settings_edge_brightness">Swipe Left Edge for Brightness</string>
+    <string name="reader_export_notes">Export Notes</string>
+    <string name="reader_export_page">p. %1$d</string>
+    <string name="settings_font_add">Add…</string>
+    <string name="settings_font_invalid">Couldn’t load this font file.</string>
+    <string name="settings_font_delete_title">Remove font “%1$s”?</string>
+    <string name="settings_font_delete_text">The imported font file will be deleted from Folio.</string>
+    <string name="settings_font_delete_confirm">Remove</string>
     <string name="pdf_module_offer">Reflow, contents and search: Folio Документы</string>
     <string name="pdf_module_open">Open</string>
 </resources>

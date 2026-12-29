@@ -226,44 +226,68 @@ fun SegmentedControl(
     val c = Folio.colors
     val outer = if (stacked) RoundedCornerShape(16.dp) else CircleShape
     val inner = if (stacked) RoundedCornerShape(13.dp) else CircleShape
-    Row(
+    val raised = if (c.isDark) c.selectedRow else c.card
+    val sliding = activeIndices == null && selected in options.indices && options.isNotEmpty()
+    BoxWithConstraints(
         modifier
             .fillMaxWidth()
             .height(if (stacked) 58.dp else 36.dp)
             .clip(outer)
             .background(c.fill)
-            .padding(3.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(3.dp),
     ) {
-        options.forEachIndexed { i, label ->
-            val isSelected = activeIndices?.contains(i) ?: (i == selected)
-            val segment = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .then(if (isSelected) Modifier.shadow(2.dp, inner) else Modifier)
-                .clip(inner)
-                .background(if (isSelected) (if (c.isDark) Color(0xFF636366) else Color.White) else Color.Transparent)
-                .selectable(isSelected, role = role) { onSelect(i) }
-                .then(descriptions?.getOrNull(i)?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier)
-                .padding(horizontal = 4.dp)
-            val icon = icons?.getOrNull(i)
-            if (stacked) {
-                Column(segment, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    icon?.let { Icon(it, null, tint = c.label, modifier = Modifier.size(22.dp)) }
-                    val caption = if (isSelected) FolioType.caption.copy(fontWeight = FolioType.headline.fontWeight) else FolioType.caption
-                    // Captions shrink rather than push the icons out: a long name must not drop the row.
-                    BasicText(label, Modifier.padding(horizontal = 2.dp), style = caption.copy(color = c.label, textAlign = TextAlign.Center),
-                        maxLines = 1, softWrap = false,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = caption.fontSize, stepSize = 0.5.sp))
-                }
-            } else {
-                Row(segment, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    icon?.let { Icon(it, null, tint = c.label, modifier = Modifier.size(18.dp)) }
-                    val text = if (isSelected) FolioType.subheadline.copy(fontWeight = FolioType.headline.fontWeight) else FolioType.subheadline
-                    if (label.isNotEmpty()) BasicText(label, style = text.copy(color = c.label), maxLines = 1, softWrap = false,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = text.fontSize, stepSize = 0.5.sp))
+        val gap = 2.dp
+        if (sliding) {
+            val segWidth = ((maxWidth - gap * (options.size - 1)) / options.size).coerceAtLeast(0.dp)
+            val indicatorOffset by animateDpAsState(
+                targetValue = (segWidth + gap) * selected,
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 550f),
+                label = "segment",
+            )
+            Box(
+                Modifier
+                    .offset(x = indicatorOffset)
+                    .width(segWidth)
+                    .fillMaxHeight()
+                    .shadow(2.dp, inner)
+                    .clip(inner)
+                    .background(raised),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().fillMaxHeight().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            options.forEachIndexed { i, label ->
+                val isSelected = activeIndices?.contains(i) ?: (i == selected)
+                val staticBg = !sliding && isSelected
+                val segment = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .then(if (staticBg) Modifier.shadow(2.dp, inner) else Modifier)
+                    .clip(inner)
+                    .then(if (staticBg) Modifier.background(raised) else Modifier)
+                    .selectable(isSelected, role = role) { onSelect(i) }
+                    .then(descriptions?.getOrNull(i)?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier)
+                    .padding(horizontal = 4.dp)
+                val icon = icons?.getOrNull(i)
+                if (stacked) {
+                    Column(segment, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        icon?.let { Icon(it, null, tint = c.label, modifier = Modifier.size(22.dp)) }
+                        val caption = if (isSelected) FolioType.caption.copy(fontWeight = FolioType.headline.fontWeight) else FolioType.caption
+                        // Captions shrink rather than push the icons out: a long name must not drop the row.
+                        BasicText(label, Modifier.padding(horizontal = 2.dp), style = caption.copy(color = c.label, textAlign = TextAlign.Center),
+                            maxLines = 1, softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = caption.fontSize, stepSize = 0.5.sp))
+                    }
+                } else {
+                    Row(segment, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        icon?.let { Icon(it, null, tint = c.label, modifier = Modifier.size(18.dp)) }
+                        val text = if (isSelected) FolioType.subheadline.copy(fontWeight = FolioType.headline.fontWeight) else FolioType.subheadline
+                        if (label.isNotEmpty()) BasicText(label, style = text.copy(color = c.label), maxLines = 1, softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = text.fontSize, stepSize = 0.5.sp))
+                    }
                 }
             }
         }

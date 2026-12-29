@@ -58,6 +58,7 @@ class LibraryRepository @Inject constructor(
 
     val allBooks: Flow<List<BookEntity>> = books.observeAll()
     val collections: Flow<List<CollectionEntity>> = db.collections().observeAll()
+    val readingSessions: Flow<List<ReadingSessionEntity>> = db.sessions().observeAll()
 
     fun book(id: String): Flow<BookEntity?> = books.observe(id)
     fun collectionBookIds(id: Long): Flow<List<String>> = db.collections().observeBookIds(id)
@@ -303,6 +304,57 @@ class LibraryRepository @Inject constructor(
     /** Blank title resets to the one from the book file. */
     suspend fun rename(id: String, title: String) = books.rename(id, title.trim().takeIf { it.isNotEmpty() })
 
+    /** Edits title, author(s), and optional series info for a book in the library. */
+    suspend fun updateMetadata(id: String, title: String, authors: String, series: String?, seriesIndex: Int?) {
+        val current = books.get(id) ?: return
+        val cleanTitle = title.trim()
+        val custom = cleanTitle.takeIf { it.isNotEmpty() && it != current.title }
+        val cleanAuthors = authors.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        val cleanSeries = series?.trim()?.takeIf { it.isNotEmpty() }
+        val cleanIndex = if (cleanSeries != null) seriesIndex?.takeIf { it > 0 } else null
+        books.updateMetadata(id, custom, cleanAuthors, cleanSeries, cleanIndex)
+    }
+
+    /** Replaces or removes the book's cover thumbnail and refreshes its card gradient colours. */
+    suspend fun updateCover(id: String, uri: Uri?): Boolean = withContext(Dispatchers.IO) {
+        if (uri == null) {
+            files.cover(id).delete()
+            books.updateCover(id, false, null)
+            return@withContext true
+        }
+        val tmp = File.createTempFile("cover", ".tmp", files.importDir)
+        try {
+            val input = context.contentResolver.openInputStream(uri) ?: return@withContext false
+            input.use { src ->
+                tmp.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = src.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_COVER_BYTES) return@withContext false
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+            if (!writeCover(id, tmp)) return@withContext false
+            val colors = coverColors(files.cover(id))
+            books.updateCover(id, true, colors)
+            true
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Loads the parsed book annotation for reflowable formats; null for PDF/DjVu or when absent. */
+    suspend fun description(id: String): String? = withContext(Dispatchers.IO) {
+        val entity = books.get(id) ?: return@withContext null
+        val format = runCatching { BookFormat.valueOf(entity.format) }.getOrNull() ?: return@withContext null
+        if (format == BookFormat.Pdf || format == BookFormat.Djvu) return@withContext null
+        runCatching { load(id).metadata.description?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull()
+    }
+
     suspend fun setHiddenFromContinue(id: String, hidden: Boolean) = books.setHiddenFromContinue(id, hidden)
 
     /** Persists a manual library order (ids first to last). */
@@ -358,6 +410,7 @@ class LibraryRepository @Inject constructor(
 
     companion object {
         private const val COVER_WIDTH = 600
+        private const val MAX_COVER_BYTES = 20L * 1024 * 1024
         /** Project limit for an imported or downloaded book file. */
         const val MAX_BOOK_BYTES = 50L * 1024 * 1024
     }

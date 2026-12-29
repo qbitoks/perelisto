@@ -1,6 +1,9 @@
 package app.folio.core.designsystem.components
 
+import kotlin.math.abs
 import kotlin.math.max
+
+internal enum class SheetRefreshAction { Keep, Cancel, Animate }
 
 /**
  * Pure sheet motion. Offsets are the sheet top in px from the window top: [top] where it rests,
@@ -22,5 +25,16 @@ internal object SheetMath {
         if (from > top) { rest += from - top; from = top }
         val factor = 0.35f * (1f - (top - from) / limit).coerceIn(0f, 1f)
         return max(from + rest * factor, top - limit)
+    }
+
+    /** What an active sheet animation should do when [top] changes. */
+    fun refreshAction(offset: Float, top: Float, jobActive: Boolean, jobTarget: Float): SheetRefreshAction {
+        val atTarget = abs(offset - top) <= 0.5f
+        val movingToTarget = jobActive && abs(jobTarget - top) < 0.5f
+        return when {
+            !atTarget && !movingToTarget -> SheetRefreshAction.Animate
+            atTarget && jobActive && !movingToTarget -> SheetRefreshAction.Cancel
+            else -> SheetRefreshAction.Keep
+        }
     }
 }

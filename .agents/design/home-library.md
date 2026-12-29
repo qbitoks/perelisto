@@ -19,6 +19,7 @@
 - Animate opening/closing a book from/to its cover; keep equivalent transitions for generated covers.
 
 ## «Библиотека»
+- Show horizontal filter pills («Все / Читаю / Новые / Законченные / Серии») under the title; «Серии» groups by series metadata and opens `Shelf.Series`. Pull-to-refresh scans a watched folder.
 - Use two bottom-aligned cover columns, approximately 152 dp wide, 32 dp outer insets and 24 dp gap;
   preserve aspect ratios, with row pitch about 288 dp and captions about 17 dp below covers.
 - Caption with progress or «НОВАЯ» at left and «•••» at right; omit iCloud icons.
@@ -35,7 +36,7 @@
 ## Book menus
 - Open the menu from «•••»; a long press on a cover may enlarge it without opening the menu.
 - Start with icon-above-label actions «Поделиться» and «Хочу прочесть»; then «Добавить в коллекцию»,
-  «Отметить как „Закончена“», divider, «Переименовать…», divider, red «Удалить…».
+  «Отметить как „Закончена“», divider, «О книге…» (`BookInfoSheet`: annotation, cover, metadata), «Переименовать…», divider, red «Удалить…».
 - Add «Удалить из списка „Продолжить“» for a continue card.
 - In a collection, add «Удалить из „<коллекция>“» first and keep only «Поделиться» in the top action row.
 - Keep destructive actions red and separated from regular actions.
@@ -59,14 +60,7 @@
   (magnifier + text) with «Очистить» before entry, then library books as list rows while typing.
 - Keep catalog search in `feature/catalog`; do not substitute OPDS results for local library search.
 
-## Deferred reading goals
-- Keep goals/year summaries deferred; the following reference is for an explicitly requested future task.
-- Center «Цели по чтению», a secondary two-line subtitle and a blue `#009BE8` arc open at the bottom.
-  Inside: «Чтение сегодня» serif Bold 20, elapsed time serif 64, daily target and chevron.
-- Use a 303 × 49 dp «Продолжить чтение» capsule with book title below; add seven 28 dp weekday circles:
-  past gray, current partial blue ring, future outline/dim text, completed blue fill.
-- Show «Начать новый период чтения ›» and the reading streak record; on goal completion show
-  blue circle with ✓/minutes and «Изменить цель ›».
-- Edit the daily target through a bottom wheel «Дневная цель по чтению» with «Готово»;
-  show a blue streak-count modal and «ПОДЕЛИТЬСЯ» when opening the goal block.
-- Keep «Книжные итоги года» as a yearly book target reference; do not add a profile avatar for it.
+## Reading goals
+- Show «Цели по чтению» band at the bottom of «Главная» when enabled (daily goal > 0; configurable on tap or in Settings):
+  centered title, `#009BE8` open-bottom progress arc, today's minutes and target link, seven weekday circles, and current/best streak.
+- Tapping opens `ReadingGoalSheet` with minute presets (incl. Off) and summary stats (streaks, total reading time, finished this year).

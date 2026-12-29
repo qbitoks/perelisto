@@ -241,6 +241,12 @@ class ReaderViewModel @Inject constructor(
         val book = book ?: return
         speech.start(bookId, book, readingPosition)
     }
+
+    /** «Читать вслух отсюда» from a selected passage. */
+    fun readFrom(pos: Position) {
+        val book = book ?: return
+        speech.start(bookId, book, pos)
+    }
     fun skipSpeech(delta: Int) = speech.skip(delta)
     fun setSpeechRate(rate: Float) = speech.setRate(rate)
     fun stopSpeech() = speech.stop()
@@ -670,6 +676,11 @@ class ReaderViewModel @Inject constructor(
     val volumeKeys: StateFlow<Boolean> = settingsRepository.volumeKeys.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setVolumeKeys(on: Boolean) = viewModelScope.launch { settingsRepository.setVolumeKeys(on) }
+
+    /** Vertical drag along the left edge adjusts brightness; shared by all books. */
+    val edgeBrightness: StateFlow<Boolean> = settingsRepository.edgeBrightness.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setEdgeBrightness(on: Boolean) = viewModelScope.launch { settingsRepository.setEdgeBrightness(on) }
 
     fun shareOwnSettings() = viewModelScope.launch { settingsRepository.shareBookReader(bookId) }
     fun resetOwnSettings() = viewModelScope.launch { settingsRepository.resetBookReader(bookId) }

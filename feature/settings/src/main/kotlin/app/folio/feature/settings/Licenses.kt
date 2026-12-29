@@ -1,7 +1,7 @@
 package app.folio.feature.settings
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -12,12 +12,12 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,12 +25,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.folio.core.designsystem.Folio
-import app.folio.core.designsystem.FolioType
 import app.folio.core.designsystem.components.CircleButton
 import app.folio.core.designsystem.components.FolioSheet
 import app.folio.core.designsystem.components.GroupHeader
 import app.folio.core.designsystem.components.GroupedCard
 import app.folio.core.designsystem.components.GroupedRow
+import app.folio.core.designsystem.components.SheetHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -70,15 +70,17 @@ internal fun LicensesSheet(onDismiss: () -> Unit) {
     val c = Folio.colors
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = (OpenSourceList.libraries + OpenSourceList.fonts).firstOrNull { it.name == open }
-    FolioSheet(onDismiss = onDismiss) {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-            if (shown != null) {
-                CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.settings_back), { open = null }, modifier = Modifier.align(Alignment.CenterStart))
-            }
-            Text(shown?.name ?: stringResource(R.string.settings_licenses), style = FolioType.headline, color = c.label, modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp), maxLines = 1)
-            CircleButton(Icons.Rounded.Close, stringResource(R.string.settings_close), onDismiss, modifier = Modifier.align(Alignment.CenterEnd))
-        }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(shown?.name) { scroll.scrollTo(0) }
+    FolioSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+        SheetHeader(
+            title = shown?.name ?: stringResource(R.string.settings_licenses),
+            leading = shown?.let {
+                { CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.settings_back), { open = null }) }
+            },
+            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.settings_close), onDismiss) },
+        )
+        Column(Modifier.fillMaxWidth().fillMaxHeight().verticalScroll(scroll).navigationBarsPadding().padding(bottom = 24.dp)) {
             if (shown != null) {
                 LicenseText(shown.text)
             } else {
