@@ -2,12 +2,12 @@
 
 ## Entry points
 - Read `.agents/design/home-library.md` before changing Home, shelves, library or collections visuals.
-- Use `feature/library/src/main/kotlin/app/folio/feature/library/LibraryViewModel.kt` for derived shelves, sorting and mutations.
-- Use `feature/library/src/main/kotlin/app/folio/feature/library/LibraryScreen.kt` as the canonical screen/host-callback example.
-- Use `feature/library/src/main/kotlin/app/folio/feature/library/HomeScreen.kt` for continue-reading and cover shelves.
-- Use `feature/library/src/main/kotlin/app/folio/feature/library/Common.kt` for context-sensitive book menus and confirmation dialogs.
-- Use `feature/library/src/main/kotlin/app/folio/feature/library/CollectionsSheet.kt` for built-in/user collection editing.
-- Use `feature/library/src/main/kotlin/app/folio/feature/library/SearchScreen.kt` for local search and recent queries.
+- `feature/library/src/main/kotlin/app/folio/feature/library/LibraryViewModel.kt` — derived shelves, sorting and mutations.
+- `feature/library/src/main/kotlin/app/folio/feature/library/LibraryScreen.kt` — canonical screen/host-callback example.
+- `feature/library/src/main/kotlin/app/folio/feature/library/HomeScreen.kt` — continue-reading and cover shelves.
+- `feature/library/src/main/kotlin/app/folio/feature/library/Common.kt` — context-sensitive book menus and confirmation dialogs.
+- `feature/library/src/main/kotlin/app/folio/feature/library/CollectionsSheet.kt` — built-in/user collection editing.
+- `feature/library/src/main/kotlin/app/folio/feature/library/SearchScreen.kt` — local search and recent queries.
 - The gear on «Главная» opens «Настройки» (`feature/settings`); app appearance and «Настройки чтения» live there, not in «•••».
 
 ## Invariants

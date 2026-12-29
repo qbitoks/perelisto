@@ -1,6 +1,10 @@
+---
+trigger: model_decision
+description: Changing .github/workflows/android.yml, release scripts, version, signing, or cutting a release.
+globs: ".github/workflows/android.yml, scripts/*release*, scripts/ci-emulator.ps1, app/build.gradle.kts"
+---
 # Rule: CI, signing and releases
 
-Trigger: changing `.github/workflows/android.yml`, release scripts, version, signing, or cutting a release.
 Push tags and publish releases only on explicit user request.
 
 ## Workflow `.github/workflows/android.yml`

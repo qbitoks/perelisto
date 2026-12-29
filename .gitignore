@@ -21,8 +21,3 @@ secrets.*
 
 # Agent scratch and per-machine state
 .agents/tmp/
-.claude/settings.local.json
-CLAUDE.local.md
-.aider*
-!.aiderignore
-!.aider.conf.yml

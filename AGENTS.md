@@ -11,10 +11,10 @@ Precedence: the user's explicit request > nearest `AGENTS.md` > this file > `.ag
 3. Before changing architecture, a library, a data format or the layout: grep `.agents/DECISIONS.md`
    for the area or keyword. Don't reverse a recorded decision without telling the user.
 4. Search (grep/glob/symbols) for exact names. Read small files (< ~300 lines) whole, large ones by range.
-5. Load a playbook (§4) only when the task matches its trigger.
+5. Load a skill (§4) only when the task matches its trigger.
 
 `status: uninitialized` in STATE: if the task is to start or build the project, run
-`.agents/playbooks/bootstrap.md` first. Work on the template itself (agent docs, scripts) needs no bootstrap.
+`.agents/skills/bootstrap/SKILL.md` first. Work on the template itself (agent docs, scripts) needs no bootstrap.
 
 ## 2. Context hygiene
 
@@ -28,7 +28,6 @@ Precedence: the user's explicit request > nearest `AGENTS.md` > this file > `.ag
 ## 3. Working rules
 
 - Match surrounding code: style, naming, comment density, idioms. No speculative abstractions.
-- Split code by responsibility; aim for files under ~400 lines and composables under ~150, not hard limits.
 - Small, verifiable steps. Run the Check command (Project section below) before saying "done".
 - Docs disagree with the code → the code wins; fix the doc in the same task.
 - Ask the user only for decisions that are theirs; otherwise pick the conventional default and say so.
@@ -37,22 +36,22 @@ Precedence: the user's explicit request > nearest `AGENTS.md` > this file > `.ag
 - Scratch files go to `.agents/tmp/` (gitignored). Don't create report or summary files; report in chat.
 - Reply in the user's language. Write agent docs in English.
 
-## 4. Playbooks (load on demand)
+## 4. Skills and rules (load on demand)
 
 | Trigger | File |
 |---|---|
-| Start/build a project while `status: uninitialized`, or adopt the template in an existing repo | `.agents/playbooks/bootstrap.md` |
-| Add a module, package, service, feature area or vault section | `.agents/playbooks/new-module.md` |
-| Lint: over a limit (now) or "maintenance due" (offer after the task); docs feel stale | `.agents/playbooks/maintenance.md` |
-| Pull agent-infrastructure updates from the upstream template | `.agents/playbooks/upgrade.md` |
-| Write or edit any agent doc (AGENTS.md, STATE, MAP, DECISIONS, playbook, rule) | `.agents/rules/writing-agent-docs.md` |
+| Start/build a project while `status: uninitialized`, or adopt the template in an existing repo | `.agents/skills/bootstrap/SKILL.md` |
+| Add a module, package, service, feature area or vault section | `.agents/skills/new-module/SKILL.md` |
+| Lint: over a limit (now) or "maintenance due" (offer after the task); docs feel stale | `.agents/skills/maintenance/SKILL.md` |
+| Pull agent-infrastructure updates from the upstream template | `.agents/skills/upgrade/SKILL.md` |
+| Write or edit any agent doc (AGENTS.md, STATE, MAP, DECISIONS, skill, rule) | `.agents/rules/writing-agent-docs.md` |
 
 Topic rules live in `.agents/rules/`, indexed in `.agents/MAP.md`. Create new ones there, not here.
 
 ## 5. Before saying "done" (every task; most need zero doc edits)
 
 - The Check command passes, or you report the failure.
-- Added, moved or removed an area → `.agents/MAP.md` + that area's `AGENTS.md` (new-module playbook).
+- Added, moved or removed an area → `.agents/MAP.md` + that area's `AGENTS.md` (new-module skill).
 - Had to explore an undocumented area to understand it → write its `AGENTS.md` (entry points,
   canonical example) so the next agent doesn't pay for it again.
 - New or changed command → Project section below.
@@ -63,16 +62,16 @@ Topic rules live in `.agents/rules/`, indexed in `.agents/MAP.md`. Create new on
 
 Put knowledge in the deepest file whose scope covers it. This file holds only repo-wide rules.
 
-<!-- PROJECT-OWNED BELOW: filled by bootstrap; template upgrades never touch it (.agents/playbooks/upgrade.md). -->
+<!-- PROJECT-OWNED BELOW: filled by bootstrap; template upgrades never touch it (.agents/skills/upgrade/SKILL.md). -->
 ## Project
 
 - What: Folio, a native Android e-reader with an OPDS catalog. No app server or Folio accounts; optional
   per-catalog sign-in (HTTP Basic, `core/data/.../catalog/CatalogCredentials.kt`).
-- Stack: Kotlin 2.4, Jetpack Compose, Hilt, Room; AGP 9.4, Gradle 9.8; minSdk 34, compileSdk/targetSdk 37.
+- Stack: Kotlin, Jetpack Compose, Hilt, Room (AGP/Gradle/SDK versions in `gradle/libs.versions.toml` and `app/build.gradle.kts`).
   Own FB2/EPUB parser and page layout (no Readium), Apple Books–style UI. Areas: `.agents/MAP.md`.
   User-facing product description: `README.md`. Why this stack: `.agents/decisions/0004-prototype-engine.md`.
-- Env: JDK 17 (JAVA_HOME → JDK), Android SDK platform 37 (AGP fetches missing SDK parts); versions in
-  `gradle/libs.versions.toml`. First build needs Google Maven, Maven Central, Gradle Plugin Portal.
+- Env: JDK 17 (JAVA_HOME → JDK), Android SDK (AGP fetches missing SDK parts). First build needs Google Maven,
+  Maven Central, Gradle Plugin Portal.
 
 Commands (PowerShell, repo root; Linux/macOS: `bash ./gradlew`, see `scripts/AGENTS.md`):
 - After implementation and test writing, build and share a local release APK before running checks;
@@ -88,6 +87,7 @@ Commands (PowerShell, repo root; Linux/macOS: `bash ./gradlew`, see `scripts/AGE
 - A check you can't run: name the reason; never report it as passed.
 
 ## Project rules
+- Split code by responsibility; aim for files under ~400 lines and composables under ~150 (soft targets).
 - `core/model`, `core/format`, `core/opds` stay pure JVM; `core/layout` uses Android text/graphics, no Compose.
 - No migrations, no compatibility with earlier versions; saved data may be wiped on update: `.agents/rules/storage.md`.
 - HTTPS only, redirects included. Limits stay: book/unpacked FB2 50 MiB, OPDS feed 5 MiB, FB2 depth 128,

@@ -10,41 +10,17 @@
 *.keystore
 local.properties
 secrets.*
-# dependencies
-node_modules/
-vendor/
-.venv/
-venv/
-__pycache__/
-Pods/
+# dependencies & caches
 .gradle/
 .m2/
-.dart_tool/
+.kotlin/
 # build output
 build/
-dist/
 out/
 target/
-obj/
-.next/
-.nuxt/
-DerivedData/
 coverage/
-# lockfiles
+# lockfiles, generated, logs
 *.lock
-package-lock.json
-pnpm-lock.yaml
-npm-shrinkwrap.json
-go.sum
-# generated, minified, logs
-*.min.js
-*.min.css
-*.js.map
-*.css.map
-*.pb.go
-*_pb2.py
-*.g.dart
-*.freezed.dart
 *_generated.*
 core/data/schemas/
 *.log

@@ -19,7 +19,8 @@ downloads, files or UI (`core/data/.../catalog/CatalogRepository.kt`, `feature/c
 - Inherit `xml:base` from feed down to link; resolve against the final response URL; `http` links become `https`, other schemes are dropped.
 - Feed capabilities (search, sort/new, sort/popular, facets) come from feed-level links; sort links also from home entries (iknigi).
 - Feed size limit (5 MiB) is enforced by `CatalogRepository`, book limit (50 MiB) by `DownloadManager`.
-- A book entry has `navigation == null`; PDF-only books have empty `downloads` and non-empty `otherFormats`.
+- A book entry has `navigation == null`; PDF and DJVU are offered in `downloads` (last), while books with
+  only unsupported formats (e.g. binary DOC) have empty `downloads` and non-empty `otherFormats`.
 
 ## Gotchas
 - Some servers build EPUB on request: 15–90 s before the first byte, so downloads use a 150 s read timeout.

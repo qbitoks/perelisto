@@ -8,7 +8,7 @@ Agent infrastructure (`.agents/`, `scripts/agent-lint.sh`, tool adapters) is des
 - `app/` — Application, Hilt, MainActivity, nav host with tabs Главная/Библиотека/Каталог — `app/AGENTS.md`
 - `core/model/` — JVM book model and codecs — `core/model/AGENTS.md`
 - `core/layout/` — Android pagination, text geometry and Canvas rendering — `core/layout/AGENTS.md`
-- `core/format/` — JVM parsers: FB2, EPUB, MOBI, DOCX, RTF, HTML, TXT (PDF is rendered in the reader) — `core/format/AGENTS.md`
+- `core/format/` — JVM parsers: FB2, EPUB, MOBI, DOCX, RTF, HTML, TXT; PDF/DjVu detect & unzip (viewer/Folio Документы) — `core/format/AGENTS.md`
 - `core/opds/` — JVM OPDS 1/2 parsers, HTTPS-only requests, safe XML; JUnit tests — `core/opds/AGENTS.md`
 - `core/data/` — Room, files, settings, library/catalog repositories, catalog list and downloads — `core/data/AGENTS.md`
 - `core/designsystem/` — Apple Books theme, fonts, glass, covers, components — `core/designsystem/AGENTS.md`

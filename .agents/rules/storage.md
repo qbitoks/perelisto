@@ -1,7 +1,10 @@
+---
+trigger: model_decision
+description: Changing import, Room entities/DAOs, BookFiles, settings DataStore keys, Position encoding, or catalog prefs.
+globs: "core/data/**, core/model/src/**/Position.kt, core/model/src/**/BookCodec.kt"
+---
 # Rule: book storage and saved data
 
-Trigger: changing import, Room entities/DAOs, `BookFiles`, settings DataStore keys, `Position` encoding,
-catalog prefs.
 Why: one place for the on-disk layout. No migrations and no compatibility with earlier versions (user decision):
 an update may wipe saved data.
 

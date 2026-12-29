@@ -1,7 +1,8 @@
-# Playbook: bootstrap
-
-Trigger: the user starts or builds a project while `.agents/STATE.md` has `status: uninitialized`,
-or adopts this template in an existing repo.
+---
+name: bootstrap
+description: Initialize a new project while .agents/STATE.md has status uninitialized, or adopt agent_template in an existing repository.
+---
+# Skill: bootstrap
 
 1. **Understand.** Existing code: read only manifests and the top-level layout (`ls`, `package.json`,
    `build.gradle*`, `pom.xml`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Podfile`, `.obsidian/`…).
@@ -27,10 +28,15 @@ or adopts this template in an existing repo.
    - `.agents/STATE.md`: focus, next steps; set `status: active`.
    - `.agents/MAP.md`: one line per area. Module `AGENTS.md` from `.agents/templates/module-AGENTS.md`
      only for areas with their own rules.
-   - `.agents/ignore.md`: add stack paths, drop patterns that hit real sources.
-   - Stack-wide conventions (> 5 lines) → `.agents/rules/<topic>.md`, indexed in MAP.
-6. **Clean up:** replace `README.md` with the project's README. Delete what doesn't apply: Obsidian lines
-   in a Spring project, adapters for tools nobody uses, `.github/` when not on GitHub (run lint in your CI).
+   - `.agents/ignore.md`: add stack paths and stack secrets (e.g. `google-services.json`,
+     `GoogleService-Info.plist`, `*.p8`, `application-local.yml`, `.npmrc`); drop patterns hitting sources.
+   - Stack-wide conventions (> 5 lines) → `.agents/rules/<topic>.md`, indexed in MAP. Add optional
+     `globs:` and create `.claude/rules/`, `.cursor/rules/`, or `.github/instructions/` for path-scoped sync;
+     create `.claude/skills/` to mirror `.agents/skills/` as native Claude Code slash skills via `--fix`.
+6. **Clean up:** replace `README.md` with the project's README. Delete what doesn't apply: template
+   self-tests (tests/agent-lint.test.sh, .github/workflows/template-ci.yml), Obsidian lines in a Spring
+   project, unused tool adapters/configs/ignore files (e.g. `.claude/`, `.gemini/`, `.aider*`,
+   `.codeiumignore`, `.cursor*`), and `.github/` when not on GitHub (run lint in your CI).
 7. **Enable checks:** `git config core.hooksPath .githooks` (pre-commit runs agent-lint; with Husky or
    lefthook call `sh scripts/agent-lint.sh` from there). Run `sh scripts/agent-lint.sh --fix`; fix errors.
 8. **Record** the stack and layout choice in `.agents/DECISIONS.md`. Offer the commit `chore: bootstrap <project>`.

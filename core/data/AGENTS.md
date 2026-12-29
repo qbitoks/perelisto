@@ -1,19 +1,20 @@
 # Data and repositories
 
 ## Entry points
-- Use `core/data/src/main/kotlin/app/folio/core/data/library/LibraryRepository.kt` as the canonical import/load/mutation example.
-- Use `core/data/src/main/kotlin/app/folio/core/data/library/BookFiles.kt` for original, parsed cache and image paths.
-- Use `core/data/src/main/kotlin/app/folio/core/data/db/FolioDatabase.kt` for Room schema registration; old migrations are removed.
-- Use `core/data/src/main/kotlin/app/folio/core/data/settings/SettingsRepository.kt` for persisted reader/library preferences.
-- Use `ReaderPreferences.kt` there for shared reader codecs and `BookOverrides.kt` for a book's own settings.
-- Use `core/data/src/main/kotlin/app/folio/core/data/catalog/CatalogRepository.kt` for feeds, covers and catalog sources.
-- Use `core/data/src/main/kotlin/app/folio/core/data/catalog/DownloadManager.kt` for download rows, resume and workers.
-- Use `core/data/src/main/kotlin/app/folio/core/data/library/FolderScanner.kt` for SAF folder scans and scheduled imports.
-- Use `core/data/src/main/kotlin/app/folio/core/data/modules/ModuleInstaller.kt` for engine/app installs from the modules
-  repository (`ModulesRepository` URLs, `ModuleIndexCodec`); it verifies SHA-256, package and Folio's certificate before
-  `PackageInstaller`. `ModuleKind`: engines (`modules`) vs viewers (`viewers` array); `PdfModule`/`PdfModuleLauncher` — Folio Документы
-  protocol (keep in sync with its `FolioLink.kt`). Catalog lists: `CatalogRepository.fetchList`/`import`/`exportList` + `CatalogListCodec`; built-in catalog: `CatalogPresets` (iKnigi only).
-- Bind repositories in `core/data/src/main/kotlin/app/folio/core/data/di/DataModule.kt`; keep UI in feature modules.
+- `core/data/src/main/kotlin/app/folio/core/data/library/LibraryRepository.kt` — canonical import/load/mutation example.
+- `core/data/src/main/kotlin/app/folio/core/data/library/BookFiles.kt` — original, parsed cache and image paths.
+- `core/data/src/main/kotlin/app/folio/core/data/db/FolioDatabase.kt` — Room schema registration; old migrations removed.
+- `core/data/src/main/kotlin/app/folio/core/data/settings/SettingsRepository.kt` — persisted reader/library preferences
+  (`ReaderPreferences.kt` shared codecs, `BookOverrides.kt` per-book overrides).
+- `core/data/src/main/kotlin/app/folio/core/data/catalog/CatalogRepository.kt` — feeds, covers and catalog sources.
+- `core/data/src/main/kotlin/app/folio/core/data/catalog/DownloadManager.kt` — download rows, resume and workers.
+- `core/data/src/main/kotlin/app/folio/core/data/library/FolderScanner.kt` — SAF folder scans and scheduled imports.
+- `core/data/src/main/kotlin/app/folio/core/data/modules/ModuleInstaller.kt` — engine/app installs from `folio-modules`
+  (`ModulesRepository`, `ModuleIndexCodec`; SHA-256 + package + Folio cert check before `PackageInstaller`).
+  `ModuleKind`: engines (`modules`) vs viewers (`viewers`); `PdfModule`/`PdfModuleLauncher` — Folio Документы
+  protocol (sync with its `FolioLink.kt`). Lists: `CatalogRepository.fetchList`/`import`/`exportList` + `CatalogListCodec`;
+  built-in catalog: `CatalogPresets` (iKnigi only).
+- `core/data/src/main/kotlin/app/folio/core/data/di/DataModule.kt` — Hilt repository bindings; keep UI in feature modules.
 
 ## Invariants
 - Load `.agents/rules/storage.md` before changing files, Room schemas, IDs, position strings or preference keys.
@@ -29,3 +30,6 @@
 - Preserve SAF source URI tracking and depth limits when extending folder scans; use the existing scanner worker.
 - Edit reader settings through `updateReader`/`updateBookReader` (one DataStore edit); keep only book fields that differ.
 - Use `SpacingPresets` for card cycles; persist actual spacing and margin values, without a custom-mode flag or saved preset index.
+
+## Commands
+- `./gradlew.bat :core:data:testDebugUnitTest --console=plain`

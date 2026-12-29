@@ -31,3 +31,6 @@
   A voice change flushes the phrase queued ahead.
 - Voice names of Folio engines are `piper-<id>` / `silero-ru_<name>` (`voiceTitle` shows the speaker name).
 - Rate, engine and voices are kept in `shared_prefs/speech.xml`; see `.agents/rules/storage.md`.
+
+## Commands
+- `./gradlew.bat :core:speech:testDebugUnitTest --console=plain`
