@@ -23,10 +23,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,17 +41,25 @@ import app.perelisto.core.designsystem.CustomFonts
 import app.perelisto.core.designsystem.Perelisto
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderFont
-import app.perelisto.core.designsystem.components.PerelistoConfirmDialog
 import app.perelisto.core.designsystem.components.GroupedCard
+import app.perelisto.core.designsystem.components.IosSlider
+import app.perelisto.core.designsystem.components.PerelistoConfirmDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private val fontMimeTypes = arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream", "*/*")
 
-/** Font group: built-in fonts + user-imported TTF/OTF fonts + an Add tile; bold sits in the header. */
+/** Font group: text size slider, built-in and user-imported fonts + Add tile; bold sits in the header. */
 @Composable
-internal fun FontSettingsCard(text: TextSet, own: Boolean, update: (TextSet) -> Unit) {
+internal fun FontSettingsCard(
+    fontSize: Float,
+    text: TextSet,
+    own: Boolean,
+    onFontSize: (Float) -> Unit,
+    update: (TextSet) -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reload by remember { mutableIntStateOf(0) }
@@ -75,6 +86,8 @@ internal fun FontSettingsCard(text: TextSet, own: Boolean, update: (TextSet) -> 
             BoldButton(text.boldText) { update(text.copy(boldText = it)) }
         }
         GroupedCard {
+            FontSizeSlider(fontSize, onFontSize)
+            SettingsDivider()
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ReaderFont.entries.forEach { font ->
@@ -200,6 +213,33 @@ private fun BoldButton(on: Boolean, onChange: (Boolean) -> Unit) {
         Box(Modifier.size(34.dp).clip(shape).background(if (on) c.label else c.fill), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.settings_bold_glyph), color = if (on) c.card else c.label,
                 style = PerelistoType.body.copy(fontWeight = FontWeight.Bold))
+        }
+    }
+}
+
+/** Books-style size row: a small and a large «A» frame the slider; the value sits in the title row. */
+@Composable
+private fun FontSizeSlider(size: Float, onChange: (Float) -> Unit) {
+    val c = Perelisto.colors
+    val title = stringResource(R.string.settings_font_size)
+    val range = 13f..42f
+    val change by rememberUpdatedState(onChange)
+    Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = PerelistoType.body, color = c.label, modifier = Modifier.weight(1f))
+            Text("${size.roundToInt()}", style = PerelistoType.subheadline, color = c.secondaryLabel)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("A", fontFamily = ReaderFont.of("literata").composeFamily, fontSize = 14.sp, color = c.secondaryLabel,
+                modifier = Modifier.clearAndSetSemantics { })
+            IosSlider(value = size, onValueChange = { change(it) }, valueRange = range, steps = 1f,
+                contentDescription = title,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
+                    progressBarRangeInfo = ProgressBarRangeInfo(size, range, (range.endInclusive - range.start).toInt() - 1)
+                    setProgress { change(it.coerceIn(range).roundToInt().toFloat()); true }
+                })
+            Text("A", fontFamily = ReaderFont.of("literata").composeFamily, fontSize = 24.sp, color = c.secondaryLabel,
+                modifier = Modifier.clearAndSetSemantics { })
         }
     }
 }

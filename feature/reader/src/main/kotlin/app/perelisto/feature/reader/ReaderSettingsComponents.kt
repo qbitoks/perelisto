@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,12 +44,15 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.setProgress
+import app.perelisto.core.data.settings.ReaderSettings
 import app.perelisto.core.designsystem.components.IosSlider
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import app.perelisto.core.designsystem.components.PerelistoConfirmDialog
 import app.perelisto.core.designsystem.components.SegmentedControl
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.perelisto.core.designsystem.Perelisto
@@ -172,16 +176,27 @@ internal fun SettingsGroupHeader(title: String, value: String? = null, own: Bool
 @Composable
 internal fun SettingsCheck() = Icon(Icons.Rounded.Check, null, tint = Perelisto.colors.label, modifier = Modifier.size(20.dp))
 
-/** «Подробнее» row of a settings card; [expanded] is UI state only, never a saved setting. */
+/** «Подробнее» or named disclosure row of a settings card; [expanded] is UI state only, never a saved setting. */
 @Composable
-internal fun SettingsDetailsRow(expanded: Boolean, onToggle: () -> Unit) {
-    val state = stringResource(if (expanded) R.string.line_details_expanded else R.string.line_details_collapsed)
+internal fun SettingsDetailsRow(
+    expanded: Boolean,
+    title: String = stringResource(R.string.line_details),
+    value: String? = null,
+    onToggle: () -> Unit,
+) {
+    val c = Perelisto.colors
+    val toggleState = stringResource(if (expanded) R.string.line_details_expanded else R.string.line_details_collapsed)
+    val state = listOfNotNull(value, toggleState).joinToString(", ")
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle)
         .semantics { stateDescription = state }
         .heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.line_details), style = PerelistoType.body, color = Perelisto.colors.label, modifier = Modifier.weight(1f))
+        Text(title, style = PerelistoType.body, color = c.label, modifier = Modifier.weight(1f))
+        if (value != null) {
+            Text(value, style = PerelistoType.subheadline, color = c.secondaryLabel, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp, end = 6.dp))
+        }
         val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(220), label = "chevron")
-        Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Perelisto.colors.secondaryLabel,
+        Icon(Icons.Rounded.KeyboardArrowDown, null, tint = c.secondaryLabel,
             modifier = Modifier.size(22.dp).rotate(turn))
     }
 }
@@ -287,5 +302,44 @@ internal fun SettingsToggle(title: String, checked: Boolean, onChange: (Boolean)
         .heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = PerelistoType.body, color = Perelisto.colors.label, modifier = Modifier.weight(1f).padding(end = 12.dp))
         app.perelisto.core.designsystem.components.IosSwitch(checked, onChange, Modifier.clearAndSetSemantics { })
+    }
+}
+
+/** Per-tab factory reset card with confirmation dialog, scoped to the book or shared settings. */
+@Composable
+internal fun TabResetSection(
+    editor: SettingsEditor,
+    buttonText: String,
+    bookConfirmText: String,
+    allConfirmText: String,
+    reset: (ReaderSettings) -> ReaderSettings,
+) {
+    var confirm by rememberSaveable(editor.bookScope) { mutableStateOf(false) }
+    val enabled = editor.settings != reset(editor.settings)
+    Spacer(Modifier.height(16.dp))
+    ResetButton(buttonText, enabled) { confirm = true }
+    if (confirm) {
+        PerelistoConfirmDialog(
+            title = buttonText,
+            text = if (editor.bookScope) bookConfirmText else allConfirmText,
+            confirmText = stringResource(R.string.settings_reset_own_confirm),
+            cancelText = stringResource(R.string.settings_cancel),
+            destructive = true,
+            onConfirm = { confirm = false; editor.edit(reset) },
+            onDismiss = { confirm = false },
+        )
+    }
+}
+
+/** Centred reset row in its own card, greyed out while there is nothing to reset. */
+@Composable
+internal fun ResetButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val color = if (enabled) Perelisto.colors.destructive else Perelisto.colors.tertiaryLabel
+    GroupedCard {
+        Row(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = 52.dp).padding(18.dp), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(text, style = PerelistoType.body, color = color, textAlign = TextAlign.Center)
+        }
     }
 }

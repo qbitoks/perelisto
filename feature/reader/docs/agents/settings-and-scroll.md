@@ -11,9 +11,12 @@ Detail companion to `feature/reader/AGENTS.md` and `.agents/design/reader.md`.
   «Прокрутка» scroll; paged modes swipe via `HorizontalPageTurner`.
 - Apply settings immediately; use `SettingsSegments` (shrinking labels; `SettingsOptions` only >130 % text)
   for short choices, `SettingsChoice` for fonts; disable overscroll stretch in the settings panel.
-- Keep palette/size/window/turning on Basic; start Advanced with lines, then font/spacing/colour, guide
-  last. Reset affects Advanced only. Ignore unchanged edits, including repeated slider endpoint events.
-- Use `SpacingSettingsCard` for cyclic interval/margin controls and shared-value sliders.
+- Four semantic tabs («Тема · Текст · Страница · Чтение»), opening on «Тема», with accent tab dots in book scope:
+  Theme (palettes, light/dark, collapsible tone/contrast, brightness), Text (font+size card, labelled spacing/margins card),
+  Page (top/bottom lines), Reading (turning+volume keys, screen toggles, guide card with temporary preview on edits).
+- Each tab ends with its own scoped factory reset (`withThemeDefaults` / `withTextDefaults` / `withPageDefaults` / `withReadingDefaults`).
+  Ignore unchanged edits, including repeated slider endpoint events.
+- Use `SpacingSettingsCard` for labelled cyclic interval/margin controls and shared-value sliders.
 - Use `FooterContentCapsules`; cycle progress on tap. Show only geometry in «Подробнее», or a hidden-line
   hint when empty; retain saved settings.
 

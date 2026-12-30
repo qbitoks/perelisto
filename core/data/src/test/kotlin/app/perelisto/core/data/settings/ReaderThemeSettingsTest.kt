@@ -41,33 +41,91 @@ class ReaderThemeSettingsTest {
         assertEquals(before, p[stringPreferencesKey("book_reader_a")])
     }
 
-    @Test fun advancedResetPreservesBasicsAndSurvivesBookReopen() {
-        val shared = ReaderSettings(fontSize = 32f, theme = ReaderTheme.Calm, pageTurn = PageTurn.Scroll,
-            appearance = Appearance.Dark, guideLine = true, guideDim = GuideDim.High, highlightColor = "green",
-            header = PageHeader.None, footer = PageFooter(page = FooterPage.Percent, clock = true),
-            footerLayout = LineLayout.FOOTER.copy(customize = true, rule = true))
-            .let { it.withText(it.textSet.copy(font = "inter", boldText = true)) }
-            .withColors(CustomColors(ReaderTheme.Calm, 4, -3))
-        val reset = shared.withAdvancedDefaults()
-        assertEquals(shared.theme, reset.theme)
-        assertEquals(shared.fontSize, reset.fontSize, 0f)
-        assertEquals(shared.appearance, reset.appearance)
-        // The guide moved to Advanced, so its reset clears it too.
-        assertEquals(false, reset.guideLine)
-        assertEquals(GuideDim.Low, reset.guideDim)
-        assertEquals(shared.highlightColor, reset.highlightColor)
-        assertEquals(TextSet.DEFAULT, reset.textSet)
+    private fun customizedSettings(): ReaderSettings = ReaderSettings(
+        fontSize = 32f, theme = ReaderTheme.Calm, pageTurn = PageTurn.Scroll,
+        appearance = Appearance.Dark, guideLine = true, guideDim = GuideDim.High,
+        guideWindow = GuideWindow.BEAM, highlightColor = "green",
+        header = PageHeader.None, footer = PageFooter(page = FooterPage.Percent, clock = true),
+        footerLayout = LineLayout.FOOTER.copy(customize = true, rule = true),
+    ).let {
+        it.withText(it.textSet.copy(
+            font = "inter", boldText = true, lineSpacing = 1.6f, paragraphSpacing = 0.5f,
+            firstLineIndent = 0f, letterSpacingPct = 4, wordSpacingPct = -5, marginsPct = 9, justify = false,
+        ))
+    }.withColors(CustomColors(ReaderTheme.Calm, 4, -3))
+
+    @Test fun themeResetRestoresPaletteAppearanceAndToneOnlyAndSurvivesBookReopen() {
+        val shared = customizedSettings()
+        val reset = shared.withThemeDefaults()
+        assertEquals(ReaderTheme.Original, reset.theme)
+        assertEquals(Appearance.Auto, reset.appearance)
         assertNull(reset.customColors)
+        assertEquals(shared.fontSize, reset.fontSize, 0f)
+        assertEquals(shared.textSet, reset.textSet)
+        assertEquals(shared.header, reset.header)
+        assertEquals(shared.footer, reset.footer)
         assertEquals(shared.pageTurn, reset.pageTurn)
-        assertEquals(PageHeader.Chapter, reset.header)
-        assertEquals(PageFooter(), reset.footer)
-        assertEquals(LineLayout.FOOTER, reset.footerLayout)
+        assertEquals(shared.guideLine, reset.guideLine)
+        assertEquals(shared.highlightColor, reset.highlightColor)
+        val own = BookOverrides.between(shared, reset)
+        assertTrue(own.values.keys.all { it in BookOverrides.THEME_TAB_KEYS })
         val p = mutablePreferencesOf()
         ReaderPreferences.write(p, shared)
-        ReaderPreferences.writeBook(p, "a", BookOverrides.between(shared, reset))
+        ReaderPreferences.writeBook(p, "a", own)
         assertEquals(reset, ReaderPreferences.readBook(p, "a").applyTo(ReaderPreferences.read(p)))
         assertEquals(shared, ReaderPreferences.read(p))
         assertEquals(shared, ReaderPreferences.readBook(p, "b").applyTo(ReaderPreferences.read(p)))
+    }
+
+    @Test fun textResetRestoresFontSizeAndTypographyOnly() {
+        val shared = customizedSettings()
+        val reset = shared.withTextDefaults()
+        assertEquals(ReaderSettings().fontSize, reset.fontSize, 0f)
+        assertEquals(TextSet.DEFAULT, reset.textSet)
+        assertEquals(shared.theme, reset.theme)
+        assertEquals(shared.appearance, reset.appearance)
+        assertEquals(shared.customColors, reset.customColors)
+        assertEquals(shared.header, reset.header)
+        assertEquals(shared.footer, reset.footer)
+        assertEquals(shared.pageTurn, reset.pageTurn)
+        assertEquals(shared.guideLine, reset.guideLine)
+        assertEquals(shared.highlightColor, reset.highlightColor)
+        val own = BookOverrides.between(shared, reset)
+        assertTrue(own.values.keys.all { it in BookOverrides.TEXT_TAB_KEYS })
+    }
+
+    @Test fun pageResetRestoresHeaderAndFooterOnly() {
+        val shared = customizedSettings()
+        val reset = shared.withPageDefaults()
+        assertEquals(PageHeader.Chapter, reset.header)
+        assertEquals(PageFooter(), reset.footer)
+        assertEquals(LineLayout.HEADER, reset.headerLayout)
+        assertEquals(LineLayout.FOOTER, reset.footerLayout)
+        assertEquals(shared.theme, reset.theme)
+        assertEquals(shared.fontSize, reset.fontSize, 0f)
+        assertEquals(shared.textSet, reset.textSet)
+        assertEquals(shared.pageTurn, reset.pageTurn)
+        assertEquals(shared.guideLine, reset.guideLine)
+        assertEquals(shared.highlightColor, reset.highlightColor)
+        val own = BookOverrides.between(shared, reset)
+        assertTrue(own.values.keys.all { it in BookOverrides.PAGE_TAB_KEYS })
+    }
+
+    @Test fun readingResetRestoresPageTurnAndGuideOnly() {
+        val shared = customizedSettings()
+        val reset = shared.withReadingDefaults()
+        assertEquals(PageTurn.Slide, reset.pageTurn)
+        assertFalse(reset.guideLine)
+        assertEquals(GuideDim.Low, reset.guideDim)
+        assertEquals(GuideWindow(), reset.guideWindow)
+        assertEquals(shared.theme, reset.theme)
+        assertEquals(shared.fontSize, reset.fontSize, 0f)
+        assertEquals(shared.textSet, reset.textSet)
+        assertEquals(shared.header, reset.header)
+        assertEquals(shared.footer, reset.footer)
+        assertEquals(shared.highlightColor, reset.highlightColor)
+        val own = BookOverrides.between(shared, reset)
+        assertTrue(own.values.keys.all { it in BookOverrides.READING_TAB_KEYS })
     }
 
     @Test fun inheritedColourAdjustmentsCannotReplaceBooksSelectedPaletteOnSave() {
@@ -102,7 +160,7 @@ class ReaderThemeSettingsTest {
         val colors = requireNotNull(reopened.customColors)
         assertEquals(4, colors.warmth)
         assertEquals(3, colors.contrast)
-        val reset = reopened.withAdvancedDefaults()
+        val reset = reopened.withThemeDefaults()
         assertNull(reset.customColors)
         val restored = BookOverrides.decode(BookOverrides.between(changed, reset).encode()).applyTo(changed)
         assertEquals(reset, restored)

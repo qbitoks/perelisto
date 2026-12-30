@@ -30,14 +30,25 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.perelisto.core.data.settings.BookOverrides
 import app.perelisto.core.designsystem.*
 import app.perelisto.core.designsystem.components.*
+
+/** Semantic tabs of the reading settings sheet, in panel order. */
+internal enum class SettingsTab(val labelRes: Int, val overrideKeys: List<String>) {
+    Theme(R.string.settings_tab_theme, BookOverrides.THEME_TAB_KEYS),
+    Text(R.string.settings_tab_text, BookOverrides.TEXT_TAB_KEYS),
+    Page(R.string.settings_tab_page, BookOverrides.PAGE_TAB_KEYS),
+    Reading(R.string.settings_tab_reading, BookOverrides.READING_TAB_KEYS),
+}
 
 /** Window brightness controls; only the reader has a window to brighten. */
 internal class SheetBrightness(val value: Float, val onChange: (Float) -> Unit)
@@ -89,10 +100,14 @@ internal fun ReadingSettingsSheet(
     edgeBrightness: SheetToggle? = null,
 ) {
     var section by rememberSaveable { mutableIntStateOf(0) }
+    var previewGuide by remember { mutableStateOf(false) }
     val tabStates = rememberSaveableStateHolder()
-    val scrollStates = List(2) { rememberScrollState() }
+    val tabs = SettingsTab.entries
+    val scrollStates = List(tabs.size) { rememberScrollState() }
+    val tabDots = tabs.map { editor.isOwn(it.overrideKeys) }
     val c = Perelisto.colors
     val settings = editor.settings
+    LaunchedEffect(section, settings.pageTurn) { previewGuide = false }
     val palette = animatedPalette(readerPalette(settings))
     val config = LocalConfiguration.current
     val wideSheet = config.screenWidthDp > config.screenHeightDp && config.screenWidthDp >= AdaptiveMath.SHELF_TWO_COLUMN_DP
@@ -115,14 +130,20 @@ internal fun ReadingSettingsSheet(
             BoxWithConstraints(Modifier.weight(1f)) {
                 val wide = maxWidth > maxHeight
                 val previewHeight = (maxHeight * 0.32f).coerceIn(100.dp, 240.dp)
+                val active = section.coerceIn(0, tabs.lastIndex)
+                val showGuide = settings.guideLine || previewGuide
                 @Composable fun Editor(modifier: Modifier) {
                     Column(modifier) {
-                        SettingsTabs(section) { section = it }
-                        Column(Modifier.weight(1f).verticalScroll(scrollStates[section], overscrollEffect = null).padding(bottom = 24.dp)) {
-                            tabStates.SaveableStateProvider(section) {
-                                when (section) {
-                                    0 -> ReaderAppearanceSettings(editor, brightness, rotation, volumeKeys, edgeBrightness)
-                                    1 -> ReaderAdvancedSettings(editor, preview)
+                        SettingsTabs(active, tabDots) { section = it }
+                        Column(Modifier.weight(1f).verticalScroll(scrollStates[active], overscrollEffect = null).padding(bottom = 24.dp)) {
+                            tabStates.SaveableStateProvider(active) {
+                                when (tabs[active]) {
+                                    SettingsTab.Theme -> ThemeSettingsTab(editor, brightness)
+                                    SettingsTab.Text -> TextSettingsTab(editor)
+                                    SettingsTab.Page -> PageSettingsTab(editor, preview)
+                                    SettingsTab.Reading -> ReadingSettingsTab(editor, rotation, volumeKeys, edgeBrightness) {
+                                        previewGuide = true
+                                    }
                                 }
                             }
                         }
@@ -130,12 +151,12 @@ internal fun ReadingSettingsSheet(
                 }
                 if (wide) {
                     Row(Modifier.fillMaxSize()) {
-                        PageSettingsPreview(preview, settings, palette, Modifier.weight(0.44f).fillMaxHeight().padding(bottom = 16.dp))
+                        PageSettingsPreview(preview, settings, palette, Modifier.weight(0.44f).fillMaxHeight().padding(bottom = 16.dp), showGuide)
                         Editor(Modifier.weight(0.56f).fillMaxHeight())
                     }
                 } else {
                     Column(Modifier.fillMaxSize()) {
-                        PageSettingsPreview(preview, settings, palette, Modifier.fillMaxWidth().height(previewHeight))
+                        PageSettingsPreview(preview, settings, palette, Modifier.fillMaxWidth().height(previewHeight), showGuide)
                         Editor(Modifier.weight(1f))
                     }
                 }
@@ -145,13 +166,16 @@ internal fun ReadingSettingsSheet(
 }
 
 @Composable
-private fun SettingsTabs(selected: Int, onSelect: (Int) -> Unit) {
+private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> Unit) {
     val c = Perelisto.colors
-    val labels = listOf(R.string.settings_tab_appearance, R.string.settings_tab_page).map { stringResource(it) }
+    val labels = SettingsTab.entries.map { stringResource(it.labelRes) }
+    val ownLabel = stringResource(R.string.settings_own_mark)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val style = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold)
-    val widths = labels.map { with(density) { measurer.measure(it, style).size.width.toDp() } + 12.dp }
+    val widths = labels.mapIndexed { i, label ->
+        with(density) { measurer.measure(label, style).size.width.toDp() } + 16.dp + if (dots.getOrElse(i) { false }) 9.dp else 0.dp
+    }
     val scroll = rememberScrollState()
     BoxWithConstraints(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
         .clip(CircleShape).background(c.fill).padding(3.dp)) {
@@ -159,6 +183,14 @@ private fun SettingsTabs(selected: Int, onSelect: (Int) -> Unit) {
         val raised = if (c.isDark) c.selectedRow else c.card
         LaunchedEffect(selected, fits) {
             if (!fits) scroll.animateScrollTo(with(density) { widths.take(selected).sumOf { it.toPx().toDouble() }.toInt() })
+        }
+        @Composable fun TabLabel(label: String, isSelected: Boolean, hasDot: Boolean) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, style = PerelistoType.subheadline,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = c.label, textAlign = TextAlign.Center, maxLines = 1)
+                if (hasDot) Box(Modifier.size(5.dp).clip(CircleShape).background(c.accent))
+            }
         }
         if (fits && widths.isNotEmpty() && selected in widths.indices) {
             val totalWeight = widths.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(1f)
@@ -178,13 +210,13 @@ private fun SettingsTabs(selected: Int, onSelect: (Int) -> Unit) {
                 )
                 Row(Modifier.fillMaxWidth().selectableGroup()) {
                     labels.forEachIndexed { i, label ->
+                        val hasDot = dots.getOrElse(i) { false }
                         Box(Modifier.weight(widths[i].value)
                             .clip(CircleShape)
                             .selectable(i == selected, role = Role.Tab) { onSelect(i) }
+                            .semantics { if (hasDot) stateDescription = ownLabel }
                             .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-                            Text(label, style = PerelistoType.subheadline,
-                                fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal,
-                                color = c.label, textAlign = TextAlign.Center, maxLines = 1)
+                            TabLabel(label, i == selected, hasDot)
                         }
                     }
                 }
@@ -192,14 +224,14 @@ private fun SettingsTabs(selected: Int, onSelect: (Int) -> Unit) {
         } else {
             Row(Modifier.horizontalScroll(scroll).selectableGroup()) {
                 labels.forEachIndexed { i, label ->
+                    val hasDot = dots.getOrElse(i) { false }
                     Box(Modifier.width(widths[i])
                         .clip(CircleShape)
                         .then(if (i == selected) Modifier.shadow(2.dp, CircleShape).background(raised) else Modifier)
                         .selectable(i == selected, role = Role.Tab) { onSelect(i) }
+                        .semantics { if (hasDot) stateDescription = ownLabel }
                         .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-                        Text(label, style = PerelistoType.subheadline,
-                            fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = c.label, textAlign = TextAlign.Center, maxLines = 1)
+                        TabLabel(label, i == selected, hasDot)
                     }
                 }
             }

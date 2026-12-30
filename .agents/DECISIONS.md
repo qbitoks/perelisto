@@ -44,7 +44,6 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-10-15 | reader | Replace floating menu with top/bottom overlay panels and release-only scrubber; visible-control taps only dismiss | user-approved design; supersedes edge-tap dismissal+turn
 2026-10-15 | reader history | Keep arrows beside tappable percent for five reading pages; remove floating return, retain history in position sheet | user correction
 2026-10-15 | reader settings | Supersede linked text/custom themes: five palettes, independent text, details disclosure and scoped factory reset | user-approved design
-2026-10-15 | reader settings | Move turning to Basic with no group headings; Advanced starts with unchanged lines, then collapsible font/spacing/tone; reset affects Advanced only | user-approved layout
 2026-10-15 | reader spacing | Use two cyclic cards with custom glyphs; sliders share values; custom taps restart at minimum | user correction
 2026-10-15 | reader theme | Reader UI uses `PerelistoTheme(palette.uiColors())`: roles mixed from page and text | user request; sepia got white sheets
 2026-10-15 | reader | «Быстрое выцветание» replaced by «Без анимации» (listed first); stored value stays `PageTurn.Fade` | user decision; keeps saved settings
@@ -84,3 +83,4 @@ keep foundational ones (stack, layout) here however old. Parallel appends merge 
 2026-12-29 | ui | Tablet layout (minSdk 34 kept): centred 700 dp reading column, 2–6 col library grid, centred sheets (`AdaptiveMath`) | user chose centred page over spread to preserve curl, guide, selection and TTS
 2026-12-29 | features | Custom fonts (`files/fonts/`), Scroll scrubber, MD note export, `ACTION_PROCESS_TEXT`, edge brightness, Book Info, filters/series, JSON backup, Reading Goals | UX pass with no schema bump or new deps
 2026-12-29 | app | Renamed to Perelisto; package/applicationId `app.perelisto`, DB `perelisto.db`, repos `qbitoks/perelisto` & `perelisto-modules` | user decision ("folio" too common); clean break, no upgrade/migration
+2026-12-30 | reader settings | Replace Basic/Advanced with 4 tabs (Theme, Text, Page, Reading), per-tab resets, collapsed tone/contrast in Theme, brightness on Theme and labelled spacing tiles | user-approved plan; keeps related controls together

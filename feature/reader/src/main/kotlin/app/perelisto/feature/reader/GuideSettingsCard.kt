@@ -26,14 +26,17 @@ import app.perelisto.core.designsystem.components.GroupedCard
 import kotlin.math.roundToInt
 
 /**
- * «Направляющая линия» on the Advanced tab: ready windows as cards, the exact window and dimming in
- * «Подробнее»; the panel button turns it on. A window outside the presets shows a selected «Своя» card. Paged modes only.
+ * «Направляющая линия» on the Reading tab: ready windows as cards, exact window and dimming in
+ * «Подробнее»; the reader toolbar button turns it on, while interacting here previews it temporarily.
  */
 @Composable
-internal fun GuideSettingsCard(editor: SettingsEditor) {
+internal fun GuideSettingsCard(editor: SettingsEditor, onPreview: () -> Unit = {}) {
     val settings = editor.settings
     val window = settings.guideWindow
-    fun set(value: GuideWindow) = editor.edit { it.copy(guideWindow = value) }
+    fun set(value: GuideWindow) {
+        onPreview()
+        editor.edit { it.copy(guideWindow = value) }
+    }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val colors = (settings.customColors ?: CustomColors.of(settings.theme)).copy(base = settings.theme)
     val page = ReaderPalettes.custom(colors, ReaderPalettes.isDark(settings.appearance, androidInDarkTheme()))
@@ -51,14 +54,18 @@ internal fun GuideSettingsCard(editor: SettingsEditor) {
             Row(Modifier.horizontalScroll(scroll).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GUIDE_CARDS.forEach { (preset, name, detail) ->
                     GuideTile(preset, page, stringResource(name), stringResource(detail), window == preset) {
+                        onPreview()
                         // «Луч» is the one card that also sets dimming: its fading needs a dark page to read.
                         if (preset == GuideWindow.BEAM) editor.edit { it.copy(guideWindow = preset, guideDim = GuideDim.High) } else set(preset)
                     }
                 }
-                if (custom) GuideTile(window, page, stringResource(R.string.guide_custom), null, true) {}
+                if (custom) GuideTile(window, page, stringResource(R.string.guide_custom), null, true) { onPreview() }
             }
             SettingsDivider()
-            SettingsDetailsRow(expanded) { expanded = !expanded }
+            SettingsDetailsRow(expanded) {
+                expanded = !expanded
+                if (expanded) onPreview()
+            }
             SettingsDetails(expanded) {
                 SegmentsTitle(stringResource(R.string.guide_spread))
                 SettingsSegments(window.spread, listOf(
@@ -77,7 +84,10 @@ internal fun GuideSettingsCard(editor: SettingsEditor) {
                 )) { v -> set(window.copy(falloff = v)) }
                 SettingsDivider()
                 SegmentsTitle(stringResource(R.string.guide_dim))
-                SettingsSegments(settings.guideDim, guideDimOptions()) { v -> editor.edit { it.copy(guideDim = v) } }
+                SettingsSegments(settings.guideDim, guideDimOptions()) { v ->
+                    onPreview()
+                    editor.edit { it.copy(guideDim = v) }
+                }
                 Spacer(Modifier.height(8.dp))
             }
         }

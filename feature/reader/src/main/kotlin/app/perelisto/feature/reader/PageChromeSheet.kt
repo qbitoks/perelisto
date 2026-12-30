@@ -31,9 +31,9 @@ import app.perelisto.core.designsystem.*
 import app.perelisto.core.designsystem.components.*
 import kotlin.math.roundToInt
 
-/** Page controls are content of the shared settings sheet, never a nested modal. Both lines share one layout. */
+/** Page turning modes and optional volume-button toggle inside one card. */
 @Composable
-internal fun ReaderPageTurnSettings(editor: SettingsEditor) {
+internal fun ReaderPageTurnSettings(editor: SettingsEditor, volumeKeys: SheetToggle? = null) {
     val settings = editor.settings
     val turns = buildList {
         // Stored as Fade for saved settings: the old «Быстрое выцветание» became «Без анимации».
@@ -42,7 +42,25 @@ internal fun ReaderPageTurnSettings(editor: SettingsEditor) {
         if (PageCurl.supported) add(SegmentOption(PageTurn.Curl, stringResource(R.string.page_turn_curl), icon = PageTurnIcons.Curl))
         add(SegmentOption(PageTurn.Scroll, stringResource(R.string.page_turn_scroll), icon = PageTurnIcons.Scroll))
     }
-    GroupedCard { SettingsSegments(settings.pageTurn, turns, stacked = true) { v -> editor.edit { it.copy(pageTurn = v) } } }
+    GroupedCard {
+        SettingsSegments(settings.pageTurn, turns, stacked = true) { v -> editor.edit { it.copy(pageTurn = v) } }
+        if (volumeKeys != null) {
+            SettingsDivider()
+            SettingsToggle(stringResource(R.string.settings_volume_keys), volumeKeys.on, volumeKeys.onChange)
+        }
+    }
+}
+
+/** Page tab: top and bottom running lines plus per-tab factory reset. */
+@Composable
+internal fun PageSettingsTab(editor: SettingsEditor, source: PreviewSource) {
+    ReaderPageSettings(editor, source)
+    TabResetSection(
+        editor = editor,
+        buttonText = stringResource(R.string.settings_reset_page_tab),
+        bookConfirmText = stringResource(R.string.settings_reset_page_book_text),
+        allConfirmText = stringResource(R.string.settings_reset_page_all_text),
+    ) { it.withPageDefaults() }
 }
 
 @Composable

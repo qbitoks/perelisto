@@ -87,6 +87,7 @@ internal fun PageSettingsPreview(
     settings: ReaderSettings,
     palette: ReaderPalette,
     modifier: Modifier = Modifier,
+    showGuide: Boolean = settings.guideLine,
 ) {
     val chapter = remember(source.blocks) { Chapter(null, source.blocks) }
     val headerLook = headerLook(settings, palette)
@@ -161,7 +162,7 @@ internal fun PageSettingsPreview(
             onNext = { (shown < last).also { if (it) { index = shown + 1; guideRow = 0 } } },
             onPrev = { (shown > 0).also { if (it) { index = shown - 1; guideRow = (rowsOf(shown - 1) - 1).coerceAtLeast(0) } } },
             onTap = { offset, width ->
-                if (!settings.guideLine) TapAction.Handled
+                if (!showGuide) TapAction.Handled
                 else GuideNavigation(index = guideRow).step(if (offset.x >= width / 2) 1 else -1, rowsOf(shown)).let {
                     guideRow = it.navigation.index
                     it.action
@@ -177,7 +178,7 @@ internal fun PageSettingsPreview(
             val n = pages.indexOf(page).coerceAtLeast(0)
             Box(Modifier.fillMaxSize().background(palette.background)) {
                 PageView(page, ink, palette, null, source.imageFile, Modifier.fillMaxSize().padding(padding).clipToBounds())
-                if (settings.guideLine && page != null) key(page) {
+                if (showGuide && page != null) key(page) {
                     val lines = remember(page) { PageRenderer.lines(page) }
                     val row = when (n) {
                         shown -> guideRow

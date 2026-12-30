@@ -18,4 +18,9 @@ class TonePresetTest {
 
     @Test fun presetsAreDistinct() =
         assertEquals(TonePreset.entries.size, TonePreset.entries.map { it.warmth to it.contrast }.toSet().size)
+
+    @Test fun toneOffsetSummaryFormatsSigns() {
+        assertEquals("+3 / −2", toneOffsetSummary(3, -2))
+        assertEquals("0 / 0", toneOffsetSummary(0, 0))
+    }
 }

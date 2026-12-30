@@ -4,29 +4,32 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.perelisto.core.designsystem.Perelisto
-import app.perelisto.core.designsystem.PerelistoType
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.perelisto.core.data.settings.SpacingPresets
 import app.perelisto.core.data.settings.TextSet
+import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderSpacingIcons
 import app.perelisto.core.designsystem.components.GroupedCard
 
-/** Group like the header/footer lines: two cyclic tiles, each showing its current step, above shared details. */
+/** Two labelled cyclic tiles (line spacing & margins), each showing its current step, above shared details. */
 @Composable
 internal fun SpacingSettingsCard(text: TextSet, own: Boolean, update: (TextSet) -> Unit, details: @Composable () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -43,34 +46,40 @@ internal fun SpacingSettingsCard(text: TextSet, own: Boolean, update: (TextSet) 
     val marginIcon = listOf(ReaderSpacingIcons.Narrow, ReaderSpacingIcons.Medium, ReaderSpacingIcons.Wide)
         .getOrNull(marginIndex) ?: ReaderSpacingIcons.CustomMargins
     Column {
-    SettingsGroupHeader(stringResource(R.string.settings_spacing_group), own = own)
-    GroupedCard {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SpacingTile(lineIcon, lineTitle, lineState, Modifier.weight(1f)) {
-                update(text.copy(lineSpacing = SpacingPresets.next(text.lineSpacing, SpacingPresets.lines)))
+        SettingsGroupHeader(stringResource(R.string.settings_spacing_group), own = own)
+        GroupedCard {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SpacingTile(lineIcon, lineTitle, lineState, Modifier.weight(1f)) {
+                    update(text.copy(lineSpacing = SpacingPresets.next(text.lineSpacing, SpacingPresets.lines)))
+                }
+                SpacingTile(marginIcon, marginTitle, marginState, Modifier.weight(1f)) {
+                    update(text.copy(marginsPct = SpacingPresets.next(text.marginsPct.toFloat(), SpacingPresets.margins).toInt()))
+                }
             }
-            SpacingTile(marginIcon, marginTitle, marginState, Modifier.weight(1f)) {
-                update(text.copy(marginsPct = SpacingPresets.next(text.marginsPct.toFloat(), SpacingPresets.margins).toInt()))
-            }
+            SettingsDivider()
+            SettingsDetailsRow(expanded) { expanded = !expanded }
+            SettingsDetails(expanded) { details() }
         }
-        SettingsDivider()
-        SettingsDetailsRow(expanded) { expanded = !expanded }
-        SettingsDetails(expanded) { details() }
-    }
     }
 }
 
-/** A button, not a choice: equal tiles, no raised selection; the caption shows the current step; the title is only spoken. */
+/** Cyclic preset button: icon, clear parameter name and current step; each tap advances the preset. */
 @Composable
 private fun SpacingTile(icon: ImageVector, title: String, value: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Perelisto.colors
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(c.fill)
         .clickable(role = Role.Button, onClickLabel = title, onClick = onClick)
         .semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
-        .heightIn(min = 72.dp).padding(horizontal = 8.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = c.label, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(6.dp))
-        Text(value, style = PerelistoType.footnote, color = c.label, maxLines = 1, textAlign = TextAlign.Center)
+        .heightIn(min = 84.dp).padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, null, tint = c.label, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(2.dp))
+        BasicText(title, style = PerelistoType.caption.copy(color = c.secondaryLabel, textAlign = TextAlign.Center),
+            maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(10.sp, PerelistoType.caption.fontSize, 0.5.sp))
+        BasicText(value, style = PerelistoType.subheadline.copy(color = c.label, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center), maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(10.sp, PerelistoType.subheadline.fontSize, 0.5.sp))
     }
 }

@@ -49,12 +49,18 @@ data class BookOverrides(val values: Map<String, String> = emptyMap()) {
         const val GUIDE_DIM = "guide_dim"
         const val GUIDE_WINDOW = "guide_window"
 
-        /** Independent text fields, also used for book-scope indicators. */
-        val TEXT = listOf(FONT, BOLD, LINE_SPACING, LETTER_SPACING, WORD_SPACING, PARAGRAPH_SPACING, FIRST_LINE_INDENT, MARGINS, JUSTIFY)
+        /** Grouped field keys for book-scope badges, tab override dots and summaries. */
+        val FONT_KEYS = listOf(FONT_SIZE, FONT, BOLD)
+        val SPACING_KEYS = listOf(LINE_SPACING, LETTER_SPACING, WORD_SPACING, PARAGRAPH_SPACING, FIRST_LINE_INDENT, MARGINS, JUSTIFY)
+        val TEXT = listOf(FONT, BOLD) + SPACING_KEYS
         val HEADER_KEYS = listOf(HEADER, HEADER_STYLE, HEADER_LAYOUT, HEADER_UNDER)
         val COLOR_KEYS = listOf(CUSTOM_COLORS, WARMTH, CONTRAST)
         val GUIDE_KEYS = listOf(GUIDE_LINE, GUIDE_DIM, GUIDE_WINDOW)
         val FOOTER_KEYS = listOf(FOOTER_PAGE, FOOTER_LEFT, FOOTER_CLOCK, FOOTER_BATTERY, FOOTER_UNDER, FOOTER_STYLE, FOOTER_LAYOUT)
+        val THEME_TAB_KEYS = listOf(THEME, APPEARANCE) + COLOR_KEYS
+        val TEXT_TAB_KEYS = FONT_KEYS + SPACING_KEYS
+        val PAGE_TAB_KEYS = HEADER_KEYS + FOOTER_KEYS
+        val READING_TAB_KEYS = listOf(PAGE_TURN) + GUIDE_KEYS
 
         private inline fun <reified E : Enum<E>> enumField(key: String, crossinline get: (ReaderSettings) -> E, crossinline set: (ReaderSettings, E) -> ReaderSettings) =
             Field(key, { get(it).name }, { s, v -> runCatching { enumValueOf<E>(v) }.getOrNull()?.let { set(s, it) } })

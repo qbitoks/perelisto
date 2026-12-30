@@ -105,10 +105,28 @@ data class ReaderSettings(
         return copy(theme = base, readingText = textSet, customColors = customColors?.copy(base = base))
     }
 
-    /** Reset only the Advanced tab: typography, tone/contrast, page chrome and the guide line. */
-    fun withAdvancedDefaults(): ReaderSettings = withLinesOf(ReaderSettings()).copy(
-        readingText = TextSet.DEFAULT, customColors = null,
-        guideLine = false, guideDim = GuideDim.Low, guideWindow = GuideWindow(),
+    /** Reset the Theme tab: palette, appearance and tone/contrast. */
+    fun withThemeDefaults(): ReaderSettings = copy(
+        theme = ReaderTheme.Original,
+        appearance = Appearance.Auto,
+        customColors = null,
+    )
+
+    /** Reset the Text tab: font size, font family, bold, spacing, margins and justification. */
+    fun withTextDefaults(): ReaderSettings = copy(
+        fontSize = ReaderStyle().fontSize,
+        readingText = TextSet.DEFAULT,
+    )
+
+    /** Reset the Page tab: top and bottom lines with their layouts and scroll boundaries. */
+    fun withPageDefaults(): ReaderSettings = withLinesOf(ReaderSettings())
+
+    /** Reset the Reading tab: page turn mode and guide line settings. */
+    fun withReadingDefaults(): ReaderSettings = copy(
+        pageTurn = PageTurn.Slide,
+        guideLine = false,
+        guideDim = GuideDim.Low,
+        guideWindow = GuideWindow(),
     )
 
     /** Both lines as in [source], «Свои параметры» included: what «Сбросить настройки страницы» restores. */

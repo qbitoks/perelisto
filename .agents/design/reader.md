@@ -11,7 +11,7 @@
 - Apple reference: horizontal margins 39 dp, column about 314 dp, line pitch 23.5 dp;
   «Оригинал» dark uses black/white. Adapt measurements to current font and user settings.
 - Preserve the user decisions from 2026-10-13:
-  - Configure lines in «Темы и настройки» → «Дополнительно»: header none, book or chapter title (default);
+  - Configure lines in «Темы и настройки» → «Страница»: header none, book or chapter title (default);
     footer «42» (page only), clock/battery off; Slide.
   - With no header, start text below the status-bar inset; when controls are shown, put a page-color
     strip behind the top buttons. With no footer content, let text extend to the bottom.
@@ -51,7 +51,7 @@
 - Cap the lower panel below the measured top panel; scroll navigation details when needed and pin the tool row.
 - Show five fixed tools: bookmarks/fragments even when empty, bookmark, themes/settings, guide, search.
   Mark an active bookmark red; disable guide in Scroll. Guide: tap only toggles (no long press); the panels stay open.
-- Put rotation lock in the reader settings Page tab; keep it a saveable window preference, outside book/shared settings.
+- Put rotation lock in the reader settings Reading tab; keep it a saveable window preference, outside book/shared settings.
 - Show a small red bookmark at the upper-right corner while controls are hidden; tapping removes it directly.
 - Use `ReaderProgressSlider`: thin themed track, round thumb, 48 dp touch target, ink contrast at least 3:1.
 - With controls visible, plain text taps only dismiss them, including side thirds and guide taps.
@@ -79,7 +79,7 @@
 
 ## Themes and customization
 - Show «Темы и настройки» in a full-height `PerelistoSheet` without grabber or half detent: X, Back or strict drag-to-close.
-  Keep the header and «Основные / Дополнительно» tabs fixed; scroll each tab independently.
+  Keep the header and four semantic tabs («Тема · Текст · Страница · Чтение») fixed; scroll each tab independently and always open on «Тема».
 - Pin a fixed sample text above controls (beside them in landscape), the same in every book; reuse `Paginator`
   and `PageView`. Keep it short (heading, dialogue, long words, digits) so it re-paginates at once off-thread.
   Edits show instantly; saves are debounced (`SettingsEditor`) so the book behind doesn't re-paginate per tick.
@@ -89,28 +89,26 @@
 - Under the title, «Для всех книг ⌄ / Только для этой книги ⌄» opens a pull-down menu: the edit target,
   a summary of what the book changes, «Сделать общими для всех книг» and «Вернуть общие настройки»
   (both confirmed). The panel opens on the book's own settings when it has any, else on shared ones.
-  In the book scope an accent «Книга» badge after the heading marks groups the book sets itself. Library → «…» → «Настройки чтения» opens
-  the same panel for all books over a sample page, without brightness.
+  In the book scope an accent dot on the tab label marks tabs with book overrides, and an accent «Книга» badge
+  after the heading marks groups the book sets itself. Settings → «Настройки чтения» opens
+  the same panel for all books over a sample page, without brightness or rotation lock.
 - Use semantic interface colors, shared grouped cards with 16 dp insets, adaptive rows and labelled controls.
   Keep the reading palette inside theme tiles and previews; keep selected states accessible.
 - Show five palette-only cards in fixed order: Original («Классика»), Focus («Уют»), Calm («Тепло»), Paper, Quiet.
   Use identical Literata samples and accessible palette names. Resolve light/dark variants from appearance, including Android Auto.
   Keep typography unchanged when selecting a palette; preserve independent tone/contrast and inheritance of untouched controls. Omit custom/add/edit tiles and background circles.
-- Keep two tabs: Basic («Основные») and Advanced («Дополнительно»), with independent scrolling and a pinned preview.
-  In Basic, use `SettingsGroupHeader` sections: Theme (palette tiles with names under them, accent ring on the selected one;
-  appearance segments), Text (size slider framed by small/large «A»), Screen (brightness, rotation-lock toggle), Turning.
-  Palette changes cross-fade the preview (~220 ms) and give a light haptic tick.
-  Brightness Auto (accent-tinted capsule when on) follows the device and disables its slider; manual takeover starts at the current device value.
-- Start Advanced with upper/lower line cards, then the font card (one scrolling row of «Аа» tiles in each font, bold as a «Ж» toggle in its group header), visible spacing cards with collapsed details, then the tone/contrast card.
-  Preserve local line disclosures; keep Advanced card expansion across tab changes. Collapsing never changes settings.
+- Four semantic tabs with independent scrolling, preserved disclosure states while open, and a pinned preview:
+  - **Тема**: «Тема» card (palette tiles with names and accent ring, appearance segments, collapsible «Тон и контраст» row showing its current preset or offsets and expanding to `TonePreset` swatches + warmth/contrast sliders), then «Яркость» card (Auto capsule + slider; in-book only). Palette changes cross-fade the preview (~220 ms) and give a light haptic tick. Brightness Auto follows the device and disables its slider; manual takeover starts at the current device value.
+  - **Текст**: «Шрифт» card (bold «Ж» toggle in its group header, text-size slider framed by small/large «A», scrolling row of «Аа» font tiles + custom fonts + Add), then «Интервалы и поля» card (two labelled cyclic tiles + «Подробнее»).
+  - **Страница**: «Верхняя строка» card (content segments + «Подробнее»), then «Нижняя строка» card (four labelled content capsules + «Подробнее»).
+  - **Чтение**: «Перелистывание» card (`PageTurnIcons` segments + «Листать кнопками громкости» toggle), «Экран» card (left-edge brightness swipe toggle, rotation-lock toggle in a book), and «Направляющая линия» card.
 - Use `ReaderStyle` for factory typography and `TextSet.DEFAULT` for settings; ignore obsolete linked-text settings without migration.
-- Tone/contrast: a choice row of `TonePreset` swatches over the current theme, sliders in «Подробнее»; values outside presets add a selected «Свой» tile that stays while the tab lives.
+- Tone/contrast lives inside the «Тема» card's collapsible «Тон и контраст» row: a choice row of `TonePreset` swatches over the current theme plus warmth/contrast sliders; values outside presets add a selected «Свой» tile that stays while the tab lives.
 - Show two cyclic spacing cards above their «Подробнее»: line spacing 1.0/1.2/1.4, side margins 3/5/8% of viewport width.
   Start at the middle values. Derive each card from the current value; custom values show a fourth sliders glyph without emphasis.
   Keep custom cards tappable: restart at the minimum. Details edit the same values; opening or collapsing changes no settings.
-  Title it with `SettingsGroupHeader` (own badge) like the line cards; share `SettingsDetailsRow` + `SettingsDetails`.
-  Draw them as two equal `SpacingTile` buttons (fill, 14 dp corners, no raised selection): 24 dp icon and the current step
-  («Своё» for custom); the title is only spoken. Not a segmented control: nothing is "selected", a tap advances the step.
+  Title it with `SettingsGroupHeader` (own badge covering all spacing/margin/justify keys) like the line cards; share `SettingsDetailsRow` + `SettingsDetails`.
+  Draw them as two equal `SpacingTile` buttons (fill, 14 dp corners, no raised selection): 22 dp icon, parameter label («Интервал» / «Поля») and current step («Свои» for custom). Not a segmented control: nothing is "selected", a tap advances the step.
   `ReaderSpacingIcons`: 24-unit grid, 1.7-unit stroke, whole-unit coordinates, glyphs centred on y = 12; one property
   changes per state (line step 4/6/8, page inset 3/5/6); custom is a two-slider glyph.
 - Palette, font and tone tiles are one `ChoiceTile`: hairline swatch, `selectionRing` (accent ring with a gap), caption name below, haptic tick.
@@ -120,14 +118,13 @@
   Inside every «Подробнее»: uppercase `SettingsSubheader` groups, dividers only between groups, compact sliders with
   icons at both ends (none where no clear glyph exists), plain numbers without «dp», `SegmentsTitle` in secondary subheadline.
   The reset row is centred destructive red text, grey when nothing differs.
-  Brightness repeats the text-size layout: title row with the Auto capsule at the trailing edge, then the slider between icons.
-- Put one «Сбросить дополнительные настройки» action at the end of Advanced; confirm its book/shared scope.
-  Use `withAdvancedDefaults` to reset only Advanced; preserve Basic values, window controls and annotation state; the guide resets with Advanced.
+  Brightness puts its Auto capsule at the trailing edge of the «Яркость» group header and the slider between icons inside the card.
+- Put a per-tab factory reset action at the end of each tab («Сбросить тему», «Сбросить текст», «Сбросить страницу», «Сбросить чтение»); confirm its book/shared scope.
+  Use `withThemeDefaults`, `withTextDefaults`, `withPageDefaults` and `withReadingDefaults` so each tab resets only its own fields while preserving other tabs, window controls, global toggles and annotation state.
   In book scope store factory values as differences from current shared settings; keep the scope-menu action for inheriting shared settings.
   Preserve books, reading position and annotations; shared reset leaves other books' own fields intact.
-- Show scope only under the sheet title; omit the bottom scope explanation and separate line-only reset.
-- Keep page turning on Basic (`PageTurnIcons` above captions); keep upper and lower line cards on Advanced.
-  Top: content segment («Нет» hides the line), then «Подробнее». Bottom: four labelled content capsules, then «Подробнее».
+- Show scope only under the sheet title; omit the bottom scope explanation.
+- Top line: content segment («Нет» hides the line), then «Подробнее». Bottom line: four labelled content capsules, then «Подробнее».
   Cycle progress on tap; keep chapter/time/battery independent. Use the settings segment track and raised selections.
   Show fixed progress button examples (42/300, 7%, 42, None); keep book values in the page preview.
   Replace footer details with a hidden-line hint when all content is off; preserve saved formatting for re-enabling.
@@ -174,7 +171,7 @@
   show the excerpt in book font with highlight-color left bar, then 17 sp Semibold note text.
 - Put a 22 dp highlight-color note circle at highlight top-left, outlined in page color, with small
   page-color square inside. Use haptics for selection start, moving handles and bookmarking.
-- «Направляющая линия» is the last Advanced card (`GuideSettingsCard`): no toggle (the panel button turns it on), scrolling ready cards
+- «Направляющая линия» is on the Reading tab (`GuideSettingsCard`): no toggle (the panel button turns it on; interacting here shows a temporary preview), scrolling ready cards
   «Строка / Луч / С переходом / Абзац / Полоса» (attention, deep focus, line return, calm context, skimming; «Луч» also sets High dimming) and «Своя»
   for other windows; «Подробнее» holds direction, extra lines, fading and «Затемнение фона». No tips, no long-press menu.
 - Open tapped images full-screen as «Изображение», with dark round ✓, gesture zoom and background

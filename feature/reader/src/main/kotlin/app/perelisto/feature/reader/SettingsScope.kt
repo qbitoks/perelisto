@@ -86,12 +86,13 @@ private fun ownSummary(own: BookOverrides): String? {
     val groups = listOf(
         listOf(BookOverrides.THEME) to R.string.settings_own_theme,
         listOf(BookOverrides.APPEARANCE) to R.string.settings_own_appearance,
+        BookOverrides.COLOR_KEYS to R.string.settings_own_tone,
         listOf(BookOverrides.FONT_SIZE) to R.string.settings_own_size,
         BookOverrides.TEXT to R.string.settings_own_text,
-        BookOverrides.COLOR_KEYS to R.string.settings_color,
-        listOf(BookOverrides.PAGE_TURN) to R.string.settings_own_turn,
         BookOverrides.HEADER_KEYS to R.string.settings_own_header,
         BookOverrides.FOOTER_KEYS to R.string.settings_own_footer,
+        listOf(BookOverrides.PAGE_TURN) to R.string.settings_own_turn,
+        BookOverrides.GUIDE_KEYS to R.string.settings_own_guide,
     ).filter { own.has(it.first) }.map { stringResource(it.second) }
     if (groups.isEmpty()) return null
     return stringResource(R.string.settings_own_summary, groups.joinToString(", "))

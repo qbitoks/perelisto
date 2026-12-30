@@ -1,6 +1,10 @@
 package app.perelisto.feature.reader
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.BrightnessHigh
@@ -12,54 +16,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.style.TextOverflow
 import app.perelisto.core.data.settings.Appearance
 import app.perelisto.core.data.settings.BookOverrides
 import app.perelisto.core.data.settings.CustomColors
 import app.perelisto.core.data.settings.ReaderTheme
-import app.perelisto.core.designsystem.components.GroupedCard
 import app.perelisto.core.designsystem.*
+import app.perelisto.core.designsystem.components.GroupedCard
 import app.perelisto.core.designsystem.components.IosSlider
-import kotlin.math.roundToInt
 
-/** Basic settings: palettes first, then text size, screen controls and turning, each under a short heading. */
+/** Theme tab: palettes, light/dark, collapsible tone/contrast, brightness (in a book) and reset. */
 @Composable
-internal fun ReaderAppearanceSettings(
-    editor: SettingsEditor,
-    brightness: SheetBrightness?,
-    rotation: SheetRotation?,
-    volumeKeys: SheetToggle?,
-    edgeBrightness: SheetToggle? = null,
-) {
+internal fun ThemeSettingsTab(editor: SettingsEditor, brightness: SheetBrightness?) {
     val settings = editor.settings
     val dark = ReaderPalettes.isDark(settings.appearance, androidInDarkTheme())
-    SettingsGroupHeader(stringResource(R.string.settings_basic_theme))
+    SettingsGroupHeader(stringResource(R.string.settings_tab_theme), own = editor.isOwn(BookOverrides.THEME_TAB_KEYS))
     GroupedCard {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 12.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             CustomColors.BASES.forEach { theme ->
@@ -74,63 +54,18 @@ internal fun ReaderAppearanceSettings(
             SegmentOption(Appearance.Light, stringResource(R.string.appearance_light), icon = Icons.Rounded.LightMode),
             SegmentOption(Appearance.Dark, stringResource(R.string.appearance_dark), icon = Icons.Rounded.DarkMode),
         )) { value -> editor.edit { it.copy(appearance = value) } }
+        SettingsDivider()
+        ToneAndContrastDisclosure(editor)
     }
-    SettingsGroupHeader(stringResource(R.string.settings_basic_text))
-    GroupedCard { FontSizeSlider(settings.fontSize) { size -> editor.edit { it.copy(fontSize = size) } } }
-    if (brightness != null || rotation != null || edgeBrightness != null) {
-        SettingsGroupHeader(stringResource(R.string.settings_basic_screen))
-        GroupedCard {
-            var hasPrevious = false
-            if (brightness != null) {
-                BrightnessSlider(brightness.value, brightness.onChange)
-                hasPrevious = true
-            }
-            if (edgeBrightness != null) {
-                if (hasPrevious) SettingsDivider()
-                SettingsToggle(stringResource(R.string.settings_edge_brightness), edgeBrightness.on, edgeBrightness.onChange)
-                hasPrevious = true
-            }
-            if (rotation != null) {
-                if (hasPrevious) SettingsDivider()
-                SettingsToggle(stringResource(R.string.reader_rotation_lock), rotation.locked, rotation.onChange)
-            }
-        }
-    }
-    SettingsGroupHeader(stringResource(R.string.settings_page_turn))
-    ReaderPageTurnSettings(editor)
-    if (volumeKeys != null) {
-        GroupedCard(Modifier.padding(top = 12.dp)) {
-            SettingsToggle(stringResource(R.string.settings_volume_keys), volumeKeys.on, volumeKeys.onChange)
-        }
-    }
+    if (brightness != null) BrightnessSettingsCard(brightness)
+    TabResetSection(
+        editor = editor,
+        buttonText = stringResource(R.string.settings_reset_theme),
+        bookConfirmText = stringResource(R.string.settings_reset_theme_book_text),
+        allConfirmText = stringResource(R.string.settings_reset_theme_all_text),
+    ) { it.withThemeDefaults() }
 }
 
-/** Books-style size row: a small and a large «A» frame the slider; the value sits in the title row. */
-@Composable
-private fun FontSizeSlider(size: Float, onChange: (Float) -> Unit) {
-    val c = Perelisto.colors
-    val title = stringResource(R.string.settings_font_size)
-    val range = 13f..42f
-    val change by rememberUpdatedState(onChange)
-    Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = PerelistoType.body, color = c.label, modifier = Modifier.weight(1f))
-            Text("${size.roundToInt()}", style = PerelistoType.subheadline, color = c.secondaryLabel)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("A", fontFamily = ReaderFont.of("literata").composeFamily, fontSize = 14.sp, color = c.secondaryLabel,
-                modifier = Modifier.clearAndSetSemantics { })
-            IosSlider(value = size, onValueChange = { change(it) }, valueRange = range, steps = 1f,
-                contentDescription = title,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
-                    progressBarRangeInfo = ProgressBarRangeInfo(size, range, (range.endInclusive - range.start).toInt() - 1)
-                    setProgress { change(it.coerceIn(range).roundToInt().toFloat()); true }
-                })
-            Text("A", fontFamily = ReaderFont.of("literata").composeFamily, fontSize = 24.sp, color = c.secondaryLabel,
-                modifier = Modifier.clearAndSetSemantics { })
-        }
-    }
-}
 @Composable
 internal fun themeName(theme: ReaderTheme) = stringResource(when (theme) {
     ReaderTheme.Original -> R.string.theme_original
@@ -148,32 +83,33 @@ private fun ThemeSwatch(name: String, selected: Boolean, palette: ReaderPalette,
         Text("Aa", fontFamily = ReaderFont.of("literata").composeFamily, fontSize = 20.sp, color = palette.text, maxLines = 1)
     }
 
-/** Auto follows the device; switching it off starts at the currently shown device brightness. Laid out like text size. */
+/** Brightness card: Auto capsule sits in the group header (like Bold in Font), slider fills the card. */
 @Composable
-internal fun BrightnessSlider(brightness: Float, onChange: (Float) -> Unit) {
-    val auto = brightness < 0
-    val c = Perelisto.colors
-    val title = stringResource(R.string.settings_brightness)
+private fun BrightnessSettingsCard(brightness: SheetBrightness) {
+    val auto = brightness.value < 0
     val deviceBrightness = rememberDeviceBrightness()
-    val shown = if (auto) deviceBrightness else brightness
-    Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = PerelistoType.body, color = c.label, modifier = Modifier.weight(1f))
-            Box(Modifier.clip(CircleShape).background(if (auto) c.accent.copy(alpha = 0.16f) else c.fill)
-                .toggleable(auto, role = Role.Switch) { onChange(if (it) -1f else deviceBrightness) }
-                .heightIn(min = 30.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.settings_brightness_auto), style = PerelistoType.subheadline,
-                    fontWeight = FontWeight.SemiBold, color = if (auto) c.accent else c.secondaryLabel)
-            }
+    val c = Perelisto.colors
+    SettingsGroupHeader(stringResource(R.string.settings_brightness)) {
+        Box(Modifier.padding(start = 12.dp).clip(CircleShape)
+            .background(if (auto) c.accent.copy(alpha = 0.16f) else c.fill)
+            .toggleable(auto, role = Role.Switch) { brightness.onChange(if (it) -1f else deviceBrightness) }
+            .heightIn(min = 32.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.settings_brightness_auto), style = PerelistoType.subheadline,
+                fontWeight = FontWeight.SemiBold, color = if (auto) c.accent else c.secondaryLabel)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    }
+    GroupedCard {
+        val title = stringResource(R.string.settings_brightness)
+        val shown = if (auto) deviceBrightness else brightness.value
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Rounded.BrightnessLow, null, tint = c.secondaryLabel, modifier = Modifier.size(18.dp))
-            IosSlider(value = shown, onValueChange = { onChange(it.coerceIn(0.02f, 1f)) },
+            IosSlider(value = shown, onValueChange = { brightness.onChange(it.coerceIn(0.02f, 1f)) },
                 valueRange = 0.02f..1f, enabled = !auto,
                 contentDescription = title,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
                     progressBarRangeInfo = ProgressBarRangeInfo(shown, 0.02f..1f)
-                    if (!auto) setProgress { onChange(it.coerceIn(0.02f, 1f)); true }
+                    if (!auto) setProgress { brightness.onChange(it.coerceIn(0.02f, 1f)); true }
                 })
             Icon(Icons.Rounded.BrightnessHigh, null, tint = c.secondaryLabel, modifier = Modifier.size(26.dp))
         }
