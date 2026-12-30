@@ -62,17 +62,17 @@
   Style note links as blue superscripts; retain the last book page as the end without a completion screen.
 
 ## Contents, bookmarks and search
-- Use contents sheet top near 61 dp, corners 23, dark `#242424`; header has 46 × 68 dp cover,
-  20 sp Semibold title, «Страница X из Y» and ×.
+- Use `PerelistoSheet` with `ReaderPalette.uiColors()` surface (corners 23); header has 46 × 68 dp cover,
+  `bookTitle` (20 sp Serif Semibold), «Страница X из Y» and ×.
 - Set chapter rows in their book capitalization, 16 sp Semibold, with starting page at right;
-  use 50/60 dp for one/two lines, 24 dp divider inset, and rounded current-row highlight (radius 11, inset 7).
+  use min 52 dp rows, 24 dp divider inset, and rounded current-row highlight (radius 12, inset 7).
 - Keep contents separate from «Закладки и фрагменты»; do not add bookmark segments to contents.
 - In bookmark/highlight sheet, use left selection circle, centered book title, right ✓,
   and «Закладки / Выделенное» segments.
 - Show bookmark chapter («Без заголовка» fallback), date and page; show highlighted passage in book font,
   its highlight color, date and page. Support selection for deletion.
 - Use the «Поиск в книге» sheet with centered 17 sp Semibold title and divider; autofocus keyboard.
-- Put 45 dp search capsule above the keyboard, near x=12, with magnifier, «В этой книге», clear ⓧ,
+- Put 48 dp search capsule above the keyboard, with magnifier, «В этой книге», clear ⓧ,
   and separate round × at right. Keep the body empty until results exist.
 - Show bold chapter title, secondary serif page number and book-font snippet with bold match;
   finish with «Поиск завершен / Найдено N совпадений». Highlight the jumped-to match blue on the page.
@@ -108,7 +108,7 @@
   Start at the middle values. Derive each card from the current value; custom values show a fourth sliders glyph without emphasis.
   Keep custom cards tappable: restart at the minimum. Details edit the same values; opening or collapsing changes no settings.
   Title it with `SettingsGroupHeader` (own badge covering all spacing/margin/justify keys) like the line cards; share `SettingsDetailsRow` + `SettingsDetails`.
-  Draw them as two equal `SpacingTile` buttons (fill, 14 dp corners, no raised selection): 22 dp icon, parameter label («Интервал» / «Поля») and current step («Свои» for custom). Not a segmented control: nothing is "selected", a tap advances the step.
+  Draw them as two equal `SpacingTile` buttons (fill, 16 dp corners, no raised selection): 22 dp icon, parameter label («Интервал» / «Поля») and current step («Свои» for custom). Not a segmented control: nothing is "selected", a tap advances the step.
   `ReaderSpacingIcons`: 24-unit grid, 1.7-unit stroke, whole-unit coordinates, glyphs centred on y = 12; one property
   changes per state (line step 4/6/8, page inset 3/5/6); custom is a two-slider glyph.
 - Palette, font and tone tiles are one `ChoiceTile`: hairline swatch, `selectionRing` (monochrome text-colour ring with a gap), caption name below, haptic tick.

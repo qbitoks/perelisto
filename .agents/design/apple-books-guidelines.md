@@ -24,6 +24,6 @@
   or system fonts instead of shipping Apple fonts or SF Symbols.
 - Omit Apple store recommendations, account/avatar, iCloud status, audiobooks, store excerpts and Live Text.
 - Keep «Каталог» and its «Загрузки» as OPDS features; the omitted Apple store/cloud UI does not exclude them.
-- Keep PDF, reading goals and year summaries deferred; do not revive them from the archived roadmap.
+- Keep year summaries deferred; do not revive them from the archived roadmap.
 - Use window brightness and activity orientation controls; offer «Светлое / Тёмное / Как на устройстве»
   without an ambient-light appearance mode.

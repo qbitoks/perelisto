@@ -5,10 +5,10 @@
 
 ## «Главная»
 - Order the active shelves «Продолжить», «Хочу прочесть ›», «Предыдущие ›»; omit store recommendations.
-- Use horizontal «Продолжить» cards, 242 × 78 dp, radius 10, gap 16; show part of the next card.
+- Use horizontal «Продолжить» cards, width 242 dp, min height 78 dp, radius 12, gap 16; show part of the next card.
   Tint the background from a blurred/darkened cover and keep text white, including with light covers.
-- Put a 39 × 60 dp cover 9 dp from the left; begin text 12 dp after it: title 17 Semibold,
-  author 17 Regular with ellipsis, then «книга • 1 %»; put «•••» near the right edge.
+- Put a 39 × 60 dp cover 9 dp from the left; begin text 12 dp after it: title 15 Semibold,
+  author 15 Regular with ellipsis, then «книга • 1 %»; put «•••» near the right edge.
 - Show «Хочу прочесть» as bottom-aligned covers, width 156 dp, gap 17, preserving original aspect ratio;
   put progress at lower left and «•••» at lower right. Open the user-managed collection from its title.
 - Use the same compact card form with a neutral background for «Предыдущие» and «✓ Закончена» for finished books.
@@ -23,11 +23,11 @@
 - Use two bottom-aligned cover columns, approximately 152 dp wide, 32 dp outer insets and 24 dp gap;
   preserve aspect ratios, with row pitch about 288 dp and captions about 17 dp below covers.
 - Caption with progress or «НОВАЯ» at left and «•••» at right; omit iCloud icons.
-- Use list rows about 78 dp high: 52 dp cover, one/two-line 17 sp title, secondary author,
-  progress/«НОВАЯ», and «•••»; start dividers at the cover edge. Use «Неизвестный автор» when absent.
-- Open view/actions in a glass «•••» pull-down, width 243 dp, radius 19:
+- Use list rows about 78 dp high: 52 dp cover, one/two-line 17 sp Semibold title, secondary author,
+  progress/«НОВАЯ», and «•••»; start dividers at the text edge. Use «Неизвестный автор» when absent.
+- Open view/actions in a «•••» pull-down (`PullDownMenu`, width 250 dp, radius 22):
   «Выбор»; «Сетка / Список»; «Сортировка по…» with «По недавним / По названию / По автору / Вручную».
-- Put «Добавить книги», «Следить за папкой…» and «О приложении» in that menu, not in a profile/avatar.
+- Put «Добавить книги» and «Следить за папкой…» in that menu, not in a profile/avatar; «О приложении» lives in «Настройки».
 - Switch to «Вручную» after dragging a book; use drag order as the persisted manual sort.
 - In selection mode, truncate Large Title if needed; show «Выбрать все» and round ✓ at top right,
   circles at cover bottom right (white checkmark when selected), and bottom glass actions:
@@ -43,13 +43,13 @@
 
 ## Collections
 - Use the «Коллекции» sheet: serif Bold title, «Править» capsule, round ×, grouped cards inset 16 dp.
-- Use 48 dp rows: 24 dp outline icon, title near x=55, secondary count and chevron at right,
+- Use `GroupedRow` (min 52 dp): 24 dp outline icon, title, secondary count and chevron at right,
   with dividers starting at the text.
 - Keep system «Хочу прочесть», «Законченные», «Книги» in the first card; put custom collections
   and «+ Новая коллекция…» in the second. Apply exclusions from the design index.
-- In «Править», center the title and show ✓; put red ⊖ at left, custom collection drag handles at right,
+- In «Править», use centered `headline` title (`SheetHeader`) and confirm ✓; put red ⊖ at left, custom collection drag handles at right,
   and allow hiding system collections. Exact Apple duplication is unnecessary here.
-- Use the same cards in «Добавить в коллекцию», with centered serif title and right ×;
+- Use the same cards in «Добавить в коллекцию», with centered `headline` title (`SheetHeader`) and right ×;
   disable collections that cannot accept additions, such as «Книги».
 - Show a collection with left round ‹, right «•••», Large Title and a large list:
   127 dp cover, 20 sp serif Semibold title, secondary author, white «ЧИТАТЬ» capsule and «•••».
@@ -62,5 +62,5 @@
 
 ## Reading goals
 - Show «Цели по чтению» band at the bottom of «Главная» when enabled (daily goal > 0; configurable on tap or in Settings):
-  centered title, `#009BE8` open-bottom progress arc, today's minutes and target link, seven weekday circles, and current/best streak.
+  centered title, brand-accent (`Perelisto.colors.accent`) open-bottom progress arc, today's minutes and target link, seven weekday circles, and current/best streak.
 - Tapping opens `ReadingGoalSheet` with minute presets (incl. Off) and summary stats (streaks, total reading time, finished this year).
