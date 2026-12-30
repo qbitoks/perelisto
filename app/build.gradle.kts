@@ -14,8 +14,8 @@ android {
         applicationId = "app.perelisto"
         minSdk = 34
         targetSdk = 37
-        versionCode = 33
-        versionName = "0.13.1"
+        versionCode = 34
+        versionName = "0.14.0"
         // Phones (arm64) and the x86_64 emulator; speech engines with heavy native code are separate apps.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
