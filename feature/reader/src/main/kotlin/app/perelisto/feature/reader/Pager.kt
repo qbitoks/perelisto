@@ -1,26 +1,20 @@
 package app.perelisto.feature.reader
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,9 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.GraphicsLayerScope
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
@@ -64,6 +55,7 @@ data class PageTurnEvent(val active: Boolean, val direction: Int = 0, val from: 
  * so turning never depends on knowing the total page count.
  *
  * @param mode «Скольжение» slides the top page over the lower one (Apple's overlay),
+ *   «Загиб» curls the turning sheet over a dynamic cylinder,
  *   «Без анимации» replaces the page at once; a swipe only picks the direction.
  * @param canPrev / [canNext] whether the book goes on; the neighbouring page itself may still be
  *   laying out (a new chapter), and a turn then waits for it instead of bouncing.
@@ -102,10 +94,13 @@ fun HorizontalPageTurner(
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf(false) }
     var gesturing by remember { mutableStateOf(false) }
+    /** True only while a cancelled drag is springing back to 0 (safe to grab mid-flight without jumping). */
+    var settling by remember { mutableStateOf(false) }
     /** A turn is waiting for the next chapter to lay out. */
     var waiting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var width by remember { mutableFloatStateOf(1f) }
+    var height by remember { mutableFloatStateOf(1f) }
     val density = LocalDensity.current
     val swipeDownDistance = with(density) { 140.dp.toPx() }
     val flingVelocity = with(density) { 350.dp.toPx() }
@@ -126,13 +121,14 @@ fun HorizontalPageTurner(
     var turnJob by remember { mutableStateOf<Job?>(null) }
     var committedFrom by remember { mutableStateOf<Page?>(null) }
     var committedTo by remember { mutableStateOf<Page?>(null) }
-    /** Where the finger went down; tilts the «Загиб» fold. Taps on the edge curl from low on the page. */
-    var curlAnchorY by remember { mutableFloatStateOf(0f) }
-    var height by remember { mutableFloatStateOf(1f) }
-    val curl = remember { if (PageCurl.supported) PageCurl() else null }
+    /** Finger vertical anchor for «Загиб» tilt; negative until first touch or layout, defaulting to thumb height. */
+    var curlAnchorY by remember { mutableFloatStateOf(-1f) }
     val step = width
 
-    /** Current horizontal shift of the turning page; read only inside layer blocks, so frames skip recomposition. */
+    fun defaultCurlAnchor(forward: Boolean = true): Float = height * if (forward) 0.72f else 0.65f
+    fun activeCurlAnchor(): Float = if (curlAnchorY >= 0f) curlAnchorY else defaultCurlAnchor()
+
+    /** Current horizontal shift of the turning page; read only inside layer/draw blocks, so frames skip recomposition. */
     fun shift(): Float = if (dragging) dragOffset else offset.value
 
     /** Takes over a finished drag at [from] so the page never jumps back for a frame. */
@@ -179,20 +175,24 @@ fun HorizontalPageTurner(
                 }
                 destination = target()
                 if (!possible || destination == null || latestCurrent !== origin) {
-                    offset.animateTo(0f, spring(stiffness = 600f))
+                    offset.animateTo(0f, spring(dampingRatio = 0.92f, stiffness = 520f))
                     return@launch
                 }
                 commit = true
                 when (latestMode) {
                     TurnMode.Slide, TurnMode.Curl -> {
                         val goal = -direction * step
-                        val full = if (latestMode == TurnMode.Curl) 450 else 300
+                        val full = if (latestMode == TurnMode.Curl) CURL_TURN_MS else SLIDE_TURN_MS
+                        val easing = when {
+                            velocity != 0f -> FlingEasing
+                            latestMode == TurnMode.Curl -> CurlTapEasing
+                            else -> SlideTapEasing
+                        }
                         offset.animateTo(
                             goal,
                             tween(
                                 durationMillis = turnDuration(abs(goal - offset.value), step, velocity, full),
-                                // A fling leaves at the finger's speed; a tap eases in.
-                                easing = if (velocity != 0f) LinearOutSlowInEasing else FastOutSlowInEasing,
+                                easing = easing,
                             ),
                         )
                     }
@@ -217,10 +217,12 @@ fun HorizontalPageTurner(
     fun settleBack(scope: CoroutineScope, from: Float) {
         turnJob = scope.launch {
             takeOver(from)
+            settling = true
             latestOnTurnEvent(PageTurnEvent(active = true))
             try {
-                offset.animateTo(0f, spring(stiffness = 700f))
+                offset.animateTo(0f, spring(dampingRatio = 0.92f, stiffness = 520f))
             } finally {
+                settling = false
                 latestOnTurnEvent(PageTurnEvent(active = gesturing || dragging || offset.value != 0f))
             }
         }
@@ -229,6 +231,7 @@ fun HorizontalPageTurner(
     LaunchedEffect(keyTurns) {
         keyTurns.collect { direction ->
             latestOnDragStart()
+            curlAnchorY = defaultCurlAnchor(direction > 0)
             turn(scope, direction)
         }
     }
@@ -242,8 +245,8 @@ fun HorizontalPageTurner(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    // A drag lifts the sheet where the finger is; a tap curls it from the lower corner.
-                    curlAnchorY = down.position.y
+                    // A drag lifts the sheet where the finger is; a tap curls gently from thumb height.
+                    curlAnchorY = down.position.y.coerceIn(0f, height)
                     val tracker = VelocityTracker()
                     tracker.addPosition(down.uptimeMillis, down.position)
                     var overSlop = 0f
@@ -281,8 +284,8 @@ fun HorizontalPageTurner(
                             val d = up.position - down.position
                             when (classifyRelease(d.x, d.y, viewConfiguration.touchSlop, swipeDownDistance)) {
                                 Release.Tap -> when (latestOnTap(down.position, width)) {
-                                    TapAction.Next -> { curlAnchorY = height * 0.85f; turn(scope, +1) }
-                                    TapAction.Prev -> { curlAnchorY = height * 0.85f; turn(scope, -1) }
+                                    TapAction.Next -> { curlAnchorY = defaultCurlAnchor(forward = true); turn(scope, +1) }
+                                    TapAction.Prev -> { curlAnchorY = defaultCurlAnchor(forward = false); turn(scope, -1) }
                                     else -> Unit
                                 }
                                 Release.SwipeDown -> latestOnSwipeDown()
@@ -293,6 +296,7 @@ fun HorizontalPageTurner(
                     }
                     latestOnDragStart()
                     gesturing = true
+                    val resumeFrom = if (settling) offset.value else 0f
                     turnJob?.cancel()
                     latestOnTurnEvent(PageTurnEvent(active = true))
                     if (latestMode == TurnMode.None) {
@@ -311,8 +315,9 @@ fun HorizontalPageTurner(
                         return@awaitEachGesture
                     }
                     // Past the first/last page the page follows the finger with resistance.
-                    fun resist(raw: Float) = if ((raw < 0f && !latestCanNext) || (raw > 0f && !latestCanPrev)) raw * 0.3f else raw
-                    var raw = overSlop
+                    fun resisted(v: Float) = (v < 0f && !latestCanNext) || (v > 0f && !latestCanPrev)
+                    fun resist(raw: Float) = if (resisted(raw)) raw * BOUNDARY_RESIST else raw
+                    var raw = (if (resisted(resumeFrom)) resumeFrom / BOUNDARY_RESIST else resumeFrom) + overSlop
                     dragOffset = resist(raw)
                     dragging = true
                     val released = horizontalDrag(drag.id) { change ->
@@ -320,6 +325,8 @@ fun HorizontalPageTurner(
                         raw += change.positionChange().x
                         change.consume()
                         dragOffset = resist(raw)
+                        // Follow vertical finger movement smoothly so dragging diagonally tilts the curl organically.
+                        curlAnchorY += (change.position.y.coerceIn(0f, height) - curlAnchorY) * 0.25f
                     }
                     gesturing = false
                     if (!released) {
@@ -336,85 +343,19 @@ fun HorizontalPageTurner(
                 }
             },
     ) {
-        // Apple Books' «Скольжение» is an overlay (guideline § 12): the top page slides over a
-        // static lower page that is dimmed by ≈0.25 × the part still covered. Forward, the current
-        // page leaves to the left over the next one; back, the previous page arrives from the left
-        // over the current one. The moving page has rounded corners and a soft shadow.
-        // All layers stay composed; only layer properties change per frame (no recomposition).
-        val movingShape = RoundedCornerShape(pageCorner)
-        val shadow = with(density) { 14.dp.toPx() }
-        fun Modifier.layer(block: GraphicsLayerScope.() -> Unit) = graphicsLayer(block)
-
-        if (latestMode == TurnMode.Curl && curl != null) {
-            // «Загиб»: the top page curls away over the next one, or the previous page uncurls over this one.
-            fun Modifier.curled(turned: () -> Float?) = layer {
-                val t = turned()
-                renderEffect = t?.let { curl.effect(it, size.width, size.height, curlAnchorY, pageColor, pageColor.luminance() < 0.4f) }
-            }
-            if (next != null) {
-                Box(Modifier.fillMaxSize().layer { alpha = if (shift() < 0f) 1f else 0f }.background(pageColor)) { content(next) }
-            }
-            Box(Modifier.fillMaxSize().curled { shift().takeIf { it < 0f }?.let { -it / step } }.background(pageColor)) { content(current) }
-            if (prev != null) {
-                Box(
-                    Modifier.fillMaxSize()
-                        .layer { alpha = if (shift() > 0f) 1f else 0f }
-                        .curled { shift().takeIf { it > 0f }?.let { 1f - it / step } }
-                        .background(pageColor),
-                ) { content(prev) }
-            }
-            return@Box
-        }
-
         // Each page keeps its composition and drawn layer while its role changes with a turn
-        // (next → current → previous), so turning does not draw the text of all three pages again.
-        val roles = listOfNotNull(next?.let { it to ROLE_NEXT }, current?.let { it to ROLE_CURRENT }, prev?.let { it to ROLE_PREV })
-        for ((page, role) in roles) key(page) {
-            Box(
-                Modifier.fillMaxSize().layer {
-                    val o = shift()
-                    when (role) {
-                        // Lower page when going forward.
-                        ROLE_NEXT -> {
-                            translationX = 0f
-                                            alpha = if (o < 0f) 1f else 0f
-                            clip = false
-                            shadowElevation = 0f
-                        }
-                        // On top going forward, underneath going back.
-                        ROLE_CURRENT -> {
-                            translationX = if (o < 0f) o else 0f
-                            alpha = 1f
-                            shape = movingShape
-                            clip = o < 0f
-                            // Off the left edge the shadow would still lie over it and vanish at once; fade it out.
-                            shadowElevation = if (o < 0f) shadow * ((step + o) / (step * 0.15f)).coerceIn(0f, 1f) else 0f
-                        }
-                        // Previous page arrives from the left over the current one.
-                        else -> {
-                            translationX = if (o > 0f) o - step else -step
-                            alpha = if (o > 0f) 1f else 0f
-                            shape = movingShape
-                            clip = o > 0f
-                            shadowElevation = if (o > 0f) shadow else 0f
-                        }
-                    }
-                }.background(pageColor),
-            ) { content(page) }
-            // The dim over whichever page is being uncovered or covered.
-            if (role != ROLE_PREV) {
-                Box(
-                    Modifier.fillMaxSize().layer {
-                        val o = shift()
-                        alpha = when {
-                            role == ROLE_NEXT && o < 0f -> 0.25f * (1f + o / step).coerceIn(0f, 1f)
-                            role == ROLE_CURRENT && o > 0f && prev != null -> 0.25f * (o / step).coerceIn(0f, 1f)
-                            else -> 0f
-                        }
-                    }.background(Color.Black),
-                )
-            }
+        // (next → current → previous), so turning never redraws all three pages on landing.
+        val roles = listOfNotNull(
+            next?.let { it to ROLE_NEXT },
+            current?.let { it to ROLE_CURRENT },
+            prev?.let { it to ROLE_PREV },
+        )
+        if (latestMode == TurnMode.Curl && PageCurl.supported) {
+            CurlPageLayers(roles, step, pageColor, ::shift, ::activeCurlAnchor, content)
+        } else {
+            SlidePageLayers(roles, prev != null, step, pageColor, pageCorner, ::shift, content)
         }
+
         // A spinner only if the next chapter takes noticeably long to lay out.
         var spinner by remember { mutableStateOf(false) }
         LaunchedEffect(waiting) {
@@ -429,7 +370,11 @@ fun HorizontalPageTurner(
 
 enum class TurnMode { None, Slide, Curl }
 
-private const val ROLE_NEXT = 1
-private const val ROLE_CURRENT = 0
-private const val ROLE_PREV = -1
+private val SlideTapEasing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
+private val CurlTapEasing = CubicBezierEasing(0.26f, 0.08f, 0.20f, 1f)
+private val FlingEasing = CubicBezierEasing(0.16f, 0.84f, 0.32f, 1f)
+
+private const val SLIDE_TURN_MS = 300
+private const val CURL_TURN_MS = 440
+private const val BOUNDARY_RESIST = 0.3f
 private const val WAIT_FOR_PAGE_MS = 5000L
