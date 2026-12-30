@@ -20,14 +20,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.SortByAlpha
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Pause
@@ -150,6 +152,8 @@ internal fun folderIcon(title: String): ImageVector {
         has("алфавит", "alphabet") -> Icons.Outlined.SortByAlpha
         has("дат", "date") -> Icons.Outlined.Event
         has("нов", "new") -> Icons.Outlined.AutoAwesome
+        has("топ", "top", "популяр", "popular", "лучш", "best") -> Icons.AutoMirrored.Outlined.TrendingUp
+        has("рекоменд", "recommend") -> Icons.Outlined.ThumbUp
         has("книг", "book") -> Icons.AutoMirrored.Outlined.LibraryBooks
         else -> Icons.Outlined.Folder
     }
@@ -163,9 +167,14 @@ private val bookCount = Regex("""^\d+ (книг|book)""", RegexOption.IGNORE_CAS
  * («12 книг») under the title. Plain row with an inset divider, as in the library lists.
  */
 @Composable
-internal fun FolderRow(entry: CatalogEntry, onClick: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = true) {
+internal fun FolderRow(
+    entry: CatalogEntry,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    divider: Boolean = true,
+    isAuthor: Boolean = bookCount.containsMatchIn(entry.summary),
+) {
     val c = Perelisto.colors
-    val author = entry.cover != null || bookCount.containsMatchIn(entry.summary)
     val subtitle = entry.summary.lineSequence().firstOrNull()?.takeIf { it.length <= 60 }
     Column(modifier) {
         Row(
@@ -173,7 +182,7 @@ internal fun FolderRow(entry: CatalogEntry, onClick: () -> Unit, modifier: Modif
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) {
-                if (author) AuthorAvatar(entry.title, entry.cover) else Icon(folderIcon(entry.title), null, tint = c.label, modifier = Modifier.size(24.dp))
+                if (isAuthor) AuthorAvatar(entry.title, entry.cover) else Icon(folderIcon(entry.title), null, tint = c.label, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(entry.title, style = PerelistoType.body, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -292,6 +301,7 @@ internal fun LazyListScope.feedItems(
     onRetry: () -> Unit,
     entries: List<CatalogEntry> = feed.entries,
     loadingText: String? = null,
+    authorsOnly: Boolean = false,
 ) {
     val (shown, hidden) = readableEntries(entries)
     val folders = shown.filter { !it.isBook }
@@ -306,7 +316,15 @@ internal fun LazyListScope.feedItems(
     if (shown.isEmpty() && feed.page?.next == null) {
         item(key = "empty") { EmptyBlock(stringResource(R.string.catalog_empty_folder), null) }
     }
-    items(folders, key = { "f-" + it.id }) { entry -> FolderRow(entry, { onOpen(entry) }, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog), divider = entry !== folders.last()) }
+    items(folders, key = { "f-" + it.id }) { entry ->
+        FolderRow(
+            entry,
+            { onOpen(entry) },
+            Modifier.centeredMaxWidth(AdaptiveWidth.Catalog),
+            divider = entry !== folders.last(),
+            isAuthor = authorsOnly || bookCount.containsMatchIn(entry.summary),
+        )
+    }
     if (folders.isNotEmpty() && books.isNotEmpty()) item(key = "gap") { Spacer(Modifier.height(16.dp)) }
     items(books, key = { "b-" + it.id }) { entry -> BookRow(entry, downloads, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) { onOpen(entry) } }
     when {

@@ -9,7 +9,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -201,21 +200,16 @@ private fun AddFontTile(onClick: () -> Unit) {
     }
 }
 
-/** Compact bold toggle; 44 dp touch target around a smaller filled/outlined glyph. */
+/** Compact bold toggle in the group header, sharing [HeaderToggleChip] with brightness Auto. */
 @Composable
-private fun BoldButton(on: Boolean, onChange: (Boolean) -> Unit) {
-    val c = Perelisto.colors
-    val label = stringResource(R.string.settings_bold_text)
-    val shape = RoundedCornerShape(10.dp)
-    Box(Modifier.padding(start = 12.dp).size(44.dp)
-        .toggleable(on, role = Role.Switch, onValueChange = onChange)
-        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(34.dp).clip(shape).background(if (on) c.label else c.fill), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.settings_bold_glyph), color = if (on) c.card else c.label,
-                style = PerelistoType.body.copy(fontWeight = FontWeight.Bold))
-        }
-    }
-}
+private fun BoldButton(on: Boolean, onChange: (Boolean) -> Unit) =
+    HeaderToggleChip(
+        label = stringResource(R.string.settings_bold_glyph),
+        checked = on,
+        onCheckedChange = onChange,
+        contentDescription = stringResource(R.string.settings_bold_text),
+        bold = true,
+    )
 
 /** Books-style size row: a small and a large «A» frame the slider; the value sits in the title row. */
 @Composable

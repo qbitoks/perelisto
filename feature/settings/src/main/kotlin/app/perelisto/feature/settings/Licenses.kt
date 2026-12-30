@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,7 +76,7 @@ internal fun LicensesSheet(onDismiss: () -> Unit) {
         SheetHeader(
             title = shown?.name ?: stringResource(R.string.settings_licenses),
             leading = shown?.let {
-                { CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.settings_back), { open = null }) }
+                { CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.settings_back), { open = null }) }
             },
             trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.settings_close), onDismiss) },
         )

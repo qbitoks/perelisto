@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import app.perelisto.core.designsystem.Perelisto
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.components.AdaptiveWidth
+import app.perelisto.core.designsystem.components.CircleButton
 import app.perelisto.core.designsystem.components.centeredMaxWidth
 import app.perelisto.core.designsystem.components.glass
 import app.perelisto.core.designsystem.components.horizontalSafePadding
@@ -36,7 +38,7 @@ internal fun ReaderTopBar(
     title: String, author: String, palette: ReaderPalette, topInset: Dp,
     onClose: () -> Unit, onShare: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth().glass(RectangleShape, tint = palette.background.copy(alpha = 0.82f))
+    Column(Modifier.fillMaxWidth().glass(RectangleShape, tint = palette.background.copy(alpha = 0.82f))
         .readerPanelInput().padding(top = topInset)) {
         Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome)
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -52,8 +54,8 @@ internal fun ReaderTopBar(
                 if (author.isNotBlank()) Text(author, style = PerelistoType.subheadline, color = Perelisto.colors.secondaryLabel,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            RoundButton(Icons.Rounded.Close, stringResource(R.string.reader_close),
-                palette.menuCapsule(), Perelisto.colors.label, size = 48.dp, onClick = onClose)
+            CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
         }
+        HorizontalDivider(color = palette.text.copy(alpha = 0.12f), thickness = 0.5.dp)
     }
 }

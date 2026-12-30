@@ -22,7 +22,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.perelisto.core.designsystem.Perelisto
@@ -110,6 +112,8 @@ fun CapsuleButton(
     enabled: Boolean = true,
     container: Color = Perelisto.colors.capsule,
     contentColor: Color = Perelisto.colors.label,
+    textStyle: TextStyle = PerelistoType.headline,
+    maxLines: Int = Int.MAX_VALUE,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
     leading: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -127,9 +131,11 @@ fun CapsuleButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text,
-                style = PerelistoType.headline,
+                style = textStyle,
                 color = if (enabled) contentColor else Perelisto.colors.tertiaryLabel,
                 textAlign = TextAlign.Center,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {
                 Text(subtitle, style = PerelistoType.footnote, color = Perelisto.colors.secondaryLabel, maxLines = 1)

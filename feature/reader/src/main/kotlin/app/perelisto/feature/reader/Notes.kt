@@ -47,8 +47,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.UiSans
+import app.perelisto.core.designsystem.components.CircleButton
+import app.perelisto.core.designsystem.components.CircleButtonStyle
 import app.perelisto.core.designsystem.components.PerelistoSheet
 import app.perelisto.core.designsystem.components.glass
 import app.perelisto.core.designsystem.labelColor
@@ -175,19 +179,20 @@ internal fun NoteSheet(
         val flags = if (DateUtils.isToday(target.createdAt)) DateUtils.FORMAT_SHOW_TIME else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME
         DateUtils.formatDateTime(context, target.createdAt, flags)
     }
+    val c = Perelisto.colors
     val sheet = palette.sheet()
-    PerelistoSheet(onDismiss = { onDone(text) }, containerColor = sheet, contentColor = palette.labelColor()) {
+    PerelistoSheet(onDismiss = { onDone(text) }, containerColor = sheet, contentColor = c.label) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.93f).navigationBarsPadding().imePadding().padding(start = 28.dp, end = 16.dp, top = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.note_title), color = palette.labelColor(), fontFamily = UiSans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                Text(" $time", color = palette.secondary, fontFamily = UiSans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                RoundButton(Icons.Rounded.Check, stringResource(R.string.note_done), palette.labelColor(), palette.background, Modifier, size = 44.dp) { onDone(text) }
+                Text(stringResource(R.string.note_title), style = PerelistoType.headline, color = c.label)
+                Text(" $time", style = PerelistoType.headline, color = c.secondaryLabel, modifier = Modifier.weight(1f))
+                CircleButton(Icons.Rounded.Check, stringResource(R.string.note_done), { onDone(text) }, style = CircleButtonStyle.Confirm)
             }
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 24.dp, bottom = 18.dp, end = 12.dp)) {
                 Box(Modifier.width(3.dp).fillMaxHeight().background(target.color.dot, RoundedCornerShape(1.5.dp)))
                 Text(
                     quote,
-                    color = palette.labelColor(),
+                    color = c.label,
                     fontFamily = bookFont,
                     fontSize = 15.sp,
                     lineHeight = 21.sp,
@@ -197,12 +202,12 @@ internal fun NoteSheet(
             BasicTextField(
                 value = text,
                 onValueChange = { text = it },
-                textStyle = TextStyle(color = palette.labelColor(), fontSize = 17.sp, lineHeight = 23.sp, fontFamily = UiSans, fontWeight = FontWeight.SemiBold),
-                cursorBrush = SolidColor(SelectionBlue),
+                textStyle = PerelistoType.headline.copy(color = c.label, lineHeight = 23.sp),
+                cursorBrush = SolidColor(c.label),
                 modifier = Modifier.fillMaxWidth().weight(1f).padding(end = 12.dp).focusRequester(focus),
                 decorationBox = { field ->
                     Box {
-                        if (text.isEmpty()) Text(stringResource(R.string.note_hint), color = palette.secondary, fontSize = 17.sp, fontFamily = UiSans, fontWeight = FontWeight.SemiBold)
+                        if (text.isEmpty()) Text(stringResource(R.string.note_hint), style = PerelistoType.headline, color = c.secondaryLabel)
                         field()
                     }
                 },

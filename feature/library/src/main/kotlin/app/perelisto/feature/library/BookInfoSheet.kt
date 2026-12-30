@@ -3,11 +3,11 @@ package app.perelisto.feature.library
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.perelisto.core.designsystem.BookCover
 import app.perelisto.core.designsystem.Perelisto
 import app.perelisto.core.designsystem.PerelistoType
+import app.perelisto.core.designsystem.components.CapsuleButton
 import app.perelisto.core.designsystem.components.CircleButton
 import app.perelisto.core.designsystem.components.CircleButtonStyle
 import app.perelisto.core.designsystem.components.PerelistoSheet
@@ -138,16 +138,25 @@ internal fun BookInfoSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CoverActionPill(
+                    val buttonStyle = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold)
+                    CapsuleButton(
                         text = stringResource(R.string.book_info_change_cover),
-                        color = c.label,
                         onClick = { coverError = false; coverPicker.launch("image/*") },
+                        container = c.capsule,
+                        contentColor = c.label,
+                        textStyle = buttonStyle,
+                        maxLines = 1,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     )
                     if (entity.hasCover) {
-                        CoverActionPill(
+                        CapsuleButton(
                             text = stringResource(R.string.book_info_remove_cover),
-                            color = c.destructive,
                             onClick = { scope.launch { coverError = false; vm.updateCover(item.id, null) } },
+                            container = c.capsule,
+                            contentColor = c.destructive,
+                            textStyle = buttonStyle,
+                            maxLines = 1,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                         )
                     }
                 }
@@ -241,7 +250,7 @@ internal fun BookInfoSheet(
                             Text(
                                 stringResource(R.string.book_info_show_more),
                                 style = PerelistoType.subheadline.copy(fontWeight = PerelistoType.headline.fontWeight),
-                                color = c.accent,
+                                color = c.label,
                                 modifier = Modifier
                                     .padding(top = 6.dp)
                                     .clip(RoundedCornerShape(6.dp))
@@ -254,26 +263,6 @@ internal fun BookInfoSheet(
             }
         }
     }
-}
-
-@Composable
-private fun CoverActionPill(
-    text: String,
-    color: androidx.compose.ui.graphics.Color,
-    onClick: () -> Unit,
-) {
-    Text(
-        text,
-        style = PerelistoType.subheadline.copy(fontWeight = FontWeight.Medium),
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(Perelisto.colors.card)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    )
 }
 
 @Composable
@@ -305,7 +294,7 @@ private fun InfoFieldRow(
             )
         }
         if (showDivider) {
-            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 18.dp))
+            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp, end = 16.dp))
         }
     }
 }

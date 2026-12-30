@@ -11,7 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.ArrowCircleRight
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.rounded.Add
@@ -122,7 +122,7 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
                             val id = (row.shelf as Shelf.Collection).id
                             GroupedRow(
                                 title = row.title(),
-                                icon = Icons.AutoMirrored.Rounded.Notes,
+                                icon = Icons.AutoMirrored.Outlined.Notes,
                                 value = row.count.takeIf { it > 0 }?.toString(),
                                 chevron = true,
                                 editing = editing,
@@ -202,7 +202,7 @@ fun AddToCollectionSheet(vm: LibraryViewModel, bookIds: Set<String>, onDone: () 
                 rows.filter { it.system == null }.forEach { row ->
                     GroupedRow(
                         title = row.title(),
-                        icon = Icons.AutoMirrored.Rounded.Notes,
+                        icon = Icons.AutoMirrored.Outlined.Notes,
                         value = row.count.takeIf { it > 0 }?.toString(),
                         onClick = { vm.addTo(row.shelf, bookIds); onDone() },
                     )

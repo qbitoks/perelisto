@@ -98,7 +98,7 @@
   Use identical Literata samples and accessible palette names. Resolve light/dark variants from appearance, including Android Auto.
   Keep typography unchanged when selecting a palette; preserve independent tone/contrast and inheritance of untouched controls. Omit custom/add/edit tiles and background circles.
 - Four semantic tabs with independent scrolling, preserved disclosure states while open, and a pinned preview:
-  - **Тема**: «Тема» card (palette tiles with names and accent ring, appearance segments, collapsible «Тон и контраст» row showing its current preset or offsets and expanding to `TonePreset` swatches + warmth/contrast sliders), then «Яркость» card (Auto capsule + slider; in-book only). Palette changes cross-fade the preview (~220 ms) and give a light haptic tick. Brightness Auto follows the device and disables its slider; manual takeover starts at the current device value.
+  - **Тема**: «Тема» card (palette tiles with names and monochrome selection ring, appearance segments, collapsible «Тон и контраст» row showing its current preset or offsets and expanding to `TonePreset` swatches + warmth/contrast sliders), then «Яркость» card (Auto capsule + slider; in-book only). Palette changes cross-fade the preview (~220 ms) and give a light haptic tick. Brightness Auto follows the device and disables its slider; manual takeover starts at the current device value.
   - **Текст**: «Шрифт» card (bold «Ж» toggle in its group header, text-size slider framed by small/large «A», scrolling row of «Аа» font tiles + custom fonts + Add), then «Интервалы и поля» card (two labelled cyclic tiles + «Подробнее»).
   - **Страница**: «Верхняя строка» card (content segments + «Подробнее»), then «Нижняя строка» card (four labelled content capsules + «Подробнее»).
   - **Чтение**: «Перелистывание» card (`PageTurnIcons` segments + «Листать кнопками громкости» toggle), «Экран» card (left-edge brightness swipe toggle, rotation-lock toggle in a book), and «Направляющая линия» card.
@@ -111,7 +111,7 @@
   Draw them as two equal `SpacingTile` buttons (fill, 14 dp corners, no raised selection): 22 dp icon, parameter label («Интервал» / «Поля») and current step («Свои» for custom). Not a segmented control: nothing is "selected", a tap advances the step.
   `ReaderSpacingIcons`: 24-unit grid, 1.7-unit stroke, whole-unit coordinates, glyphs centred on y = 12; one property
   changes per state (line step 4/6/8, page inset 3/5/6); custom is a two-slider glyph.
-- Palette, font and tone tiles are one `ChoiceTile`: hairline swatch, `selectionRing` (accent ring with a gap), caption name below, haptic tick.
+- Palette, font and tone tiles are one `ChoiceTile`: hairline swatch, `selectionRing` (monochrome text-colour ring with a gap), caption name below, haptic tick.
   «Подробнее» expands with `SettingsDetails` (~220 ms) and a rotating chevron. Spacing details are split by
   `SettingsSubheader`: lines and paragraphs, letters and words, page (margins, justify); line spacing and margins sliders
   carry `ReaderSpacingIcons` at their ends. Header segments have icons; hidden-line hints are tertiary with an eye-off icon.

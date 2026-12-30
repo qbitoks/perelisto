@@ -8,9 +8,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -18,14 +18,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Cancel
@@ -173,7 +172,7 @@ private fun CatalogList(vm: CatalogViewModel, onDismiss: () -> Unit, onEdit: (Ca
         GroupedCard {
             GroupedRow(stringResource(R.string.catalog_add_address), icon = Icons.Rounded.Add, chevron = true, onClick = { onEdit(null) })
             GroupedRow(stringResource(R.string.catalog_import_by_link), icon = Icons.Rounded.Link, chevron = true, onClick = { onImport(null) })
-            GroupedRow(stringResource(R.string.catalog_import_file), icon = Icons.Rounded.FileOpen, onClick = { pickFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
+            GroupedRow(stringResource(R.string.catalog_import_file), icon = Icons.Outlined.FileOpen, onClick = { pickFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
             GroupedRow(stringResource(R.string.catalog_export), icon = Icons.Rounded.IosShare, showDivider = false, onClick = { createFile.launch("perelisto-catalogs.json") })
         }
         message?.let { CatalogFootnote(it, destructive = it != exported) }
@@ -193,8 +192,8 @@ private fun Catalog.matches(query: String): Boolean {
 private fun FindField(value: String, onChange: (String) -> Unit) {
     val c = Perelisto.colors
     Row(
-        Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth().height(42.dp)
-            .clip(RoundedCornerShape(12.dp)).background(c.fill).padding(start = 10.dp, end = 4.dp),
+        Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth().height(44.dp)
+            .clip(CircleShape).background(c.fill).padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(20.dp))
@@ -300,9 +299,9 @@ private fun EditCatalog(vm: CatalogViewModel, catalog: Catalog?, onBack: () -> U
         stringResource(if (catalog == null) R.string.catalog_add_address else R.string.catalog_edit_title),
         leading = {
             CircleButton(
-                if (catalog == null) Icons.AutoMirrored.Rounded.ArrowBackIos else Icons.Rounded.Close,
+                if (catalog == null) Icons.Rounded.ArrowBackIosNew else Icons.Rounded.Close,
                 stringResource(if (catalog == null) R.string.catalog_back else R.string.catalog_cancel),
-                onBack, style = CircleButtonStyle.Light,
+                onBack,
             )
         },
         trailing = {
@@ -321,7 +320,7 @@ private fun EditCatalog(vm: CatalogViewModel, catalog: Catalog?, onBack: () -> U
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(bottom = 24.dp)) {
         GroupedCard(Modifier.padding(top = 8.dp)) {
             CatalogField(stringResource(R.string.catalog_field_title), title, KeyboardType.Text) { title = it; error = null }
-            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp))
+            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp, end = 16.dp))
             CatalogField(stringResource(R.string.catalog_field_address), address, KeyboardType.Uri) { address = it; error = null }
         }
         error?.let { CatalogFootnote(it, destructive = true) }
@@ -335,7 +334,7 @@ private fun EditCatalog(vm: CatalogViewModel, catalog: Catalog?, onBack: () -> U
         GroupHeader(stringResource(R.string.catalog_sign_in_group))
         GroupedCard {
             CatalogField(stringResource(R.string.catalog_field_login), login, KeyboardType.Email, placeholder = stringResource(R.string.catalog_field_optional)) { login = it; error = null }
-            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp))
+            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp, end = 16.dp))
             CatalogField(
                 stringResource(R.string.catalog_field_password), password, KeyboardType.Password,
                 placeholder = stringResource(if (savedLogin != null && login.trim() == savedLogin) R.string.catalog_password_saved else R.string.catalog_field_optional),
@@ -363,17 +362,18 @@ private fun EditCatalog(vm: CatalogViewModel, catalog: Catalog?, onBack: () -> U
 @Composable
 internal fun CatalogField(label: String, value: String, type: KeyboardType, placeholder: String? = null, secret: Boolean = false, onChange: (String) -> Unit) {
     val c = Perelisto.colors
-    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = PerelistoType.body, color = c.label, modifier = Modifier.width(118.dp))
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 11.dp)) {
+        Text(label, style = PerelistoType.caption, color = c.secondaryLabel)
+        Spacer(Modifier.height(3.dp))
         BasicTextField(
             value = value,
             onValueChange = onChange,
             singleLine = true,
-            textStyle = PerelistoType.body.copy(color = c.secondaryLabel),
+            textStyle = PerelistoType.body.copy(color = c.label),
             cursorBrush = SolidColor(c.label),
             keyboardOptions = KeyboardOptions(keyboardType = type, autoCorrectEnabled = false),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-            modifier = Modifier.weight(1f).padding(vertical = 13.dp),
+            modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 if (value.isEmpty() && placeholder != null) Text(placeholder, style = PerelistoType.body, color = c.tertiaryLabel)
                 inner()

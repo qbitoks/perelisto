@@ -1,7 +1,5 @@
 package app.perelisto.feature.reader
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,26 +37,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
-import app.perelisto.core.designsystem.labelColor
-import app.perelisto.core.designsystem.UiSans
+import app.perelisto.core.designsystem.components.CircleButton
 import app.perelisto.core.designsystem.components.PerelistoSheet
+import app.perelisto.core.designsystem.components.SheetHeader
+import app.perelisto.core.designsystem.components.glass
 import kotlinx.coroutines.delay
 
 /**
@@ -77,17 +75,13 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
             vm.search(query)
         }
     }
+    val c = Perelisto.colors
     val background = palette.sheet()
     val rule = palette.secondary.copy(alpha = 0.25f)
 
     PerelistoSheet(onDismiss = onDismiss, containerColor = background) {
         Column(Modifier.fillMaxHeight().imePadding()) {
-            Text(
-                stringResource(R.string.reader_search),
-                color = palette.labelColor(), fontFamily = UiSans, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp),
-            )
+            SheetHeader(title = stringResource(R.string.reader_search))
             HorizontalDivider(color = rule, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 24.dp))
             LazyColumn(Modifier.weight(1f)) {
                 items(search.results) { hit ->
@@ -103,11 +97,12 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 hit.chapterTitle.orEmpty(),
-                                color = palette.labelColor(), fontFamily = UiSans, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                                style = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                                color = c.label,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
                             vm.pageNumberOf(hit.position)?.let {
-                                Text(it.toString(), color = palette.secondary, fontFamily = bookFont, fontSize = 16.sp, modifier = Modifier.padding(start = 12.dp))
+                                Text(it.toString(), color = c.secondaryLabel, fontFamily = bookFont, fontSize = 16.sp, modifier = Modifier.padding(start = 12.dp))
                             }
                         }
                         Text(
@@ -118,7 +113,7 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                                 }
                                 append(hit.snippet.substring(hit.matchStart + hit.matchLength))
                             },
-                            color = palette.labelColor(), fontFamily = bookFont, fontSize = 17.sp, lineHeight = 23.sp,
+                            color = c.label, fontFamily = bookFont, fontSize = 17.sp, lineHeight = 23.sp,
                             maxLines = 3, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 6.dp),
                         )
@@ -128,12 +123,12 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                 item {
                     Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
                         when {
-                            search.searching -> CircularProgressIndicator(color = palette.secondary, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                            search.searching -> CircularProgressIndicator(color = c.secondaryLabel, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                             search.query.length >= 2 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(stringResource(R.string.search_done), color = palette.labelColor(), fontFamily = UiSans, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.search_done), style = PerelistoType.headline, color = c.label)
                                 Text(
                                     pluralStringResource(R.plurals.search_found, search.results.size, search.results.size),
-                                    color = palette.labelColor(), fontFamily = UiSans, fontSize = 15.sp,
+                                    style = PerelistoType.subheadline, color = c.label,
                                 )
                             }
                         }
@@ -145,28 +140,26 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                val field = palette.control()
                 Row(
                     Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .background(field, CircleShape)
-                        .border(0.5.dp, palette.secondary.copy(alpha = 0.3f), CircleShape)
+                        .glass(CircleShape, tint = palette.control().copy(alpha = 0.92f), elevation = 2.dp)
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Rounded.Search, null, tint = palette.labelColor(), modifier = Modifier.size(22.dp))
+                    Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        textStyle = TextStyle(color = palette.labelColor(), fontFamily = UiSans, fontSize = 17.sp),
-                        cursorBrush = SolidColor(palette.link),
+                        textStyle = PerelistoType.body.copy(color = c.label),
+                        cursorBrush = SolidColor(c.label),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { vm.search(query) }),
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp).focusRequester(focus),
                         decorationBox = { inner ->
-                            if (query.isEmpty()) Text(stringResource(R.string.reader_search_hint), color = palette.secondary, fontFamily = UiSans, fontSize = 17.sp)
+                            if (query.isEmpty()) Text(stringResource(R.string.reader_search_hint), style = PerelistoType.body, color = c.secondaryLabel)
                             inner()
                         },
                     )
@@ -175,11 +168,11 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                             Modifier.size(36.dp).clip(CircleShape).clickable { query = ""; vm.search("") },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Rounded.Cancel, stringResource(R.string.search_cancel), tint = palette.secondary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Cancel, stringResource(R.string.search_cancel), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
-                RoundButton(Icons.Rounded.Close, stringResource(R.string.reader_close), field, palette.labelColor(), size = 48.dp, onClick = onDismiss)
+                CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss, size = 48.dp)
             }
         }
     }

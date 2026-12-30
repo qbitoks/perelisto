@@ -113,7 +113,7 @@ private fun VoiceRow(
         value = if (v.local == null) stringResource(R.string.speech_voice_online) else null,
         valueStyle = PerelistoType.subheadline,
         showDivider = showDivider || switch,
-        trailing = { if (selected) Icon(Icons.Rounded.Check, null, tint = Perelisto.colors.accent, modifier = Modifier.padding(start = 8.dp).size(22.dp)) },
+        trailing = { if (selected) Icon(Icons.Rounded.Check, null, tint = Perelisto.colors.label, modifier = Modifier.padding(start = 8.dp).size(22.dp)) },
         onClick = { vm.select(engine, name, locale) },
     )
     if (switch) {

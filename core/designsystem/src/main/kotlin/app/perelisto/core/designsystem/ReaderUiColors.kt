@@ -29,11 +29,12 @@ fun ReaderPalette.labelColor(): Color = lerp(text, if (isDark) Color.White else 
 fun ReaderPalette.uiColors(): PerelistoColors {
     val base = perelistoColors(isDark)
     val sheet = sheetColor()
+    val control = controlColor()
     return base.copy(
         background = background,
         groupedBackground = sheet,
         surface = sheet,
-        card = controlColor(),
+        card = control,
         selectedRow = selectedRowColor(),
         label = labelColor(),
         secondaryLabel = secondary,
@@ -41,8 +42,8 @@ fun ReaderPalette.uiColors(): PerelistoColors {
         separator = mix(0.14f, 0.22f),
         fill = mix(0.07f, 0.17f),
         capsule = capsuleColor(),
-        glass = sheet.copy(alpha = if (isDark) 0.70f else 0.72f),
-        glassFallback = sheet.copy(alpha = 0.95f),
+        glass = control.copy(alpha = if (isDark) 0.78f else 0.82f),
+        glassFallback = control.copy(alpha = 0.95f),
         bandTop = background,
         bandBottom = sheet,
     )

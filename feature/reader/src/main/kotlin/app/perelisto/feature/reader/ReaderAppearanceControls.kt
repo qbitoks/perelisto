@@ -1,29 +1,23 @@
 package app.perelisto.feature.reader
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BrightnessLow
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.perelisto.core.data.settings.Appearance
@@ -50,9 +44,9 @@ internal fun ThemeSettingsTab(editor: SettingsEditor, brightness: SheetBrightnes
         }
         SettingsDivider()
         SettingsSegments(settings.appearance, listOf(
-            SegmentOption(Appearance.Auto, stringResource(R.string.appearance_app_short), stringResource(R.string.appearance_app), Icons.Rounded.BrightnessAuto),
-            SegmentOption(Appearance.Light, stringResource(R.string.appearance_light), icon = Icons.Rounded.LightMode),
-            SegmentOption(Appearance.Dark, stringResource(R.string.appearance_dark), icon = Icons.Rounded.DarkMode),
+            SegmentOption(Appearance.Auto, stringResource(R.string.appearance_app_short), stringResource(R.string.appearance_app), Icons.Outlined.BrightnessAuto),
+            SegmentOption(Appearance.Light, stringResource(R.string.appearance_light), icon = Icons.Outlined.LightMode),
+            SegmentOption(Appearance.Dark, stringResource(R.string.appearance_dark), icon = Icons.Outlined.DarkMode),
         )) { value -> editor.edit { it.copy(appearance = value) } }
         SettingsDivider()
         ToneAndContrastDisclosure(editor)
@@ -90,13 +84,11 @@ private fun BrightnessSettingsCard(brightness: SheetBrightness) {
     val deviceBrightness = rememberDeviceBrightness()
     val c = Perelisto.colors
     SettingsGroupHeader(stringResource(R.string.settings_brightness)) {
-        Box(Modifier.padding(start = 12.dp).clip(CircleShape)
-            .background(if (auto) c.accent.copy(alpha = 0.16f) else c.fill)
-            .toggleable(auto, role = Role.Switch) { brightness.onChange(if (it) -1f else deviceBrightness) }
-            .heightIn(min = 32.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.settings_brightness_auto), style = PerelistoType.subheadline,
-                fontWeight = FontWeight.SemiBold, color = if (auto) c.accent else c.secondaryLabel)
-        }
+        HeaderToggleChip(
+            label = stringResource(R.string.settings_brightness_auto),
+            checked = auto,
+            onCheckedChange = { brightness.onChange(if (it) -1f else deviceBrightness) },
+        )
     }
     GroupedCard {
         val title = stringResource(R.string.settings_brightness)

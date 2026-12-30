@@ -70,6 +70,7 @@ internal fun ReaderSelectionOverlays(
             page = focus,
             selection = selection,
             origin = focusOrigin,
+            topLimit = with(density) { (layout.topInset + 8.dp).toPx() },
             limit = heightPx - with(density) { 90.dp.toPx() },
             palette = palette,
             actions = SelectionActions(

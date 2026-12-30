@@ -265,32 +265,34 @@ internal fun ReadingGoalSheet(
             title = stringResource(R.string.goals_sheet_title),
             trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.book_info_close), onDismiss) },
         )
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp)) {
-            FlowRow(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                GoalPresets.forEach { preset ->
-                    val selected = stats.goalMinutes == preset
-                    val text = if (preset == 0) {
-                        stringResource(R.string.goals_off)
-                    } else {
-                        stringResource(R.string.goals_minutes, preset)
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 24.dp)) {
+            GroupedCard {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    GoalPresets.forEach { preset ->
+                        val selected = stats.goalMinutes == preset
+                        val text = if (preset == 0) {
+                            stringResource(R.string.goals_off)
+                        } else {
+                            stringResource(R.string.goals_minutes, preset)
+                        }
+                        Text(
+                            text,
+                            style = PerelistoType.subheadline.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+                            color = if (selected) c.background else c.label,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (selected) c.label else c.fill)
+                                .clickable { onSetGoal(preset) }
+                                .padding(horizontal = 16.dp, vertical = 9.dp),
+                        )
                     }
-                    Text(
-                        text,
-                        style = PerelistoType.subheadline.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-                        color = if (selected) Color.White else c.label,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(if (selected) GoalBlue else c.card)
-                            .clickable { onSetGoal(preset) }
-                            .padding(horizontal = 16.dp, vertical = 9.dp),
-                    )
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(14.dp))
             GroupedCard {
                 GroupedRow(
                     stringResource(R.string.goals_stat_streak),

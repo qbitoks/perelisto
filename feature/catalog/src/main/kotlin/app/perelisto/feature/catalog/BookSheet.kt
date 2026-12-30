@@ -229,19 +229,6 @@ private fun Description(text: String) {
     }
 }
 
-/** The round capsule-coloured ••• button next to the main capsule. */
-@Composable
-private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val c = Perelisto.colors
-    Box(
-        Modifier.padding(start = 10.dp).size(50.dp).clip(CircleShape).background(c.capsule)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, label, tint = c.label, modifier = Modifier.size(22.dp))
-    }
-}
-
 /**
  * The book's other formats: «Читать» for copies in the library, otherwise the same states as the capsule;
  * conversions under «Другие форматы», and «Отменить загрузку» for every download in progress at the bottom.
@@ -261,7 +248,7 @@ private fun FormatsMenu(
     if (open && shown.value !== choice) shown.value = choice
     val label = stringResource(R.string.catalog_formats)
     Box {
-        RoundButton(Icons.Rounded.MoreHoriz, label) { open = true }
+        CircleButton(Icons.Rounded.MoreHoriz, label, { open = true }, modifier = Modifier.padding(start = 10.dp), size = 50.dp)
         PullDownMenu(open, { open = false }, width = 260.dp) {
             val choice = shown.value
             @Composable

@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.AddCircle
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DriveFileRenameOutline
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
@@ -126,7 +126,7 @@ internal fun BookMenu(
     val share = MenuAction(stringResource(R.string.action_share), Icons.Rounded.IosShare) { shareBook(ctx, vm, item) }
     val want = MenuAction(
         stringResource(R.string.action_want_to_read),
-        if (e.wantToRead) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircle,
+        if (e.wantToRead) Icons.Rounded.CheckCircle else Icons.Outlined.AddCircleOutline,
     ) { vm.setWantToRead(item.id, !e.wantToRead) }
 
     PullDownMenu(expanded, onDismiss, width = 280.dp) {
@@ -141,8 +141,8 @@ internal fun BookMenu(
             icon = Icons.Rounded.CheckCircleOutline,
         )
         Divider()
-        Item(stringResource(R.string.action_book_info), { infoOpen = true }, icon = Icons.Rounded.Info)
-        Item(stringResource(R.string.action_rename), { renaming = true }, icon = Icons.Rounded.DriveFileRenameOutline)
+        Item(stringResource(R.string.action_book_info), { infoOpen = true }, icon = Icons.Outlined.Info)
+        Item(stringResource(R.string.action_rename), { renaming = true }, icon = Icons.Outlined.Edit)
         Divider()
         if (context == MenuContext.Continue) {
             Item(stringResource(R.string.action_remove_from_continue), { vm.removeFromContinue(item.id) }, icon = Icons.Rounded.RemoveCircleOutline)

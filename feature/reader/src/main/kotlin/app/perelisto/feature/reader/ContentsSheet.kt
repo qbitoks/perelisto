@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.perelisto.core.designsystem.BookCover
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.labelColor
 import app.perelisto.core.designsystem.UiSans
@@ -230,9 +231,8 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
         if (tab == 1 || bookmarks.isEmpty()) {
             Text(
                 stringResource(if (tab == 1) R.string.reader_no_highlights else R.string.reader_no_bookmarks),
-                color = palette.secondary,
-                fontFamily = UiSans,
-                fontSize = 17.sp,
+                style = PerelistoType.body,
+                color = Perelisto.colors.secondaryLabel,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 60.dp).padding(horizontal = 32.dp),
             )
@@ -258,11 +258,11 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
                         )
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(bm.chapterTitle ?: stringResource(R.string.reader_untitled), color = palette.labelColor(), fontFamily = UiSans, fontSize = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(relativeDate(bm.createdAt), color = palette.secondary, fontFamily = UiSans, fontSize = 15.sp)
+                        Text(bm.chapterTitle ?: stringResource(R.string.reader_untitled), style = PerelistoType.body, color = Perelisto.colors.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(relativeDate(bm.createdAt), style = PerelistoType.subheadline, color = Perelisto.colors.secondaryLabel)
                     }
                     Position.decode(bm.position)?.let(vm::pageNumberOf)?.let {
-                        Text(it.toString(), color = palette.secondary, fontFamily = UiSans, fontSize = 18.sp)
+                        Text(it.toString(), style = PerelistoType.body, color = Perelisto.colors.secondaryLabel, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
                 HorizontalDivider(color = palette.rule(), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 24.dp))
@@ -308,14 +308,14 @@ private fun HighlightRow(
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(passage, color = palette.labelColor(), fontFamily = bookFont, fontSize = 18.sp, lineHeight = 25.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(passage, color = Perelisto.colors.label, fontFamily = bookFont, fontSize = 17.sp, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             h.note?.let {
-                Text(it, color = palette.labelColor(), fontFamily = UiSans, fontSize = 15.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                Text(it, style = PerelistoType.subheadline, color = Perelisto.colors.label, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
-            Text(relativeDate(h.createdAt), color = palette.secondary, fontFamily = UiSans, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+            Text(relativeDate(h.createdAt), style = PerelistoType.subheadline, color = Perelisto.colors.secondaryLabel, modifier = Modifier.padding(top = 8.dp))
         }
         span?.start?.let(vm::pageNumberOf)?.let {
-            Text(it.toString(), color = palette.secondary, fontFamily = UiSans, fontSize = 18.sp, modifier = Modifier.padding(start = 12.dp))
+            Text(it.toString(), style = PerelistoType.body, color = Perelisto.colors.secondaryLabel, modifier = Modifier.padding(start = 12.dp))
         }
     }
 }

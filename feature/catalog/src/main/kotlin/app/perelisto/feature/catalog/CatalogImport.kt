@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -100,7 +100,7 @@ internal fun ImportCatalogs(vm: CatalogViewModel, preloaded: List<CatalogPreset>
     val shown = list
     SheetHeader(
         stringResource(R.string.catalog_import_title),
-        leading = { CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.catalog_back), onBack, style = CircleButtonStyle.Light) },
+        leading = { CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.catalog_back), onBack) },
         trailing = {
             if (shown != null) {
                 CircleButton(
@@ -119,7 +119,7 @@ internal fun ImportCatalogs(vm: CatalogViewModel, preloaded: List<CatalogPreset>
         if (preloaded == null) {
             GroupedCard(Modifier.padding(top = 8.dp)) {
                 CatalogField(stringResource(R.string.catalog_import_link), address, KeyboardType.Uri, placeholder = "https://") { address = it; error = null; errorCode = null }
-                HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp))
+                HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp, end = 16.dp))
                 GroupedRow(
                     stringResource(if (loading) R.string.catalog_import_loading else R.string.catalog_import_load),
                     titleColor = c.accent, showDivider = false, enabled = !loading && address.isNotBlank(), onClick = ::load,
@@ -141,7 +141,7 @@ internal fun ImportCatalogs(vm: CatalogViewModel, preloaded: List<CatalogPreset>
                     ) {
                         Icon(
                             if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
-                            tint = if (on) c.accent else c.tertiaryLabel, modifier = Modifier.padding(end = 14.dp).size(22.dp),
+                            tint = if (on) c.label else c.tertiaryLabel, modifier = Modifier.padding(end = 14.dp).size(22.dp),
                         )
                         Column(Modifier.weight(1f)) {
                             Text(item.catalog.title, style = PerelistoType.body, color = c.label)
@@ -150,7 +150,7 @@ internal fun ImportCatalogs(vm: CatalogViewModel, preloaded: List<CatalogPreset>
                             if (note.isNotEmpty()) Text(note, style = PerelistoType.footnote, color = c.secondaryLabel)
                         }
                     }
-                    if (i < shown.lastIndex) HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 54.dp))
+                    if (i < shown.lastIndex) HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 54.dp, end = 16.dp))
                 }
             }
             CatalogFootnote(stringResource(R.string.catalog_import_rights))

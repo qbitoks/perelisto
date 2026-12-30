@@ -13,14 +13,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -150,7 +150,7 @@ fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: Settin
     ) {
         Column(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Settings)) {
             Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.settings_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+                CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.settings_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
             }
             Text(stringResource(R.string.settings_title), style = PerelistoType.largeTitle, color = c.label, modifier = Modifier.padding(start = 32.dp, top = 4.dp, bottom = 4.dp))
             AppearanceGroup(vm)
@@ -159,7 +159,7 @@ fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: Settin
                 GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Rounded.TextFields, chevron = true, onClick = onReadingSettings)
                 GroupedRow(
                     stringResource(R.string.settings_daily_goal),
-                    icon = Icons.Rounded.Timer,
+                    icon = Icons.Outlined.Timer,
                     value = if (dailyGoal <= 0) stringResource(R.string.settings_daily_goal_off) else stringResource(R.string.settings_daily_goal_min, dailyGoal),
                     chevron = true,
                     showDivider = false,
@@ -185,9 +185,9 @@ fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: Settin
 private fun AppearanceGroup(vm: SettingsViewModel) {
     val appearance by vm.appearance.collectAsStateWithLifecycle()
     val options = listOf(
-        Triple(Appearance.Auto, R.string.settings_appearance_auto, Icons.Rounded.BrightnessAuto),
-        Triple(Appearance.Light, R.string.settings_appearance_light, Icons.Rounded.LightMode),
-        Triple(Appearance.Dark, R.string.settings_appearance_dark, Icons.Rounded.DarkMode),
+        Triple(Appearance.Auto, R.string.settings_appearance_auto, Icons.Outlined.BrightnessAuto),
+        Triple(Appearance.Light, R.string.settings_appearance_light, Icons.Outlined.LightMode),
+        Triple(Appearance.Dark, R.string.settings_appearance_dark, Icons.Outlined.DarkMode),
     )
     GroupHeader(stringResource(R.string.settings_appearance))
     GroupedCard {
@@ -196,7 +196,7 @@ private fun AppearanceGroup(vm: SettingsViewModel) {
                 stringResource(label),
                 icon = icon,
                 showDivider = i < options.lastIndex,
-                trailing = { if (appearance == value) Icon(Icons.Rounded.Check, null, tint = Perelisto.colors.accent, modifier = Modifier.padding(start = 8.dp).size(22.dp)) },
+                trailing = { if (appearance == value) Icon(Icons.Rounded.Check, null, tint = Perelisto.colors.label, modifier = Modifier.padding(start = 8.dp).size(22.dp)) },
                 onClick = { vm.setAppearance(value) },
             )
         }
@@ -266,7 +266,7 @@ private fun AboutGroup() {
         stringResource(R.string.settings_fonts_text),
         style = PerelistoType.footnote,
         color = c.secondaryLabel,
-        modifier = Modifier.padding(start = 34.dp, end = 34.dp, top = 8.dp),
+        modifier = Modifier.padding(start = 36.dp, end = 36.dp, top = 8.dp),
     )
 }
 

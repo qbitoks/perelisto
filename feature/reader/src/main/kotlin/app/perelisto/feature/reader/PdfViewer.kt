@@ -30,6 +30,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,13 +62,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.perelisto.core.data.modules.InstallState
+import app.perelisto.core.data.settings.ReaderTheme
 import app.perelisto.core.designsystem.Perelisto
 import app.perelisto.core.designsystem.PerelistoTheme
 import app.perelisto.core.designsystem.PerelistoType
+import app.perelisto.core.designsystem.ReaderPalettes
 import app.perelisto.core.designsystem.components.AdaptiveWidth
 import app.perelisto.core.designsystem.components.CircleButton
 import app.perelisto.core.designsystem.components.GlassScope
-import app.perelisto.core.designsystem.components.IosSlider
 import app.perelisto.core.designsystem.components.centeredMaxWidth
 import app.perelisto.core.designsystem.components.glass
 import app.perelisto.core.designsystem.components.horizontalSafePadding
@@ -116,7 +118,7 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
                 }
                 val scope = rememberCoroutineScope()
                 AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
-                    Box(
+                    Column(
                         Modifier
                             .fillMaxWidth()
                             .glass(RectangleShape, tint = Color(0xCC121214))
@@ -141,41 +143,50 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
                             )
                             CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
                         }
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 0.5.dp)
                     }
                 }
                 AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
+                    val darkPalette = remember { ReaderPalettes.of(ReaderTheme.Original, dark = true) }
                     Column(
                         Modifier
-                            .horizontalSafePadding()
-                            .centeredMaxWidth(AdaptiveWidth.ReaderChrome)
-                            .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                            .glass(RoundedCornerShape(20.dp), tint = Color(0xCC1C1C1E), elevation = 6.dp)
+                            .fillMaxWidth()
+                            .glass(RectangleShape, tint = Color(0xCC121214))
                             .readerPanelInput()
-                            .padding(horizontal = 18.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                            .navigationBarsPadding(),
                     ) {
-                        ModuleOffer(vm, page = { pager.currentPage }, onClose = onClose)
-                        var drag by remember { mutableStateOf<Float?>(null) }
-                        val shown = drag?.roundToInt() ?: pager.currentPage
-                        Text(
-                            stringResource(R.string.pdf_page, shown + 1, kind.pageCount),
-                            style = PerelistoType.footnote,
-                            color = Perelisto.colors.secondaryLabel,
-                        )
-                        if (kind.pageCount > 1) {
-                            IosSlider(
-                                value = drag ?: pager.currentPage.toFloat(),
-                                onValueChange = { drag = it },
-                                onValueChangeFinished = {
-                                    drag?.let { target -> scope.launch { pager.scrollToPage(target.roundToInt()) } }
-                                    drag = null
-                                },
-                                onValueChangeCancelled = { drag = null },
-                                valueRange = 0f..(kind.pageCount - 1).toFloat(),
-                                steps = 1f,
-                                contentDescription = stringResource(R.string.reader_progress),
-                                modifier = Modifier.padding(top = 6.dp),
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 0.5.dp)
+                        Column(
+                            Modifier
+                                .horizontalSafePadding()
+                                .centeredMaxWidth(AdaptiveWidth.ReaderChrome)
+                                .padding(horizontal = 24.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            ModuleOffer(vm, page = { pager.currentPage }, onClose = onClose)
+                            var drag by remember { mutableStateOf<Float?>(null) }
+                            val lastPage = (kind.pageCount - 1).coerceAtLeast(1)
+                            val shown = drag?.let { (it * lastPage).roundToInt().coerceIn(0, kind.pageCount - 1) } ?: pager.currentPage
+                            if (kind.pageCount > 1) {
+                                ReaderProgressSlider(
+                                    value = drag ?: (pager.currentPage.toFloat() / lastPage),
+                                    palette = darkPalette,
+                                    onValueChange = { drag = it },
+                                    onValueChangeFinished = {
+                                        drag?.let { target ->
+                                            scope.launch { pager.scrollToPage((target * lastPage).roundToInt().coerceIn(0, kind.pageCount - 1)) }
+                                        }
+                                        drag = null
+                                    },
+                                    onValueChangeCancelled = { drag = null },
+                                    enabled = true,
+                                    contentDescription = stringResource(R.string.reader_progress),
+                                )
+                            }
+                            Text(
+                                stringResource(R.string.pdf_page, shown + 1, kind.pageCount),
+                                style = PerelistoType.footnote,
+                                color = Perelisto.colors.secondaryLabel,
                             )
                         }
                     }

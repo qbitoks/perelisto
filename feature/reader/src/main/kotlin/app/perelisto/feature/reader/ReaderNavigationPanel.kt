@@ -9,9 +9,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.outlined.CalendarViewDay
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.CalendarViewDay
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Search
@@ -110,7 +110,7 @@ internal fun ReaderNavigationPanel(
                 NavigationAction(Icons.Rounded.TextFields, stringResource(R.string.reader_themes), modifier = Modifier.weight(1f)) {
                     controls.sheet = ReaderSheet.Themes
                 }
-                NavigationAction(Icons.Rounded.CalendarViewDay, stringResource(R.string.reader_guide_line),
+                NavigationAction(Icons.Outlined.CalendarViewDay, stringResource(R.string.reader_guide_line),
                     active = settings.guideLine && guideAvailable, enabled = guideAvailable, modifier = Modifier.weight(1f)) {
                     vm.setGuideLine(!settings.guideLine)
                 }
@@ -138,23 +138,30 @@ private fun NavigationAction(
     val c = Perelisto.colors
     val label = if (badge > 0) "$description, $badge" else description
     Box(modifier.heightIn(min = 52.dp).clip(CircleShape)
-        .background(if (active) c.label.copy(alpha = if (c.isDark) 0.14f else 0.09f) else Color.Transparent)
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .semantics {
-            if (activeTint != null || icon == Icons.Rounded.CalendarViewDay || icon == Icons.Rounded.Headphones) selected = active
+            if (activeTint != null || icon == Icons.Outlined.CalendarViewDay || icon == Icons.Rounded.Headphones) selected = active
         }, contentAlignment = Alignment.Center) {
-        Box {
-            Icon(icon, label, tint = if (!enabled) c.secondaryLabel.copy(alpha = 0.45f) else if (active) activeTint ?: c.label else c.label,
-                modifier = Modifier.size(26.dp))
-            if (badge > 0) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 3.dp, y = (-2).dp)
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(c.accent),
-                )
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(if (active) c.label.copy(alpha = if (c.isDark) 0.14f else 0.09f) else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box {
+                Icon(icon, label, tint = if (!enabled) c.secondaryLabel.copy(alpha = 0.45f) else if (active) activeTint ?: c.label else c.label,
+                    modifier = Modifier.size(26.dp))
+                if (badge > 0) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 3.dp, y = (-2).dp)
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(c.label),
+                    )
+                }
             }
         }
     }

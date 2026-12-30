@@ -38,7 +38,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.Close
@@ -73,6 +73,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -182,7 +183,7 @@ fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (
                                         ),
                                         selected = results.scope.ordinal,
                                         onSelect = { vm.setScope(SearchScope.entries[it]) },
-                                        modifier = Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(start = 21.dp, end = 21.dp, top = 12.dp),
+                                        modifier = Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(start = 32.dp, end = 32.dp, top = 12.dp),
                                     )
                                 }
                                 Spacer(Modifier.height(if (searchActive || results != null) 8.dp else 20.dp))
@@ -243,7 +244,7 @@ private fun FeedScreen(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
             item(key = "header") {
                 Column(Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) {
                     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.catalog_back), { vm.back() })
+                        CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.catalog_back), { vm.back() })
                         if (vm.stack.size > 1) {
                             Spacer(Modifier.width(10.dp))
                             CircleButton(Icons.Rounded.Home, stringResource(R.string.catalog_home), vm::popToRoot)
@@ -408,7 +409,7 @@ private fun BooksShelf(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
 @Composable
 private fun SearchField(vm: CatalogViewModel, active: Boolean, onActivate: () -> Unit, onCancel: () -> Unit, onSearch: () -> Unit) {
     val c = Perelisto.colors
-    Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(horizontal = 21.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).height(48.dp).glass(CircleShape, elevation = 2.dp).padding(start = 16.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -504,7 +505,7 @@ private fun LazyListScope.searchResults(vm: CatalogViewModel, results: SearchRes
     val ranked = rankAuthors(authors.entries, results.query)
     when (results.scope) {
         SearchScope.Books -> feedItems(books, downloads, vm::open, { vm.more(books) }, { vm.retry(books) })
-        SearchScope.Authors -> feedItems(authors, downloads, vm::open, { vm.more(authors) }, { vm.retry(authors) }, entries = ranked)
+        SearchScope.Authors -> feedItems(authors, downloads, vm::open, { vm.more(authors) }, { vm.retry(authors) }, entries = ranked, authorsOnly = true)
         SearchScope.All -> {
             val bookEntries = readableEntries(books.entries).first
             val done = books.page != null && authors.page != null
@@ -528,7 +529,7 @@ private fun LazyListScope.searchResults(vm: CatalogViewModel, results: SearchRes
                         }
                         val preview = ranked.take(AUTHORS_PREVIEW)
                         items(preview, key = { "a-" + it.id }) { entry ->
-                            FolderRow(entry, { vm.open(entry) }, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog), divider = entry !== preview.last())
+                            FolderRow(entry, { vm.open(entry) }, Modifier.centeredMaxWidth(AdaptiveWidth.Catalog), divider = entry !== preview.last(), isAuthor = true)
                         }
                     }
                     when {
@@ -630,11 +631,11 @@ private fun FacetRow(groups: List<FacetGroup>, onPick: (Facet) -> Unit, modifier
             if (group.title.isNotBlank()) {
                 Text(group.title, style = PerelistoType.footnote, color = c.secondaryLabel, modifier = Modifier.padding(start = 32.dp, top = 6.dp, bottom = 6.dp))
             }
-            LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(group.facets, key = { it.href + it.title }) { facet ->
                     Text(
                         facet.title,
-                        style = PerelistoType.subheadline,
+                        style = PerelistoType.subheadline.copy(fontWeight = if (facet.active) FontWeight.SemiBold else FontWeight.Medium),
                         color = if (facet.active) c.background else c.label,
                         maxLines = 1,
                         modifier = Modifier.clip(CircleShape).background(if (facet.active) c.label else c.fill)

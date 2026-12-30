@@ -23,10 +23,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -93,7 +93,7 @@ fun ShelfScreen(
         ) {
             item {
                 Box(Modifier.centeredMaxWidth(AdaptiveWidth.List).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+                    CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
                     Text(title, style = PerelistoType.sheetTitle, color = Perelisto.colors.label, modifier = Modifier.align(Alignment.Center))
                 }
             }
@@ -118,7 +118,7 @@ fun ShelfScreen(
             item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
                 Column(Modifier.bleed(32.dp)) {
                     Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        CircleButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
+                        CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.library_back), onBack, modifier = Modifier.align(Alignment.CenterStart))
                         if (shelf is Shelf.Collection) {
                             Box(Modifier.align(Alignment.CenterEnd)) { CollectionMenu(vm, shelf, title, onBack) }
                         }
@@ -200,7 +200,7 @@ private fun CompactRow(vm: LibraryViewModel, item: BookItem, onOpen: (String) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.book_kind) + " • ", style = PerelistoType.subheadline, color = c.secondaryLabel)
                     if (e.isFinished) {
-                        Icon(Icons.Rounded.CheckCircle, null, tint = Perelisto.colors.badgeText, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Rounded.CheckCircle, null, tint = c.secondaryLabel, modifier = Modifier.size(15.dp))
                         Text(" " + stringResource(R.string.book_finished), style = PerelistoType.subheadline, color = c.secondaryLabel)
                     } else {
                         Text(stringResource(R.string.book_percent_done, (e.progress * 100).toInt()), style = PerelistoType.subheadline, color = c.secondaryLabel)
@@ -220,7 +220,7 @@ private fun CollectionMenu(vm: LibraryViewModel, shelf: Shelf.Collection, title:
     Box {
         CircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.library_more), { open = true })
         PullDownMenu(open, { open = false }) {
-            Item(stringResource(R.string.collection_rename), { renaming = true }, icon = Icons.Rounded.DriveFileRenameOutline)
+            Item(stringResource(R.string.collection_rename), { renaming = true }, icon = Icons.Outlined.Edit)
             Item(stringResource(R.string.collection_delete), { vm.deleteCollection(shelf.id); onDeleted() }, icon = Icons.Rounded.DeleteOutline, destructive = true)
         }
     }

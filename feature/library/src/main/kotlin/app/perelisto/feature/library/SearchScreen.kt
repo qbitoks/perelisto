@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.Search
@@ -98,16 +97,21 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
                 }
             } else {
                 items(results, key = { it.id }) { item ->
-                    Row(
-                        Modifier.centeredMaxWidth(AdaptiveWidth.List).clickable { vm.commitSearch(); BookTransition.open("search-${item.id}", item.id, onOpen) }.padding(horizontal = 32.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.width(42.dp).height(64.dp), contentAlignment = Alignment.Center) {
-                            BookCover(item.title, item.author, item.cover, Modifier.fillMaxWidth().bookTransition("search-${item.id}"), elevation = 3.dp, naturalAspect = true)
+                    Column(Modifier.centeredMaxWidth(AdaptiveWidth.List)) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { vm.commitSearch(); BookTransition.open("search-${item.id}", item.id, onOpen) }.padding(horizontal = 32.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.width(42.dp).height(64.dp), contentAlignment = Alignment.Center) {
+                                BookCover(item.title, item.author, item.cover, Modifier.fillMaxWidth().bookTransition("search-${item.id}"), elevation = 3.dp, naturalAspect = true)
+                            }
+                            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                                Text(item.title, style = PerelistoType.headline, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(item.author ?: stringResource(R.string.book_unknown_author), style = PerelistoType.subheadline, color = c.secondaryLabel, maxLines = 1)
+                            }
                         }
-                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                            Text(item.title, style = PerelistoType.headline, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(item.author ?: stringResource(R.string.book_unknown_author), style = PerelistoType.subheadline, color = c.secondaryLabel, maxLines = 1)
+                        if (item !== results.last()) {
+                            HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 88.dp, end = 32.dp))
                         }
                     }
                 }
@@ -119,9 +123,9 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            CircleButton(Icons.AutoMirrored.Rounded.LibraryBooks, stringResource(R.string.tab_library), { vm.setQuery(""); onClose() }, size = 52.dp)
+            CircleButton(Icons.AutoMirrored.Rounded.LibraryBooks, stringResource(R.string.tab_library), { vm.setQuery(""); onClose() }, size = 58.dp)
             Row(
-                Modifier.weight(1f).height(52.dp).glass(CircleShape, elevation = 4.dp).padding(horizontal = 16.dp),
+                Modifier.weight(1f).height(58.dp).glass(CircleShape, elevation = 6.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))

@@ -1,7 +1,8 @@
 package app.perelisto.feature.reader
 
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.rounded.TextDecrease
 import androidx.compose.material.icons.rounded.TextIncrease
@@ -71,9 +72,9 @@ internal fun ReaderPageSettings(editor: SettingsEditor, source: PreviewSource) {
     SettingsGroupHeader(stringResource(R.string.header_group), own = editor.isOwn(BookOverrides.HEADER_KEYS))
     GroupedCard {
         SettingsSegments(settings.header, listOf(
-            SegmentOption(PageHeader.None, stringResource(R.string.header_none), icon = Icons.Rounded.VisibilityOff),
-            SegmentOption(PageHeader.Book, stringResource(R.string.header_book_short), stringResource(R.string.header_book), Icons.AutoMirrored.Rounded.MenuBook),
-            SegmentOption(PageHeader.Chapter, stringResource(R.string.header_chapter_short), stringResource(R.string.header_chapter), Icons.Rounded.Bookmark),
+            SegmentOption(PageHeader.None, stringResource(R.string.header_none), icon = Icons.Outlined.VisibilityOff),
+            SegmentOption(PageHeader.Book, stringResource(R.string.header_book_short), stringResource(R.string.header_book), Icons.AutoMirrored.Outlined.MenuBook),
+            SegmentOption(PageHeader.Chapter, stringResource(R.string.header_chapter_short), stringResource(R.string.header_chapter), Icons.AutoMirrored.Outlined.Article),
         )) { v -> editor.edit { it.copy(header = v) } }
         if (settings.header != PageHeader.None) {
             LineSettings(settings.shownHeaderLayout, top = true, editor, gap = true) { change -> editor.edit { it.editHeaderLine(change) } }

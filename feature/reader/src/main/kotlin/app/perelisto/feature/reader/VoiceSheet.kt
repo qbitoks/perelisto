@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -67,7 +68,7 @@ internal fun VoiceSheet(reader: ReaderViewModel, palette: ReaderPalette, onDismi
             val current = list
             if (current == null) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(24.dp), color = Perelisto.colors.accent, strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(24.dp), color = Perelisto.colors.secondaryLabel, strokeWidth = 2.dp)
                 }
             } else {
                 SelectedVoice(vm, current, locale)
@@ -108,9 +109,12 @@ private fun RateAndPitch(vm: VoiceViewModel) {
     val state by vm.speechState.collectAsStateWithLifecycle()
     GroupedCard(Modifier.padding(top = 16.dp)) {
         SpeechSlider(stringResource(R.string.speech_rate), state.rate, 0.5f..2f, { stringResource(R.string.speech_rate_value, formatRate(it)) }, vm::setRate)
+        SettingsDivider()
         SpeechSlider(stringResource(R.string.speech_pitch), state.pitch, 0.5f..1.5f, { formatRate(it) }, vm::setPitch)
         if (abs(state.rate - 1f) > 0.01f || abs(state.pitch - 1f) > 0.01f) {
-            Text(stringResource(R.string.speech_reset), style = PerelistoType.body, color = Perelisto.colors.accent,
+            SettingsDivider()
+            Text(stringResource(R.string.speech_reset), style = PerelistoType.body, color = Perelisto.colors.destructive,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) {
                     vm.setRate(1f)
                     vm.setPitch(1f)
@@ -125,7 +129,7 @@ private fun SpeechSlider(label: String, value: Float, range: ClosedFloatingPoint
     Column(Modifier.padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = PerelistoType.body, color = Perelisto.colors.label, modifier = Modifier.weight(1f))
-            Text(format(dragged), style = PerelistoType.body, color = Perelisto.colors.secondaryLabel)
+            Text(format(dragged), style = PerelistoType.subheadline, color = Perelisto.colors.secondaryLabel)
         }
         IosSlider(dragged, { dragged = it }, Modifier.fillMaxWidth().padding(top = 4.dp), valueRange = range, steps = 0.05f,
             onValueChangeFinished = { if (abs(dragged - value) > 0.001f) onDone(dragged) },
@@ -179,6 +183,6 @@ internal fun PreviewButton(playing: Boolean, onClick: () -> Unit) {
     val description = stringResource(if (playing) R.string.speech_preview_stop else R.string.speech_preview)
     Box(Modifier.padding(end = 10.dp).size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center) {
-        Icon(if (playing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, description, tint = Perelisto.colors.accent, modifier = Modifier.size(22.dp))
+        Icon(if (playing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, description, tint = Perelisto.colors.label, modifier = Modifier.size(22.dp))
     }
 }

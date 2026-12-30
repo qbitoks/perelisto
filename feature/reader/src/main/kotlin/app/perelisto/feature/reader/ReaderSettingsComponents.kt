@@ -173,6 +173,45 @@ internal fun SettingsGroupHeader(title: String, value: String? = null, own: Bool
     }
 }
 
+/** Shared monochrome toggle pill in [SettingsGroupHeader] (e.g. «Авто» brightness, «Ж» bold). */
+@Composable
+internal fun HeaderToggleChip(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    contentDescription: String? = null,
+    bold: Boolean = false,
+) {
+    val c = Perelisto.colors
+    val container by animateColorAsState(if (checked) c.label else c.fill, tween(160), label = "chipBg")
+    val ink by animateColorAsState(if (checked) c.background else c.label, tween(160), label = "chipInk")
+    Box(
+        Modifier
+            .padding(start = 12.dp)
+            .heightIn(min = 44.dp)
+            .widthIn(min = 44.dp)
+            .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .defaultMinSize(minWidth = 34.dp, minHeight = 32.dp)
+                .clip(CircleShape)
+                .background(container)
+                .padding(horizontal = if (label.length > 2) 12.dp else 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label,
+                style = if (bold) PerelistoType.body.copy(fontWeight = FontWeight.Bold) else PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                color = ink,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
 @Composable
 internal fun SettingsCheck() = Icon(Icons.Rounded.Check, null, tint = Perelisto.colors.label, modifier = Modifier.size(20.dp))
 
@@ -221,10 +260,10 @@ internal fun SettingsSubheader(text: String) = Text(text.uppercase(), style = Pe
     fontWeight = FontWeight.SemiBold, color = Perelisto.colors.secondaryLabel,
     modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 2.dp).semantics { heading() })
 
-/** Books-style choice outline: an accent ring set off from the tile by a small gap; draw the tile inside. */
+/** Books-style choice outline: monochrome ring set off from the tile by a small gap; draw the tile inside. */
 @Composable
 internal fun Modifier.selectionRing(selected: Boolean, corner: Dp): Modifier {
-    val ring by animateColorAsState(if (selected) Perelisto.colors.accent else Color.Transparent, tween(180), label = "ring")
+    val ring by animateColorAsState(if (selected) Perelisto.colors.label else Color.Transparent, tween(180), label = "ring")
     return border(2.dp, ring, RoundedCornerShape(corner + 4.dp)).padding(4.dp)
 }
 
@@ -262,7 +301,7 @@ internal fun rememberSelectionTick(): () -> Unit {
 }
 
 @Composable
-internal fun SettingsDivider() = HorizontalDivider(color = Perelisto.colors.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp))
+internal fun SettingsDivider() = HorizontalDivider(color = Perelisto.colors.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 18.dp, end = 16.dp))
 
 /** Shared labelled slider with native adjustable accessibility semantics. */
 @Composable

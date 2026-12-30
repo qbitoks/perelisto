@@ -48,11 +48,13 @@ internal fun TextSettingsTab(editor: SettingsEditor) {
             String.format(Locale.getDefault(), "%.1f", style.firstLineIndent), Icons.AutoMirrored.Rounded.FormatIndentDecrease, Icons.AutoMirrored.Rounded.FormatIndentIncrease) {
             update(style.copy(firstLineIndent = it))
         }
+        SettingsDivider()
         SettingsSubheader(stringResource(R.string.spacing_sub_letters))
         SettingsSlider(stringResource(R.string.settings_character_spacing), style.letterSpacingPct.toFloat(), -10f..10f, 1f,
             "${style.letterSpacingPct} %") { update(style.copy(letterSpacingPct = it.roundToInt())) }
         SettingsSlider(stringResource(R.string.settings_word_spacing), style.wordSpacingPct.toFloat(), -20f..20f, 1f,
             "${style.wordSpacingPct} %") { update(style.copy(wordSpacingPct = it.roundToInt())) }
+        SettingsDivider()
         SettingsSubheader(stringResource(R.string.spacing_sub_page))
         SettingsSlider(stringResource(R.string.settings_margins), style.marginsPct.toFloat(), 0f..15f, 1f,
             "${style.marginsPct} %", ReaderSpacingIcons.Narrow, ReaderSpacingIcons.Wide) { update(style.copy(marginsPct = it.roundToInt())) }

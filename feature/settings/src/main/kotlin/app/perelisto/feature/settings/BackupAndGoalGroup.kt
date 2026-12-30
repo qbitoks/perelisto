@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,7 +47,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-private val GoalBlue = Color(0xFF009BE8)
 private val DailyGoalPresets = listOf(0, 5, 10, 15, 20, 30, 45, 60, 90)
 
 /** Local JSON backup export/import group in «Настройки». */
@@ -117,13 +115,13 @@ internal fun BackupGroup(vm: SettingsViewModel) {
     GroupedCard {
         GroupedRow(
             stringResource(R.string.settings_backup_export),
-            icon = Icons.Rounded.Upload,
+            icon = Icons.Outlined.FileUpload,
             enabled = !busy,
             onClick = { exportLauncher.launch("perelisto-backup.json") },
         )
         GroupedRow(
             stringResource(R.string.settings_backup_import),
-            icon = Icons.Rounded.Download,
+            icon = Icons.Outlined.FileDownload,
             enabled = !busy,
             showDivider = false,
             onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
@@ -134,7 +132,7 @@ internal fun BackupGroup(vm: SettingsViewModel) {
         note,
         style = PerelistoType.footnote,
         color = if (status != null && isError) c.destructive else c.secondaryLabel,
-        modifier = Modifier.padding(start = 34.dp, end = 34.dp, top = 8.dp),
+        modifier = Modifier.padding(start = 36.dp, end = 36.dp, top = 8.dp),
     )
 }
 
@@ -151,29 +149,31 @@ internal fun DailyGoalSheet(
             title = stringResource(R.string.settings_daily_goal),
             trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.settings_close), onDismiss) },
         )
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            FlowRow(
-                Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                DailyGoalPresets.forEach { preset ->
-                    val selected = currentMinutes == preset
-                    val label = if (preset == 0) {
-                        stringResource(R.string.settings_daily_goal_off)
-                    } else {
-                        stringResource(R.string.settings_daily_goal_min, preset)
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 24.dp)) {
+            GroupedCard {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DailyGoalPresets.forEach { preset ->
+                        val selected = currentMinutes == preset
+                        val label = if (preset == 0) {
+                            stringResource(R.string.settings_daily_goal_off)
+                        } else {
+                            stringResource(R.string.settings_daily_goal_min, preset)
+                        }
+                        Text(
+                            label,
+                            style = PerelistoType.subheadline.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+                            color = if (selected) c.background else c.label,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (selected) c.label else c.fill)
+                                .clickable { onPick(preset); onDismiss() }
+                                .padding(horizontal = 16.dp, vertical = 9.dp),
+                        )
                     }
-                    Text(
-                        label,
-                        style = PerelistoType.subheadline.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-                        color = if (selected) Color.White else c.label,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(if (selected) GoalBlue else c.card)
-                            .clickable { onPick(preset); onDismiss() }
-                            .padding(horizontal = 16.dp, vertical = 9.dp),
-                    )
                 }
             }
         }

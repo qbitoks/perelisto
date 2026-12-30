@@ -51,8 +51,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
-import app.perelisto.core.designsystem.UiSans
 import app.perelisto.core.designsystem.components.glass
 import app.perelisto.core.layout.Page
 import app.perelisto.core.layout.PageRenderer
@@ -91,6 +91,7 @@ internal fun SelectionLayer(
     page: Page,
     selection: TextSpan,
     origin: Offset,
+    topLimit: Float,
     limit: Float,
     palette: ReaderPalette,
     actions: SelectionActions,
@@ -125,8 +126,9 @@ internal fun SelectionLayer(
             Modifier
                 .fillMaxWidth()
                 .offset {
-                    val y = if (below + menuSize.height <= limit) below else origin.y + start.top - gap - menuSize.height
-                    IntOffset(0, y.roundToInt())
+                    val raw = if (below + menuSize.height <= limit) below else origin.y + start.top - gap - menuSize.height
+                    val maxY = (limit - menuSize.height).coerceAtLeast(topLimit)
+                    IntOffset(0, raw.coerceIn(topLimit, maxY).roundToInt())
                 }
                 .onSizeChanged { menuSize = it },
             contentAlignment = Alignment.TopCenter,
@@ -212,7 +214,7 @@ private fun CapsuleItem(text: String, color: Color, onClick: () -> Unit) {
         Modifier.fillMaxHeight().clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = color, fontFamily = UiSans, fontSize = 15.sp, maxLines = 1)
+        Text(text, style = PerelistoType.subheadline, color = color, maxLines = 1)
     }
 }
 
@@ -251,18 +253,18 @@ private fun SelectionMenu(palette: ReaderPalette, actions: SelectionActions, mod
 @Composable
 private fun MenuRow(icon: ImageVector, text: String, onClick: () -> Unit, tint: Color) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onClick).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().heightIn(min = 46.dp).clickable(onClick = onClick).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(21.dp))
-        Text(text, color = tint, fontFamily = UiSans, fontSize = 16.sp)
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+        Text(text, style = PerelistoType.body, color = tint)
     }
 }
 
 @Composable
 private fun MenuDivider(color: Color) {
-    HorizontalDivider(color = color.copy(alpha = 0.14f), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp))
+    HorizontalDivider(color = Perelisto.colors.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
 }
 
 /** Shares a passage as Apple does: the quote, then where it comes from. */

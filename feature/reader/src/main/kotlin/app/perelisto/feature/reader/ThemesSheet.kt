@@ -215,7 +215,7 @@ private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> 
                             .clip(CircleShape)
                             .selectable(i == selected, role = Role.Tab) { onSelect(i) }
                             .semantics { if (hasDot) stateDescription = ownLabel }
-                            .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                            .heightIn(min = 30.dp).padding(horizontal = 4.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                             TabLabel(label, i == selected, hasDot)
                         }
                     }
@@ -226,11 +226,12 @@ private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> 
                 labels.forEachIndexed { i, label ->
                     val hasDot = dots.getOrElse(i) { false }
                     Box(Modifier.width(widths[i])
+                        .then(if (i == selected) Modifier.shadow(2.dp, CircleShape) else Modifier)
                         .clip(CircleShape)
-                        .then(if (i == selected) Modifier.shadow(2.dp, CircleShape).background(raised) else Modifier)
+                        .then(if (i == selected) Modifier.background(raised) else Modifier)
                         .selectable(i == selected, role = Role.Tab) { onSelect(i) }
                         .semantics { if (hasDot) stateDescription = ownLabel }
-                        .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                        .heightIn(min = 30.dp).padding(horizontal = 4.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                         TabLabel(label, i == selected, hasDot)
                     }
                 }

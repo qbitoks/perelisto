@@ -35,12 +35,12 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircleOutline
-import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.FileOpen
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -347,7 +347,7 @@ private fun LibraryMenuButton(vm: LibraryViewModel, actions: LibraryHostActions)
         PullDownMenu(open, { open = false }, checkColumn = true) {
             Item(stringResource(R.string.library_select), vm::startSelection, icon = Icons.Rounded.CheckCircleOutline)
             Divider()
-            Item(stringResource(R.string.library_view_grid), { vm.setLayout(LibraryLayout.Grid) }, icon = Icons.Rounded.GridView, checked = prefs.layout == LibraryLayout.Grid)
+            Item(stringResource(R.string.library_view_grid), { vm.setLayout(LibraryLayout.Grid) }, icon = Icons.Outlined.GridView, checked = prefs.layout == LibraryLayout.Grid)
             Item(stringResource(R.string.library_view_list), { vm.setLayout(LibraryLayout.List) }, icon = Icons.AutoMirrored.Rounded.List, checked = prefs.layout == LibraryLayout.List)
             Divider()
             Header(stringResource(R.string.library_sort_header))
@@ -356,8 +356,8 @@ private fun LibraryMenuButton(vm: LibraryViewModel, actions: LibraryHostActions)
             Item(stringResource(R.string.library_sort_author), { vm.setSort(LibrarySort.Author) }, checked = prefs.sort == LibrarySort.Author)
             Item(stringResource(R.string.library_sort_manual), { vm.setSort(LibrarySort.Manual) }, checked = prefs.sort == LibrarySort.Manual)
             Divider()
-            Item(stringResource(R.string.library_add_books), actions.onAddBooks, icon = Icons.Rounded.FileOpen)
-            Item(stringResource(R.string.library_watch_folder), actions.onPickFolder, icon = Icons.Rounded.CreateNewFolder)
+            Item(stringResource(R.string.library_add_books), actions.onAddBooks, icon = Icons.Outlined.FileOpen)
+            Item(stringResource(R.string.library_watch_folder), actions.onPickFolder, icon = Icons.Outlined.CreateNewFolder)
             if (prefs.watchedFolder != null) {
                 Item(stringResource(R.string.library_scan_now), vm::scanNow)
                 Item(stringResource(R.string.library_stop_watching), { vm.watchFolder(null) })
@@ -437,15 +437,16 @@ private fun ListBook(
 /** Round selection mark on a cover in «Выбор» mode. */
 @Composable
 internal fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
+    val c = Perelisto.colors
     Box(
         modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (selected) Color(0xFF1C1C1E) else Color.Black.copy(alpha = 0.15f))
-            .border(1.5.dp, Color.White, CircleShape),
+            .background(if (selected) c.label else Color.Black.copy(alpha = 0.2f))
+            .border(1.5.dp, if (selected) c.background.copy(alpha = 0.85f) else Color.White, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(15.dp))
+        if (selected) Icon(Icons.Rounded.Check, null, tint = c.background, modifier = Modifier.size(15.dp))
     }
 }
 

@@ -17,9 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -50,28 +47,36 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoTheme
+import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
-import app.perelisto.core.designsystem.UiSans
+import app.perelisto.core.designsystem.components.CircleButton
+import app.perelisto.core.designsystem.components.CircleButtonStyle
 import app.perelisto.core.designsystem.components.PerelistoSheet
+import app.perelisto.core.designsystem.components.SheetHeader
 import app.perelisto.core.model.Block
 import app.perelisto.core.model.Span
 import coil3.compose.AsyncImage
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FootnoteSheet(blocks: List<Block>, palette: ReaderPalette, bookFont: FontFamily, onDismiss: () -> Unit) {
-    PerelistoSheet(onDismiss = onDismiss, containerColor = palette.chrome, contentColor = palette.text, handle = true) {
+    val c = Perelisto.colors
+    PerelistoSheet(onDismiss = onDismiss, containerColor = palette.sheet(), contentColor = c.label) {
+        SheetHeader(
+            title = stringResource(R.string.footnote),
+            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss) },
+        )
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 32.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 32.dp),
         ) {
-            Text(stringResource(R.string.footnote), color = palette.secondary, fontFamily = UiSans, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp))
             blocks.forEach { block ->
                 if (block is Block.Text) {
-                    Text(block.toAnnotated(), fontFamily = bookFont, fontSize = 17.sp, lineHeight = 25.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(block.toAnnotated(), color = c.label, fontFamily = bookFont, fontSize = 17.sp, lineHeight = 25.sp, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
         }
@@ -159,19 +164,22 @@ internal fun ImageViewer(file: File, onDismiss: () -> Unit) {
                     },
             )
             if (!black) {
-                Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(
-                        stringResource(R.string.image_title),
-                        color = Color.Black,
-                        fontFamily = UiSans,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                    RoundButton(
-                        Icons.Rounded.Check, stringResource(R.string.image_close), Color(0xFF1C1C1E), Color.White,
-                        Modifier.align(Alignment.CenterEnd), onClick = onDismiss,
-                    )
+                PerelistoTheme(dark = false) {
+                    Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Text(
+                            stringResource(R.string.image_title),
+                            style = PerelistoType.headline,
+                            color = Color.Black,
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                        CircleButton(
+                            Icons.Rounded.Check,
+                            stringResource(R.string.image_close),
+                            onDismiss,
+                            style = CircleButtonStyle.Confirm,
+                            modifier = Modifier.align(Alignment.CenterEnd),
+                        )
+                    }
                 }
             }
         }

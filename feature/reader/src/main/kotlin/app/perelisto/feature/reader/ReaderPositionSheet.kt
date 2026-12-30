@@ -68,17 +68,16 @@ internal fun ReaderPositionSheet(vm: ReaderViewModel, onDismiss: () -> Unit) {
             SheetHeader(stringResource(R.string.reader_position_title), trailing = {
                 CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
             })
-            HorizontalDivider(color = c.separator, thickness = 0.5.dp)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), overscrollEffect = null).padding(bottom = 24.dp)) {
                 if (total != null) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Box(Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
                         SettingsSegments(mode, listOf(
                             SegmentOption(0, stringResource(R.string.reader_page_word)),
                             SegmentOption(1, stringResource(R.string.reader_percent_label)),
                         )) { mode = it }
                     }
                 } else Text(stringResource(R.string.reader_scrub_loading), style = PerelistoType.footnote,
-                    color = c.secondaryLabel, modifier = Modifier.padding(horizontal = 34.dp, vertical = 16.dp))
+                    color = c.secondaryLabel, modifier = Modifier.padding(horizontal = 36.dp, vertical = 16.dp))
                 val label = stringResource(if (mode == 0) R.string.reader_page_word else R.string.reader_percent_label)
                 GroupedCard {
                     Text(label, style = PerelistoType.subheadline, color = c.secondaryLabel,
@@ -99,18 +98,24 @@ internal fun ReaderPositionSheet(vm: ReaderViewModel, onDismiss: () -> Unit) {
                 val range = if (mode == 0 && total != null) stringResource(R.string.reader_page_range, total)
                     else stringResource(R.string.reader_percent_range)
                 Text(range, style = PerelistoType.footnote, color = c.secondaryLabel,
-                    modifier = Modifier.padding(horizontal = 34.dp, vertical = 8.dp).semantics {
+                    modifier = Modifier.padding(horizontal = 36.dp, vertical = 8.dp).semantics {
                         if (input.text.isNotEmpty() && !valid) error(range)
                     })
-                CapsuleButton(stringResource(R.string.reader_go_to), ::jump, enabled = valid,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth())
+                CapsuleButton(
+                    stringResource(R.string.reader_go_to),
+                    ::jump,
+                    enabled = valid,
+                    container = if (valid) c.label else c.capsule,
+                    contentColor = c.background,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
+                )
                 GroupHeader(stringResource(R.string.reader_recent_jumps))
                 GroupedCard {
                     if (history.isEmpty()) Text(stringResource(R.string.reader_no_jumps), style = PerelistoType.body,
                         color = c.secondaryLabel, modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp))
                     history.forEachIndexed { index, target ->
                         if (index > 0) HorizontalDivider(color = c.separator, thickness = 0.5.dp,
-                            modifier = Modifier.padding(start = 18.dp))
+                            modifier = Modifier.padding(start = 18.dp, end = 16.dp))
                         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) {
                             vm.goTo(target)
                             onDismiss()
