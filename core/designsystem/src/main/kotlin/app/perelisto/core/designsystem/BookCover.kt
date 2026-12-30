@@ -55,8 +55,8 @@ fun BookCover(
     /** Keep the cover's own proportions (library shelves) instead of forcing 2:3. */
     naturalAspect: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(1.5.dp)
-    val shadow = Modifier.softShadow(radius = elevation * 1.6f, offsetY = elevation * 0.45f, cornerRadius = 1.5.dp)
+    val shape = RoundedCornerShape(PerelistoRadius.Cover)
+    val shadow = Modifier.softShadow(radius = elevation * 1.6f, offsetY = elevation * 0.45f, cornerRadius = PerelistoRadius.Cover)
     val context = LocalContext.current
     val stamp = coverFile?.lastModified() ?: 0L
     val coverRequest = remember(coverFile, stamp) {

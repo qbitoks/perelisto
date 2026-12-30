@@ -8,16 +8,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CheckCircleOutline
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,13 +93,13 @@ internal fun MoreButton(
     Box {
         Box(
             Modifier
-                .size(38.dp)
+                .size(44.dp)
                 .clip(CircleShape)
                 .clickable(enabled = enabled, role = Role.Button) { open = true },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Rounded.MoreHoriz,
+                Icons.Outlined.MoreHoriz,
                 contentDescription = stringResource(R.string.library_more),
                 tint = tint,
                 modifier = Modifier.size(22.dp),
@@ -123,7 +123,7 @@ internal fun BookMenu(
     var infoOpen by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     val e = item.entity
-    val share = MenuAction(stringResource(R.string.action_share), Icons.Rounded.IosShare) { shareBook(ctx, vm, item) }
+    val share = MenuAction(stringResource(R.string.action_share), Icons.Outlined.IosShare) { shareBook(ctx, vm, item) }
     val want = MenuAction(
         stringResource(R.string.action_want_to_read),
         if (e.wantToRead) Icons.Rounded.CheckCircle else Icons.Outlined.AddCircleOutline,
@@ -132,22 +132,22 @@ internal fun BookMenu(
     PullDownMenu(expanded, onDismiss, width = 280.dp) {
         if (context is MenuContext.InShelf) Actions(share) else Actions(share, want)
         if (context is MenuContext.InShelf && context.shelf != Shelf.Books && context.shelf !is Shelf.Series) {
-            Item(stringResource(R.string.action_remove_from, context.name), { vm.removeFrom(context.shelf, item.id) }, icon = Icons.Rounded.RemoveCircleOutline)
+            Item(stringResource(R.string.action_remove_from, context.name), { vm.removeFrom(context.shelf, item.id) }, icon = Icons.Outlined.RemoveCircleOutline)
         }
-        Item(stringResource(R.string.action_add_to_collection), { onAddToCollection(item) }, icon = Icons.AutoMirrored.Rounded.PlaylistAdd)
+        Item(stringResource(R.string.action_add_to_collection), { onAddToCollection(item) }, icon = Icons.AutoMirrored.Outlined.PlaylistAdd)
         Item(
             stringResource(if (e.isFinished) R.string.action_mark_unfinished else R.string.action_mark_finished),
             { vm.setFinished(item.id, !e.isFinished) },
-            icon = Icons.Rounded.CheckCircleOutline,
+            icon = Icons.Outlined.CheckCircle,
         )
         Divider()
         Item(stringResource(R.string.action_book_info), { infoOpen = true }, icon = Icons.Outlined.Info)
         Item(stringResource(R.string.action_rename), { renaming = true }, icon = Icons.Outlined.Edit)
         Divider()
         if (context == MenuContext.Continue) {
-            Item(stringResource(R.string.action_remove_from_continue), { vm.removeFromContinue(item.id) }, icon = Icons.Rounded.RemoveCircleOutline)
+            Item(stringResource(R.string.action_remove_from_continue), { vm.removeFromContinue(item.id) }, icon = Icons.Outlined.RemoveCircleOutline)
         }
-        Item(stringResource(R.string.action_delete), { deleting = true }, icon = Icons.Rounded.DeleteOutline, destructive = true)
+        Item(stringResource(R.string.action_delete), { deleting = true }, icon = Icons.Outlined.Delete, destructive = true)
     }
 
     if (infoOpen) {

@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoMotion
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 
 /** A button in the top row of a menu: icon above a short label («Поделиться», «Хочу прочесть»). */
@@ -84,17 +86,23 @@ fun PullDownMenu(
     val provider = remember(offset, density) { MenuPosition(offset, density) }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
         val transition = rememberTransition(visible, label = "menu")
-        val alpha by transition.animateFloat({ tween(if (targetState) 120 else 90) }, label = "menuAlpha") { if (it) 1f else 0f }
-        val scale by transition.animateFloat({ tween(if (targetState) 160 else 90) }, label = "menuScale") { if (it) 1f else 0.92f }
-        val shape = RoundedCornerShape(22.dp)
+        val alpha by transition.animateFloat(
+            { tween(if (targetState) PerelistoMotion.MenuOpenAlphaMs else PerelistoMotion.MenuCloseMs) },
+            label = "menuAlpha",
+        ) { if (it) 1f else 0f }
+        val scale by transition.animateFloat(
+            { tween(if (targetState) PerelistoMotion.MenuOpenScaleMs else PerelistoMotion.MenuCloseMs) },
+            label = "menuScale",
+        ) { if (it) 1f else PerelistoMotion.MenuScale }
+        val shape = RoundedCornerShape(PerelistoRadius.Overlay)
         Box(Modifier.padding(ShadowRoom)) {
             Column(
                 modifier
                     .width(width)
                     .graphicsLayer { this.alpha = alpha; scaleX = scale; scaleY = scale; transformOrigin = provider.origin }
                     .shadow(18.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
-                    .background(c.glassFallback.copy(alpha = 0.98f), shape)
-                    .border(0.5.dp, if (c.isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f), shape)
+                    .background(c.glassFallback, shape)
+                    .border(0.5.dp, glassHairline(c.isDark), shape)
                     .clip(shape)
                     .heightIn(max = 560.dp)
                     .verticalScroll(rememberScrollState())
@@ -171,7 +179,7 @@ class PullDownMenuScope internal constructor(
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 46.dp)
+                .heightIn(min = 48.dp)
                 .clickable { dismiss(); onClick() }
                 .padding(start = if (checkColumn) 10.dp else 20.dp, end = 18.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -206,7 +214,7 @@ class PullDownMenuScope internal constructor(
         HorizontalDivider(
             color = Perelisto.colors.separator,
             thickness = 0.5.dp,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            modifier = Modifier.padding(start = if (checkColumn) 36.dp else 20.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
         )
     }
 }

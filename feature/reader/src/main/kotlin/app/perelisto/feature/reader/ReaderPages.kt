@@ -28,6 +28,7 @@ import app.perelisto.core.data.settings.FooterStyle
 import app.perelisto.core.data.settings.LineAlign
 import app.perelisto.core.data.settings.PageHeader
 import app.perelisto.core.data.settings.PageTurn
+import app.perelisto.core.designsystem.PerelistoMotion
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.readerChromeSeparator
 import app.perelisto.core.layout.Mark
@@ -69,8 +70,8 @@ internal fun BoxScope.ReaderPages(
     val bookmarks by vm.bookmarks.collectAsStateWithLifecycle()
     // Dimming stays whole while controls show, so opening them never flashes the page.
     val guideFade = settings.guideDim.fade
-    val headerAlpha by animateFloatAsState(if (marks) 0f else 1f, tween(150), label = "pageHeader")
-    val footerAlpha by animateFloatAsState(if (controls.chromeVisible) 0f else 1f, tween(150), label = "pageFooter")
+    val headerAlpha by animateFloatAsState(if (marks) 0f else 1f, tween(PerelistoMotion.FastMs), label = "pageHeader")
+    val footerAlpha by animateFloatAsState(if (controls.chromeVisible) 0f else 1f, tween(PerelistoMotion.FastMs), label = "pageFooter")
     when {
         state.error -> Text(
             stringResource(R.string.reader_error),

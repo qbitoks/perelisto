@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -26,10 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 
 /** Group title above a card: «Текст», «Универсальный доступ и макет». */
@@ -50,7 +53,7 @@ fun GroupedCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
         modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(PerelistoRadius.Large))
             .background(Perelisto.colors.card),
         content = content,
     )
@@ -83,24 +86,25 @@ fun GroupedRow(
     onClick: (() -> Unit)? = null,
 ) {
     val c = Perelisto.colors
-    val contentAlpha = if (enabled) 1f else 0.35f
+    val contentAlpha = if (enabled) 1f else 0.38f
+    val showRemove = editing && onRemove != null
     Column(modifier) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 50.dp)
+                .heightIn(min = 52.dp)
                 .then(if (onClick != null && enabled && !editing) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(start = 18.dp, end = 16.dp),
+                .padding(start = if (showRemove) 9.dp else 18.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (editing && onRemove != null) {
-                Icon(
-                    Icons.Rounded.RemoveCircle,
-                    contentDescription = null,
-                    tint = c.destructive,
-                    modifier = Modifier.size(26.dp).clip(RoundedCornerShape(13.dp)).clickable(onClick = onRemove),
-                )
-                Spacer(Modifier.width(14.dp))
+            if (showRemove) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onRemove),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.RemoveCircle, contentDescription = null, tint = c.destructive, modifier = Modifier.size(26.dp))
+                }
+                Spacer(Modifier.width(5.dp))
             }
             when {
                 leading != null -> Box(Modifier.width(36.dp)) { leading() }

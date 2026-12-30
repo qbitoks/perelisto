@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -111,7 +111,7 @@ internal fun ReadingSettingsSheet(
     val palette = animatedPalette(readerPalette(settings))
     val config = LocalConfiguration.current
     val wideSheet = config.screenWidthDp > config.screenHeightDp && config.screenWidthDp >= AdaptiveMath.SHELF_TWO_COLUMN_DP
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground, contentColor = c.label, wide = wideSheet) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true, contentColor = c.label, wide = wideSheet) {
         if (brightness != null) {
             val window = (LocalView.current.parent as? DialogWindowProvider)?.window
             DisposableEffect(window, brightness.value) {
@@ -125,7 +125,7 @@ internal fun ReadingSettingsSheet(
                     Text(title, style = PerelistoType.headline, color = c.label, maxLines = 1, textAlign = TextAlign.Center)
                     subtitle()
                 }
-                CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss, Modifier.align(Alignment.CenterEnd))
+                CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss, Modifier.align(Alignment.CenterEnd))
             }
             BoxWithConstraints(Modifier.weight(1f)) {
                 val wide = maxWidth > maxHeight
@@ -172,7 +172,7 @@ private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> 
     val ownLabel = stringResource(R.string.settings_own_mark)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val style = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold)
+    val style = PerelistoType.subheadlineStrong
     val widths = labels.mapIndexed { i, label ->
         with(density) { measurer.measure(label, style).size.width.toDp() } + 16.dp + if (dots.getOrElse(i) { false }) 9.dp else 0.dp
     }
@@ -186,8 +186,7 @@ private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> 
         }
         @Composable fun TabLabel(label: String, isSelected: Boolean, hasDot: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(label, style = PerelistoType.subheadline,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                Text(label, style = if (isSelected) PerelistoType.subheadlineStrong else PerelistoType.subheadline,
                     color = c.label, textAlign = TextAlign.Center, maxLines = 1)
                 if (hasDot) Box(Modifier.size(5.dp).clip(CircleShape).background(c.accent))
             }
@@ -196,8 +195,8 @@ private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> 
             val totalWeight = widths.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(1f)
             val startFraction = widths.take(selected).sumOf { it.value.toDouble() }.toFloat() / totalWeight
             val widthFraction = widths[selected].value / totalWeight
-            val pillOffset by animateDpAsState(maxWidth * startFraction, spring(dampingRatio = 0.85f, stiffness = 550f), label = "tabOffset")
-            val pillWidth by animateDpAsState(maxWidth * widthFraction, spring(dampingRatio = 0.85f, stiffness = 550f), label = "tabWidth")
+            val pillOffset by animateDpAsState(maxWidth * startFraction, PerelistoMotion.PillSpring, label = "tabOffset")
+            val pillWidth by animateDpAsState(maxWidth * widthFraction, PerelistoMotion.PillSpring, label = "tabWidth")
             Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 Box(
                     Modifier
@@ -243,7 +242,7 @@ private fun SettingsTabs(selected: Int, dots: List<Boolean>, onSelect: (Int) -> 
 /** Theme switches cross-fade the preview instead of snapping. */
 @Composable
 private fun animatedPalette(target: ReaderPalette): ReaderPalette {
-    @Composable fun Color.animated() = animateColorAsState(this, tween(220), label = "palette").value
+    @Composable fun Color.animated() = animateColorAsState(this, tween(PerelistoMotion.StandardMs), label = "palette").value
     return target.copy(background = target.background.animated(), text = target.text.animated(),
         secondary = target.secondary.animated(), chrome = target.chrome.animated())
 }

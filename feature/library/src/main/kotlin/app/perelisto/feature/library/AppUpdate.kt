@@ -26,6 +26,7 @@ import app.perelisto.core.data.modules.InstallState
 import app.perelisto.core.data.modules.ModuleApk
 import app.perelisto.core.data.modules.ModuleInstaller
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.components.softShadow
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -70,11 +71,11 @@ fun AppUpdateCard(modifier: Modifier = Modifier, vm: AppUpdateViewModel = hiltVi
         is InstallState.Failed -> stringResource(R.string.update_retry)
         InstallState.Idle -> stringResource(R.string.update_install)
     }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(PerelistoRadius.Large)
     Row(
         modifier
             .fillMaxWidth()
-            .then(if (!c.isDark) Modifier.softShadow(radius = 8.dp, offsetY = 2.dp, color = Color.Black.copy(alpha = 0.08f), cornerRadius = 20.dp) else Modifier)
+            .then(if (!c.isDark) Modifier.softShadow(radius = 8.dp, offsetY = 2.dp, color = Color.Black.copy(alpha = 0.08f), cornerRadius = PerelistoRadius.Large) else Modifier)
             .clip(shape)
             .background(c.card)
             .border(0.5.dp, c.separator.copy(alpha = if (c.isDark) 0.5f else 0.7f), shape)

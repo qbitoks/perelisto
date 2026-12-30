@@ -7,17 +7,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -143,18 +145,18 @@ internal fun DailyGoalSheet(
     onPick: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = Perelisto.colors
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
+        val sc = Perelisto.colors
         SheetHeader(
             title = stringResource(R.string.settings_daily_goal),
-            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.settings_close), onDismiss) },
+            trailing = { CircleButton(Icons.Outlined.Close, stringResource(R.string.settings_close), onDismiss) },
         )
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 24.dp)) {
             GroupedCard {
                 FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     DailyGoalPresets.forEach { preset ->
                         val selected = currentMinutes == preset
@@ -163,16 +165,23 @@ internal fun DailyGoalSheet(
                         } else {
                             stringResource(R.string.settings_daily_goal_min, preset)
                         }
-                        Text(
-                            label,
-                            style = PerelistoType.subheadline.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-                            color = if (selected) c.background else c.label,
-                            modifier = Modifier
+                        Box(
+                            Modifier
+                                .defaultMinSize(minHeight = 44.dp)
                                 .clip(CircleShape)
-                                .background(if (selected) c.label else c.fill)
-                                .clickable { onPick(preset); onDismiss() }
-                                .padding(horizontal = 16.dp, vertical = 9.dp),
-                        )
+                                .clickable { onPick(preset); onDismiss() },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                label,
+                                style = if (selected) PerelistoType.subheadlineStrong else PerelistoType.subheadline,
+                                color = if (selected) sc.background else sc.label,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (selected) sc.label else sc.fill)
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                            )
+                        }
                     }
                 }
             }

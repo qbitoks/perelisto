@@ -8,7 +8,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -63,10 +63,10 @@ internal fun ReaderPositionSheet(vm: ReaderViewModel, onDismiss: () -> Unit) {
         if (mode == 0) vm.goToPage(checkNotNull(page)) else vm.goToProgress(checkNotNull(percent))
         onDismiss()
     }
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
         Column(Modifier.fillMaxHeight().navigationBarsPadding().imePadding()) {
             SheetHeader(stringResource(R.string.reader_position_title), trailing = {
-                CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
+                CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss)
             })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), overscrollEffect = null).padding(bottom = 24.dp)) {
                 if (total != null) {
@@ -116,7 +116,7 @@ internal fun ReaderPositionSheet(vm: ReaderViewModel, onDismiss: () -> Unit) {
                     history.forEachIndexed { index, target ->
                         if (index > 0) HorizontalDivider(color = c.separator, thickness = 0.5.dp,
                             modifier = Modifier.padding(start = 18.dp, end = 16.dp))
-                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) {
                             vm.goTo(target)
                             onDismiss()
                         }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,

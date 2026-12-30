@@ -31,18 +31,18 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.rounded.List
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircleOutline
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -155,7 +155,7 @@ fun LibraryScreen(
             contentPadding = PaddingValues(
                 start = if (grid) 32.dp else 0.dp,
                 end = if (grid) 32.dp else 0.dp,
-                bottom = contentPadding.calculateBottomPadding() + 24.dp,
+                bottom = contentPadding.calculateBottomPadding(),
             ),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(if (grid) 22.dp else 0.dp),
@@ -170,7 +170,7 @@ fun LibraryScreen(
                         }
                     } else {
                         LargeTitleHeader(stringResource(R.string.library_title)) {
-                            CircleButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_collections), actions.onCollections)
+                            CircleButton(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.library_collections), actions.onCollections)
                             LibraryMenuButton(vm, actions)
                         }
                     }
@@ -205,7 +205,7 @@ fun LibraryScreen(
                             Spacer(Modifier.height(24.dp))
                             CapsuleButton(stringResource(R.string.add_books), actions.onAddBooks, container = c.label, contentColor = c.background)
                             Spacer(Modifier.height(10.dp))
-                            CapsuleButton(stringResource(R.string.open_catalog), actions.onOpenCatalog, container = c.fill, contentColor = c.label)
+                            CapsuleButton(stringResource(R.string.open_catalog), actions.onOpenCatalog, container = c.capsule, contentColor = c.label)
                         }
                     }
                 }
@@ -247,7 +247,7 @@ fun LibraryScreen(
                             Spacer(Modifier.height(8.dp))
                             Text(stringResource(R.string.filter_empty_text), style = PerelistoType.subheadline, color = c.secondaryLabel, textAlign = TextAlign.Center)
                             Spacer(Modifier.height(20.dp))
-                            CapsuleButton(stringResource(R.string.filter_all), { vm.filter = LibraryFilter.All }, container = c.fill, contentColor = c.label)
+                            CapsuleButton(stringResource(R.string.filter_all), { vm.filter = LibraryFilter.All }, container = c.capsule, contentColor = c.label)
                         }
                     }
                 }
@@ -305,15 +305,15 @@ fun LibraryScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                CircleButton(Icons.Rounded.DeleteOutline, stringResource(R.string.library_delete_selected), { deleting = true }, size = 52.dp, enabled = enabled)
+                CircleButton(Icons.Outlined.Delete, stringResource(R.string.library_delete_selected), { deleting = true }, size = 52.dp, enabled = enabled)
                 GlassCapsule(
                     stringResource(R.string.library_add_to),
                     { if (enabled) actions.onAddToCollection(vm.selection) },
-                    icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                    icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
                     height = 52.dp,
                 )
                 CircleButton(
-                    Icons.Rounded.IosShare,
+                    Icons.Outlined.IosShare,
                     stringResource(R.string.library_share),
                     {
                         BookSharing.share(context, books.filter { it.id in vm.selection }.mapNotNull { b -> vm.bookFile(b)?.let { it to b.title } })
@@ -343,12 +343,12 @@ private fun LibraryMenuButton(vm: LibraryViewModel, actions: LibraryHostActions)
     val prefs by vm.librarySettings.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     Box {
-        CircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.library_more), { open = true })
+        CircleButton(Icons.Outlined.MoreHoriz, stringResource(R.string.library_more), { open = true })
         PullDownMenu(open, { open = false }, checkColumn = true) {
-            Item(stringResource(R.string.library_select), vm::startSelection, icon = Icons.Rounded.CheckCircleOutline)
+            Item(stringResource(R.string.library_select), vm::startSelection, icon = Icons.Outlined.CheckCircle)
             Divider()
             Item(stringResource(R.string.library_view_grid), { vm.setLayout(LibraryLayout.Grid) }, icon = Icons.Outlined.GridView, checked = prefs.layout == LibraryLayout.Grid)
-            Item(stringResource(R.string.library_view_list), { vm.setLayout(LibraryLayout.List) }, icon = Icons.AutoMirrored.Rounded.List, checked = prefs.layout == LibraryLayout.List)
+            Item(stringResource(R.string.library_view_list), { vm.setLayout(LibraryLayout.List) }, icon = Icons.AutoMirrored.Outlined.List, checked = prefs.layout == LibraryLayout.List)
             Divider()
             Header(stringResource(R.string.library_sort_header))
             Item(stringResource(R.string.library_sort_recent), { vm.setSort(LibrarySort.Recent) }, checked = prefs.sort == LibrarySort.Recent)
@@ -415,7 +415,7 @@ private fun ListBook(
                 BookCover(item.title, item.author, item.cover, Modifier.fillMaxWidth().heightIn(max = 78.dp).bookTransition("library-${item.id}"), elevation = 3.dp, naturalAspect = true)
             }
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(item.title, style = PerelistoType.body, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.title, style = PerelistoType.headline, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(item.author ?: stringResource(R.string.book_unknown_author), style = PerelistoType.subheadline, color = c.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val seriesName = item.entity.series?.trim()?.takeIf { it.isNotEmpty() }
                 if (seriesName != null) {
@@ -430,7 +430,7 @@ private fun ListBook(
             }
             if (vm.selecting) SelectionMark(selected, Modifier.padding(start = 12.dp))
         }
-        HorizontalDivider(color = c.separator, thickness = 0.5.dp)
+        HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 68.dp))
     }
 }
 

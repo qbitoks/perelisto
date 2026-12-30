@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -66,7 +66,7 @@ internal fun FootnoteSheet(blocks: List<Block>, palette: ReaderPalette, bookFont
     PerelistoSheet(onDismiss = onDismiss, containerColor = palette.sheet(), contentColor = c.label) {
         SheetHeader(
             title = stringResource(R.string.footnote),
-            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss) },
+            trailing = { CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss) },
         )
         Column(
             Modifier

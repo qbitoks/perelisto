@@ -57,6 +57,7 @@ internal fun ModulesGroup(vm: SettingsViewModel) {
                 stringResource(R.string.settings_pdf_in_module),
                 showDivider = false,
                 trailing = { IosSwitch(pdfInModule, vm::setPdfInModule) },
+                onClick = { vm.setPdfInModule(!pdfInModule) },
             )
         }
     }

@@ -225,7 +225,7 @@ internal fun DownloadGlyph(items: List<DownloadItem>) {
     val item = items.firstOrNull { it.readable } ?: items.firstOrNull { it.active } ?: items.firstOrNull() ?: return
     Box(Modifier.padding(start = 10.dp).size(24.dp), contentAlignment = Alignment.Center) {
         when {
-            item.readable -> Icon(Icons.Rounded.CheckCircle, null, tint = c.badgeText, modifier = Modifier.size(22.dp))
+            item.readable -> Icon(Icons.Rounded.CheckCircle, null, tint = c.accent, modifier = Modifier.size(22.dp))
             item.state == DownloadState.Running -> {
                 val fraction = item.fraction
                 if (fraction != null) {

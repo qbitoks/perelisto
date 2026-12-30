@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowCircleRight
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -68,11 +68,10 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<CollectionRow?>(null) }
 
-    PerelistoSheet(onDismiss = onDismiss, containerColor = Perelisto.colors.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
         if (editing) {
             SheetHeader(
                 title = stringResource(R.string.collections_title),
-                titleStyle = PerelistoType.sheetTitle,
                 trailing = { CircleButton(Icons.Rounded.Check, stringResource(R.string.library_done), { editing = false }, style = CircleButtonStyle.Confirm) },
             )
         } else {
@@ -82,7 +81,7 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
                 trailing = {
                     GlassCapsule(stringResource(R.string.collections_edit), { editing = true })
                     Spacer(Modifier.width(12.dp))
-                    CircleButton(Icons.Rounded.Close, stringResource(R.string.cancel), onDismiss)
+                    CircleButton(Icons.Outlined.Close, stringResource(R.string.cancel), onDismiss)
                 },
             )
         }
@@ -137,7 +136,7 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
                 if (!editing) {
                     GroupedRow(
                         title = stringResource(R.string.collections_new),
-                        icon = Icons.Rounded.Add,
+                        icon = Icons.Outlined.Add,
                         showDivider = false,
                         onClick = { creating = true },
                     )
@@ -176,11 +175,10 @@ fun CollectionsSheet(vm: LibraryViewModel, onOpen: (Shelf) -> Unit, onDismiss: (
 fun AddToCollectionSheet(vm: LibraryViewModel, bookIds: Set<String>, onDone: () -> Unit) {
     val rows by vm.allCollectionRows.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
-    PerelistoSheet(onDismiss = onDone, containerColor = Perelisto.colors.groupedBackground) {
+    PerelistoSheet(onDismiss = onDone, grouped = true) {
         SheetHeader(
             title = stringResource(R.string.collections_add_to),
-            titleStyle = PerelistoType.sheetTitle,
-            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.cancel), onDone) },
+            trailing = { CircleButton(Icons.Outlined.Close, stringResource(R.string.cancel), onDone) },
         )
         Column(Modifier.fillMaxHeight(0.9f).verticalScroll(rememberScrollState()).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Spacer(Modifier.height(4.dp))
@@ -209,7 +207,7 @@ fun AddToCollectionSheet(vm: LibraryViewModel, bookIds: Set<String>, onDone: () 
                 }
                 GroupedRow(
                     title = stringResource(R.string.collections_new),
-                    icon = Icons.Rounded.Add,
+                    icon = Icons.Outlined.Add,
                     showDivider = false,
                     onClick = { creating = true },
                 )

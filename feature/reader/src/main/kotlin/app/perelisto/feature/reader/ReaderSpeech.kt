@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -13,16 +12,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -92,15 +91,16 @@ internal fun rememberListenFrom(vm: ReaderViewModel): (Position) -> Unit {
     }
 }
 
-/** No voice for the book's language: say so and open the system TTS settings to install one. */
+/** No voice for the book's language: say so with [GlassToast] and open system TTS settings. */
 @Composable
-internal fun NoVoiceEffect(vm: ReaderViewModel, state: SpeechState) {
+internal fun NoVoiceEffect(vm: ReaderViewModel, state: SpeechState, snackbar: SnackbarHostState) {
     val context = LocalContext.current
+    val message = stringResource(R.string.speech_no_voice)
     LaunchedEffect(state.noVoice) {
         if (!state.noVoice) return@LaunchedEffect
-        Toast.makeText(context, R.string.speech_no_voice, Toast.LENGTH_LONG).show()
         openTtsSettings(context)
         vm.dismissNoVoice()
+        snackbar.showSnackbar(message)
     }
 }
 
@@ -123,7 +123,7 @@ internal fun SpeechMiniPlayer(
     val loaded = state.bookId == vm.bookId
     val playing = loaded && state.playing
     val away = loaded && state.current?.let { !vm.speechShown(it.start) } == true
-    Row(modifier.glass(RoundedCornerShape(28.dp), tint = palette.background.copy(alpha = 0.84f), elevation = 6.dp)
+    Row(modifier.glass(CircleShape, tint = palette.background.copy(alpha = 0.84f), elevation = 6.dp)
         .readerPanelInput().padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.speech_previous)) { if (loaded) vm.skipSpeech(-1) }
@@ -146,9 +146,9 @@ internal fun SpeechMiniPlayer(
                 Text(stringResource(R.string.speech_rate_value, formatRate(rate)), style = PerelistoType.subheadline, color = c.label)
             }
         }
-        if (loaded && state.sleep != null) PlayerButton(Icons.Rounded.Bedtime, stringResource(R.string.speech_sleep_on), onVoice)
-        PlayerButton(Icons.Rounded.RecordVoiceOver, stringResource(R.string.speech_voice), onVoice)
-        PlayerButton(Icons.Rounded.Close, stringResource(R.string.speech_stop), onStop)
+        if (loaded && state.sleep != null) PlayerButton(Icons.Outlined.Bedtime, stringResource(R.string.speech_sleep_on), onVoice)
+        PlayerButton(Icons.Outlined.RecordVoiceOver, stringResource(R.string.speech_voice), onVoice)
+        PlayerButton(Icons.Outlined.Close, stringResource(R.string.speech_stop), onStop)
     }
 }
 

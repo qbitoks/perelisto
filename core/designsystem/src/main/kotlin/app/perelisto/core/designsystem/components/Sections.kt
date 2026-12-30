@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -23,9 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 
 /** Large serif title with round glass buttons on the right (§ 3.2 of the guideline). */
@@ -47,9 +50,18 @@ fun LargeTitleHeader(title: String, modifier: Modifier = Modifier, trailing: @Co
 /** Serif section header; with [onClick] it gets a grey chevron and becomes a link («Хочу прочесть ›»). */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, subtitle: String? = null, onClick: (() -> Unit)? = null) {
-    Column(modifier.horizontalSafePadding().padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 14.dp)) {
+    val clickable = onClick != null
+    Column(
+        modifier
+            .horizontalSafePadding()
+            .padding(start = 32.dp, end = 32.dp, top = if (clickable) 18.dp else 24.dp, bottom = if (clickable) 8.dp else 14.dp),
+    ) {
         Row(
-            (if (onClick != null) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick) else Modifier),
+            if (onClick != null) {
+                Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(PerelistoRadius.Ripple)).clickable(role = Role.Button, onClick = onClick)
+            } else {
+                Modifier
+            },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text, style = PerelistoType.section, color = Perelisto.colors.label)

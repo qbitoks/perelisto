@@ -30,6 +30,8 @@ import app.perelisto.core.data.library.BookSharing
 import app.perelisto.core.data.settings.LineAlign
 import app.perelisto.core.data.settings.PageTurn
 import app.perelisto.core.data.settings.ReaderSettings
+import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoMotion
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.readerChromeSeparator
 import app.perelisto.core.designsystem.capsuleColor
@@ -37,13 +39,12 @@ import app.perelisto.core.designsystem.controlColor
 
 internal fun ReaderPalette.control(): Color = controlColor()
 internal fun ReaderPalette.menuCapsule(): Color = capsuleColor()
-internal val BookmarkRed = Color(0xFFFF3B30)
 
 /** Red ribbon in the page corner; a tap removes the bookmark. */
 @Composable
 internal fun BookmarkRibbon(modifier: Modifier, onRemove: () -> Unit) {
     Box(modifier.size(48.dp).clickable(role = Role.Button, onClick = onRemove), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.Bookmark, stringResource(R.string.reader_remove_bookmark), tint = BookmarkRed, modifier = Modifier.size(26.dp))
+        Icon(Icons.Rounded.Bookmark, stringResource(R.string.reader_remove_bookmark), tint = Perelisto.colors.bookmark, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -74,8 +75,8 @@ internal fun BoxScope.ReaderChrome(
     val endMargin = layout.endMargin
     val headerLook = headerLook(settings, palette)
     val footerLook = footerLook(settings, palette)
-    val footerAlpha by animateFloatAsState(if (controls.chromeVisible) 0f else 1f, tween(150), label = "scrollFooter")
-    val headerAlpha by animateFloatAsState(if (marks) 0f else 1f, tween(150), label = "scrollTitle")
+    val footerAlpha by animateFloatAsState(if (controls.chromeVisible) 0f else 1f, tween(PerelistoMotion.FastMs), label = "scrollFooter")
+    val headerAlpha by animateFloatAsState(if (marks) 0f else 1f, tween(PerelistoMotion.FastMs), label = "scrollTitle")
 
     if (scroll) headerText(settings.header, state.title, state.chapterTitle)?.let { title ->
         ReaderLineBlock(true, headerLook, startMargin,
@@ -104,12 +105,12 @@ internal fun BoxScope.ReaderChrome(
         BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = maxOf(16.dp, layout.endColumnEdge))) { vm.toggleBookmark() }
     }
     AnimatedVisibility(controls.chromeVisible, Modifier.align(Alignment.TopCenter)
-        .onSizeChanged { topPanelHeight = with(density) { it.height.toDp() } }, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
+        .onSizeChanged { topPanelHeight = with(density) { it.height.toDp() } }, enter = fadeIn(tween(PerelistoMotion.FastMs)), exit = fadeOut(tween(PerelistoMotion.FastMs))) {
         ReaderTopBar(state.title, vm.book?.metadata?.authors.orEmpty().joinToString(", "), palette, layout.topInset,
             onClose = onClose, onShare = { shareBook(context, vm) })
     }
     AnimatedVisibility(controls.chromeVisible, Modifier.align(Alignment.BottomCenter)
-        .onSizeChanged { controls.bottomPanelHeight = with(density) { it.height.toDp() } }, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
+        .onSizeChanged { controls.bottomPanelHeight = with(density) { it.height.toDp() } }, enter = fadeIn(tween(PerelistoMotion.FastMs)), exit = fadeOut(tween(PerelistoMotion.FastMs))) {
         ReaderNavigationPanel(vm, settings, palette, controls, fragments, layout.bottomInset, compact,
             maxHeight = (screenHeight - topPanelHeight - 8.dp).coerceAtLeast(48.dp))
     }

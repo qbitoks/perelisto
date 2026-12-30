@@ -8,13 +8,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarViewDay
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,16 +64,16 @@ internal fun ReaderNavigationPanel(
     val c = Perelisto.colors
     val speech by vm.speechState.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).glass(RectangleShape, tint = palette.background.copy(alpha = 0.84f))
+    Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).glass(RectangleShape, tint = c.surface.copy(alpha = 0.88f))
         .readerPanelInput().padding(bottom = bottomInset)) {
-        HorizontalDivider(color = palette.text.copy(alpha = 0.12f), thickness = 0.5.dp)
+        HorizontalDivider(color = c.separator, thickness = 0.5.dp)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState(), overscrollEffect = null)
             .horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome).padding(horizontal = 16.dp)) {
             Row(Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
                 .clickable(role = Role.Button) { controls.sheet = ReaderSheet.Contents }
                 .padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.List, stringResource(R.string.reader_contents), tint = c.label, modifier = Modifier.size(24.dp))
+                Icon(Icons.AutoMirrored.Outlined.List, stringResource(R.string.reader_contents), tint = c.label, modifier = Modifier.size(24.dp))
                 Text(if (draft != null) preview?.chapter ?: stringResource(R.string.reader_untitled)
                     else state.chapterTitle ?: stringResource(R.string.reader_contents),
                     style = PerelistoType.headline, color = c.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -99,15 +100,15 @@ internal fun ReaderNavigationPanel(
         Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ReaderChrome)
             .padding(horizontal = 24.dp).padding(top = if (compact) 0.dp else 4.dp, bottom = if (compact) 0.dp else 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween) {
-                NavigationAction(Icons.Rounded.EditNote, stringResource(R.string.reader_fragments),
+                NavigationAction(Icons.Outlined.EditNote, stringResource(R.string.reader_fragments),
                     badge = fragments, modifier = Modifier.weight(1f)) { controls.sheet = ReaderSheet.Bookmarks }
-                NavigationAction(if (state.bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                NavigationAction(if (state.bookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                     stringResource(if (state.bookmarked) R.string.reader_remove_bookmark else R.string.reader_bookmark),
-                    active = state.bookmarked, activeTint = BookmarkRed, modifier = Modifier.weight(1f)) {
+                    active = state.bookmarked, activeTint = c.bookmark, modifier = Modifier.weight(1f)) {
                     haptic.performHapticFeedback(if (state.bookmarked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
                     vm.toggleBookmark()
                 }
-                NavigationAction(Icons.Rounded.TextFields, stringResource(R.string.reader_themes), modifier = Modifier.weight(1f)) {
+                NavigationAction(Icons.Outlined.TextFields, stringResource(R.string.reader_themes), modifier = Modifier.weight(1f)) {
                     controls.sheet = ReaderSheet.Themes
                 }
                 NavigationAction(Icons.Outlined.CalendarViewDay, stringResource(R.string.reader_guide_line),
@@ -115,7 +116,7 @@ internal fun ReaderNavigationPanel(
                     vm.setGuideLine(!settings.guideLine)
                 }
                 val speaking = speech.bookId == vm.bookId
-                NavigationAction(Icons.Rounded.Headphones, stringResource(R.string.speech_listen),
+                NavigationAction(if (controls.speechPlayer || speaking) Icons.Rounded.Headphones else Icons.Outlined.Headphones, stringResource(R.string.speech_listen),
                     active = controls.speechPlayer || speaking, enabled = state.page != null, modifier = Modifier.weight(1f)) {
                     // Opens the player; the second tap stops reading and closes it.
                     if (controls.speechPlayer || speaking) {
@@ -123,7 +124,7 @@ internal fun ReaderNavigationPanel(
                         controls.speechPlayer = false
                     } else controls.speechPlayer = true
                 }
-                NavigationAction(Icons.Rounded.Search, stringResource(R.string.reader_search), modifier = Modifier.weight(1f)) {
+                NavigationAction(Icons.Outlined.Search, stringResource(R.string.reader_search), modifier = Modifier.weight(1f)) {
                     controls.sheet = ReaderSheet.Search
                 }
             }
@@ -140,7 +141,7 @@ private fun NavigationAction(
     Box(modifier.heightIn(min = 52.dp).clip(CircleShape)
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .semantics {
-            if (activeTint != null || icon == Icons.Outlined.CalendarViewDay || icon == Icons.Rounded.Headphones) selected = active
+            if (activeTint != null || icon == Icons.Outlined.CalendarViewDay || icon == Icons.Rounded.Headphones || icon == Icons.Outlined.Headphones) selected = active
         }, contentAlignment = Alignment.Center) {
         Box(
             Modifier

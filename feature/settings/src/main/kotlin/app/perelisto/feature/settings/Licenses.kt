@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,18 +67,17 @@ internal object OpenSourceList {
 /** «Лицензии» from «О приложении»: the list, and a license's full text in the same sheet. */
 @Composable
 internal fun LicensesSheet(onDismiss: () -> Unit) {
-    val c = Perelisto.colors
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = (OpenSourceList.libraries + OpenSourceList.fonts).firstOrNull { it.name == open }
     val scroll = rememberScrollState()
     LaunchedEffect(shown?.name) { scroll.scrollTo(0) }
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
         SheetHeader(
             title = shown?.name ?: stringResource(R.string.settings_licenses),
             leading = shown?.let {
                 { CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.settings_back), { open = null }) }
             },
-            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.settings_close), onDismiss) },
+            trailing = { CircleButton(Icons.Outlined.Close, stringResource(R.string.settings_close), onDismiss) },
         )
         Column(Modifier.fillMaxWidth().fillMaxHeight().verticalScroll(scroll).navigationBarsPadding().padding(bottom = 24.dp)) {
             if (shown != null) {

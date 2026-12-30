@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
-import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.Publish
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Publish
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,12 +57,12 @@ internal fun SettingsScopeButton(
         }
         PullDownMenu(open, { open = false }, width = 280.dp, checkColumn = true) {
             ownSummary(own)?.let { Header(it) }
-            Item(stringResource(R.string.settings_scope_all), { onScope(false) }, icon = Icons.AutoMirrored.Rounded.LibraryBooks, checked = !bookScope)
-            Item(stringResource(R.string.settings_scope_book), { onScope(true) }, icon = Icons.AutoMirrored.Rounded.MenuBook, checked = bookScope)
+            Item(stringResource(R.string.settings_scope_all), { onScope(false) }, icon = Icons.AutoMirrored.Outlined.LibraryBooks, checked = !bookScope)
+            Item(stringResource(R.string.settings_scope_book), { onScope(true) }, icon = Icons.AutoMirrored.Outlined.MenuBook, checked = bookScope)
             if (!own.isEmpty) {
                 Divider()
-                Item(stringResource(R.string.settings_share_own), { confirm = true }, icon = Icons.Rounded.Publish)
-                Item(stringResource(R.string.settings_reset_own), { confirm = false }, icon = Icons.AutoMirrored.Rounded.Undo, destructive = true)
+                Item(stringResource(R.string.settings_share_own), { confirm = true }, icon = Icons.Outlined.Publish)
+                Item(stringResource(R.string.settings_reset_own), { confirm = false }, icon = Icons.AutoMirrored.Outlined.Undo, destructive = true)
             }
         }
     }

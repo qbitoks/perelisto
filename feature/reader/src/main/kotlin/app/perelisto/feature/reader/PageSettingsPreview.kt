@@ -113,8 +113,8 @@ internal fun PageSettingsPreview(
     val scrollInsets = textInsets(settings, lineLabelHeight(headerLook), lineLabelHeight(footerLook))
     var headerHeight by remember { mutableStateOf(0.dp) }
     var footerHeight by remember { mutableStateOf(0.dp) }
-    BoxWithConstraints(modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
-        .background(palette.background).border(0.5.dp, Perelisto.colors.separator, RoundedCornerShape(16.dp))
+    BoxWithConstraints(modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(PerelistoRadius.Medium))
+        .background(palette.background).border(0.5.dp, Perelisto.colors.separator, RoundedCornerShape(PerelistoRadius.Medium))
         .semantics { contentDescription = description }) {
         val margin = settings.style.horizontalMargin(maxWidth.value).dp
         if (scroll) {

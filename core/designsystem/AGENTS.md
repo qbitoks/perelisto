@@ -2,7 +2,7 @@
 
 ## Entry points
 - Read `.agents/design/design-system.md` before changing shared theme, typography, components or navigation visuals.
-- `core/designsystem/src/main/kotlin/app/perelisto/core/designsystem/Theme.kt` — semantic colours and `PerelistoType`.
+- `core/designsystem/src/main/kotlin/app/perelisto/core/designsystem/Theme.kt` — semantic colours (`inSheet`), `PerelistoRadius`, `PerelistoMotion` and `PerelistoType`.
 - `core/designsystem/src/main/kotlin/app/perelisto/core/designsystem/ReaderPalette.kt` — reading-surface colours.
 - `core/designsystem/src/main/kotlin/app/perelisto/core/designsystem/ReaderFonts.kt` — built-in font keys, user `CustomFonts` (`files/fonts/`, `custom:` prefix) and `TypefaceProvider`.
 - `core/designsystem/src/main/kotlin/app/perelisto/core/designsystem/BookCover.kt` — local-file (mtime cache-busted) and generated covers.
@@ -16,7 +16,7 @@
 ## Invariants
 - Reuse semantic `Perelisto.colors` and `PerelistoType` in feature UI; add shared visual roles here.
 - Keep app theme colours separate from `ReaderPalettes`; book appearance can differ from the app.
-- Reader UI colours derive from the page in `ReaderUiColors.kt`; `ReaderUiColorsTest` (feature/reader) guards 4.5:1 label contrast.
+- Reader UI colours derive from the page in `ReaderUiColors.kt` and are verified by `ReaderUiColorsTest`.
 - Keep reader font keys stable; coordinate new families with settings and both Compose previews and Android typefaces.
 - Supply local cover files to `BookCover`; catalog network loading belongs to `core/data/`.
 - Build sheets on `PerelistoSheet` (`core/designsystem/src/main/kotlin/app/perelisto/core/designsystem/components/Sheet.kt`),
@@ -30,4 +30,4 @@
   through release, retains the thumb grab offset and reports cancellation separately from release.
 
 ## Commands
-- `./gradlew.bat :core:designsystem:testDebugUnitTest --console=plain`
+- `./gradlew.bat :core:designsystem:testDebugUnitTest :feature:reader:testDebugUnitTest --console=plain`

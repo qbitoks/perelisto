@@ -7,7 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,7 +61,7 @@ internal fun VoiceSheet(reader: ReaderViewModel, palette: ReaderPalette, onDismi
     DisposableEffect(Unit) { onDispose { vm.stopPreview() } }
     PerelistoSheet(onDismiss = onDismiss, containerColor = palette.sheet()) {
         SheetHeader(stringResource(R.string.speech_voice), trailing = {
-            CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
+            CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss)
         })
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             val list by vm.engines.collectAsStateWithLifecycle()
@@ -181,7 +181,7 @@ internal fun VoiceNote(text: String) {
 @Composable
 internal fun PreviewButton(playing: Boolean, onClick: () -> Unit) {
     val description = stringResource(if (playing) R.string.speech_preview_stop else R.string.speech_preview)
-    Box(Modifier.padding(end = 10.dp).size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
+    Box(Modifier.padding(end = 4.dp).size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center) {
         Icon(if (playing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, description, tint = Perelisto.colors.label, modifier = Modifier.size(22.dp))
     }

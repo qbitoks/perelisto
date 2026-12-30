@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 
 /**
@@ -119,9 +120,9 @@ fun PerelistoInputDialog(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 44.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(PerelistoRadius.Small))
                     .background(c.fill)
-                    .padding(start = 14.dp, end = 4.dp),
+                    .padding(start = 14.dp, end = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicTextField(
@@ -134,13 +135,13 @@ fun PerelistoInputDialog(
                     keyboardActions = KeyboardActions(onDone = { submit() }),
                     modifier = Modifier.weight(1f).padding(vertical = 10.dp).focusRequester(focus),
                     decorationBox = { inner ->
-                        if (value.text.isEmpty()) Text(hint, style = PerelistoType.body, color = c.tertiaryLabel)
+                        if (value.text.isEmpty()) Text(hint, style = PerelistoType.body, color = c.secondaryLabel)
                         inner()
                     },
                 )
                 if (value.text.isNotEmpty()) {
                     Box(
-                        Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button) { value = TextFieldValue("") },
+                        Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { value = TextFieldValue("") },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Rounded.Cancel, null, tint = c.tertiaryLabel, modifier = Modifier.size(18.dp))
@@ -162,8 +163,7 @@ fun PerelistoInputDialog(
 @Composable
 private fun DialogShell(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val c = Perelisto.colors
-    val shape = RoundedCornerShape(22.dp)
-    val hairline = if (c.isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.06f)
+    val shape = RoundedCornerShape(PerelistoRadius.Overlay)
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier
@@ -171,7 +171,7 @@ private fun DialogShell(onDismiss: () -> Unit, content: @Composable () -> Unit) 
                 .shadow(20.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
                 .clip(shape)
                 .background(c.surface)
-                .border(0.5.dp, hairline, shape),
+                .border(0.5.dp, glassHairline(c.isDark), shape),
         ) {
             content()
         }
@@ -232,7 +232,7 @@ fun GlassToast(message: String, modifier: Modifier = Modifier) {
     GlassSurface(CircleShape, modifier.padding(horizontal = 24.dp), elevation = 6.dp) {
         Text(
             message,
-            style = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold),
+            style = PerelistoType.subheadlineStrong,
             color = Perelisto.colors.label,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),

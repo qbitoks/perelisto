@@ -56,6 +56,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoMotion
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.components.GroupedCard
 import kotlin.math.roundToInt
@@ -109,7 +111,7 @@ internal fun <T> SettingsOptions(
         options.forEachIndexed { index, (value, label) ->
             if (index > 0) SettingsDivider()
             Row(Modifier.fillMaxWidth().selectable(value == current, role = Role.RadioButton) { onSelect(value) }
-                .heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+                .heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) { if (value == current) SettingsCheck() }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -131,7 +133,7 @@ internal class SegmentOption<T>(val value: T, val label: String, val description
 internal fun <T> SettingsSegments(current: T, options: List<SegmentOption<T>>, stacked: Boolean = false, onSelect: (T) -> Unit) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val style = PerelistoType.subheadline.copy(fontWeight = PerelistoType.headline.fontWeight)
+    val style = PerelistoType.subheadlineStrong
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val segment = (maxWidth - 24.dp - 6.dp - 2.dp * (options.size - 1)) / options.size
         // Labels shrink to fit their segment; only text too large even at the minimum falls back.
@@ -183,8 +185,8 @@ internal fun HeaderToggleChip(
     bold: Boolean = false,
 ) {
     val c = Perelisto.colors
-    val container by animateColorAsState(if (checked) c.label else c.fill, tween(160), label = "chipBg")
-    val ink by animateColorAsState(if (checked) c.background else c.label, tween(160), label = "chipInk")
+    val container by animateColorAsState(if (checked) c.label else c.fill, tween(PerelistoMotion.FastMs), label = "chipBg")
+    val ink by animateColorAsState(if (checked) c.background else c.label, tween(PerelistoMotion.FastMs), label = "chipInk")
     Box(
         Modifier
             .padding(start = 12.dp)
@@ -204,7 +206,7 @@ internal fun HeaderToggleChip(
         ) {
             Text(
                 label,
-                style = if (bold) PerelistoType.body.copy(fontWeight = FontWeight.Bold) else PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                style = if (bold) PerelistoType.body.copy(fontWeight = FontWeight.Bold) else PerelistoType.subheadlineStrong,
                 color = ink,
                 maxLines = 1,
             )
@@ -228,13 +230,13 @@ internal fun SettingsDetailsRow(
     val state = listOfNotNull(value, toggleState).joinToString(", ")
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle)
         .semantics { stateDescription = state }
-        .heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        .heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = PerelistoType.body, color = c.label, modifier = Modifier.weight(1f))
         if (value != null) {
             Text(value, style = PerelistoType.subheadline, color = c.secondaryLabel, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp, end = 6.dp))
         }
-        val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(220), label = "chevron")
+        val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(PerelistoMotion.StandardMs), label = "chevron")
         Icon(Icons.Rounded.KeyboardArrowDown, null, tint = c.secondaryLabel,
             modifier = Modifier.size(22.dp).rotate(turn))
     }
@@ -243,8 +245,8 @@ internal fun SettingsDetailsRow(
 /** Disclosed details slide open below their «Подробнее» row; the content stays composed only while shown. */
 @Composable
 internal fun SettingsDetails(expanded: Boolean, content: @Composable ColumnScope.() -> Unit) {
-    AnimatedVisibility(expanded, enter = expandVertically(tween(220)) + fadeIn(tween(220)),
-        exit = shrinkVertically(tween(200)) + fadeOut(tween(150))) {
+    AnimatedVisibility(expanded, enter = expandVertically(tween(PerelistoMotion.StandardMs)) + fadeIn(tween(PerelistoMotion.StandardMs)),
+        exit = shrinkVertically(tween(PerelistoMotion.StandardMs)) + fadeOut(tween(PerelistoMotion.FastMs))) {
         Column { SettingsDivider(); content() }
     }
 }
@@ -256,14 +258,14 @@ internal fun SegmentsTitle(text: String) = Text(text, style = PerelistoType.subh
 
 /** Small caption that splits a long card into named runs of rows. */
 @Composable
-internal fun SettingsSubheader(text: String) = Text(text.uppercase(), style = PerelistoType.caption.copy(letterSpacing = 0.6.sp),
-    fontWeight = FontWeight.SemiBold, color = Perelisto.colors.secondaryLabel,
+internal fun SettingsSubheader(text: String) = Text(text.uppercase(), style = PerelistoType.sectionCaption,
+    color = Perelisto.colors.secondaryLabel,
     modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 2.dp).semantics { heading() })
 
 /** Books-style choice outline: monochrome ring set off from the tile by a small gap; draw the tile inside. */
 @Composable
 internal fun Modifier.selectionRing(selected: Boolean, corner: Dp): Modifier {
-    val ring by animateColorAsState(if (selected) Perelisto.colors.label else Color.Transparent, tween(180), label = "ring")
+    val ring by animateColorAsState(if (selected) Perelisto.colors.label else Color.Transparent, tween(PerelistoMotion.FastMs), label = "ring")
     return border(2.dp, ring, RoundedCornerShape(corner + 4.dp)).padding(4.dp)
 }
 
@@ -276,12 +278,12 @@ internal fun ChoiceTile(name: String, selected: Boolean, background: Color, modi
     detail: String? = null, onClick: () -> Unit, swatch: @Composable BoxScope.() -> Unit) {
     val c = Perelisto.colors
     val tick = rememberSelectionTick()
-    val shape = RoundedCornerShape(12.dp)
-    Column(modifier.clip(RoundedCornerShape(16.dp))
+    val shape = RoundedCornerShape(PerelistoRadius.Small)
+    Column(modifier.clip(RoundedCornerShape(PerelistoRadius.Medium))
         .selectable(selected, role = Role.RadioButton) { if (!selected) tick(); onClick() }
         .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(name, detail).joinToString(", ") },
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().selectionRing(selected, 12.dp)) {
+        Box(Modifier.fillMaxWidth().selectionRing(selected, PerelistoRadius.Small)) {
             Box(Modifier.fillMaxWidth().height(64.dp).clip(shape).background(background).border(0.5.dp, c.separator, shape),
                 contentAlignment = Alignment.Center, content = swatch)
         }
@@ -338,7 +340,7 @@ internal fun SettingsSlider(title: String, value: Float, range: ClosedFloatingPo
 @Composable
 internal fun SettingsToggle(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange)
-        .heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        .heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = PerelistoType.body, color = Perelisto.colors.label, modifier = Modifier.weight(1f).padding(end = 12.dp))
         app.perelisto.core.designsystem.components.IosSwitch(checked, onChange, Modifier.clearAndSetSemantics { })
     }

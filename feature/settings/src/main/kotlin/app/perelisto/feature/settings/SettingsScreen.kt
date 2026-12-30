@@ -18,9 +18,9 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -156,7 +156,7 @@ fun SettingsScreen(onBack: () -> Unit, onReadingSettings: () -> Unit, vm: Settin
             AppearanceGroup(vm)
             GroupHeader(stringResource(R.string.settings_reading_header))
             GroupedCard {
-                GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Rounded.TextFields, chevron = true, onClick = onReadingSettings)
+                GroupedRow(stringResource(R.string.settings_reading), icon = Icons.Outlined.TextFields, chevron = true, onClick = onReadingSettings)
                 GroupedRow(
                     stringResource(R.string.settings_daily_goal),
                     icon = Icons.Outlined.Timer,

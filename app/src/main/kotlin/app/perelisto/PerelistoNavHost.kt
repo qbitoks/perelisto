@@ -48,12 +48,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoMotion
 import app.perelisto.core.designsystem.components.AdaptiveWidth
 import app.perelisto.core.designsystem.components.FloatingTabBar
 import app.perelisto.core.designsystem.components.GlassScope
 import app.perelisto.core.designsystem.components.GlassToast
 import app.perelisto.core.designsystem.components.TabSpec
 import app.perelisto.core.designsystem.components.centeredMaxWidth
+import app.perelisto.core.designsystem.components.floatingBarBottomClearance
 import app.perelisto.core.designsystem.components.horizontalSafePadding
 import app.perelisto.feature.library.AddToCollectionSheet
 import app.perelisto.feature.library.CollectionsSheet
@@ -132,12 +134,14 @@ fun PerelistoNavHost(openRequests: Flow<String>) {
                     arguments = listOf(navArgument("bookId") { type = NavType.StringType }),
                     // Out of the tapped cover and back into it; a plain zoom when opened from elsewhere.
                     enterTransition = {
-                        if (BookTransition.key != null) fadeIn(tween(420)) else scaleIn(tween(320), initialScale = 0.92f) + fadeIn(tween(220))
+                        if (BookTransition.key != null) fadeIn(tween(PerelistoMotion.BookOpenMs))
+                        else scaleIn(tween(PerelistoMotion.BookFallbackOpenMs), initialScale = PerelistoMotion.BookFallbackScale) + fadeIn(tween(PerelistoMotion.StandardMs))
                     },
-                    exitTransition = { fadeOut(tween(180)) },
-                    popEnterTransition = { fadeIn(tween(220)) },
+                    exitTransition = { fadeOut(tween(PerelistoMotion.NavFadeMs)) },
+                    popEnterTransition = { fadeIn(tween(PerelistoMotion.StandardMs)) },
                     popExitTransition = {
-                        if (BookTransition.key != null) fadeOut(tween(400)) else scaleOut(tween(260), targetScale = 0.92f) + fadeOut(tween(220))
+                        if (BookTransition.key != null) fadeOut(tween(PerelistoMotion.BookCloseMs))
+                        else scaleOut(tween(PerelistoMotion.BookFallbackCloseMs), targetScale = PerelistoMotion.BookFallbackScale) + fadeOut(tween(PerelistoMotion.StandardMs))
                     },
                 ) {
                     CompositionLocalProvider(LocalNavAnimatedScope provides this) {
@@ -192,7 +196,7 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
         inner.navigate("shelf/${Uri.encode(shelf.key)}")
     }
     val tabBarVisible = route != SEARCH && route != SETTINGS && !vm.selecting
-    val bottomPadding = PaddingValues(bottom = 96.dp)
+    val bottomPadding = PaddingValues(bottom = floatingBarBottomClearance())
     val hostActions = LibraryHostActions(
         onAddBooks = { importLauncher.launch(importMimeTypes) },
         onPickFolder = { folderLauncher.launch(null) },
@@ -231,27 +235,27 @@ private fun MainTabs(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewMo
                 composable(
                     SHELF,
                     arguments = listOf(navArgument("key") { type = NavType.StringType }),
-                    enterTransition = { slideInHorizontally(tween(260)) { it / 3 } + fadeIn(tween(220)) },
-                    exitTransition = { fadeOut(tween(180)) },
-                    popEnterTransition = { fadeIn(tween(180)) },
-                    popExitTransition = { slideOutHorizontally(tween(220)) { it / 3 } + fadeOut(tween(180)) },
+                    enterTransition = { slideInHorizontally(tween(PerelistoMotion.NavPushInMs)) { it / 3 } + fadeIn(tween(PerelistoMotion.NavPushFadeMs)) },
+                    exitTransition = { fadeOut(tween(PerelistoMotion.NavFadeMs)) },
+                    popEnterTransition = { fadeIn(tween(PerelistoMotion.NavFadeMs)) },
+                    popExitTransition = { slideOutHorizontally(tween(PerelistoMotion.NavPushOutMs)) { it / 3 } + fadeOut(tween(PerelistoMotion.NavFadeMs)) },
                 ) { e ->
                     val shelf = Shelf.fromKey(e.arguments?.getString("key").orEmpty())
                     ShelfScreen(vm, shelf, bottomPadding, onBack = { inner.popBackStack() }, onOpen = onOpen, onAddToCollection = { addToCollection = it })
                 }
                 composable(
                     SEARCH,
-                    enterTransition = { fadeIn(tween(180)) },
-                    exitTransition = { fadeOut(tween(150)) },
-                    popEnterTransition = { fadeIn(tween(150)) },
-                    popExitTransition = { fadeOut(tween(150)) },
+                    enterTransition = { fadeIn(tween(PerelistoMotion.NavFadeMs)) },
+                    exitTransition = { fadeOut(tween(PerelistoMotion.FastMs)) },
+                    popEnterTransition = { fadeIn(tween(PerelistoMotion.FastMs)) },
+                    popExitTransition = { fadeOut(tween(PerelistoMotion.FastMs)) },
                 ) { SearchScreen(vm, onClose = { inner.popBackStack() }, onOpen = onOpen) }
                 composable(
                     SETTINGS,
-                    enterTransition = { slideInHorizontally(tween(260)) { it / 3 } + fadeIn(tween(220)) },
-                    exitTransition = { fadeOut(tween(180)) },
-                    popEnterTransition = { fadeIn(tween(180)) },
-                    popExitTransition = { slideOutHorizontally(tween(220)) { it / 3 } + fadeOut(tween(180)) },
+                    enterTransition = { slideInHorizontally(tween(PerelistoMotion.NavPushInMs)) { it / 3 } + fadeIn(tween(PerelistoMotion.NavPushFadeMs)) },
+                    exitTransition = { fadeOut(tween(PerelistoMotion.NavFadeMs)) },
+                    popEnterTransition = { fadeIn(tween(PerelistoMotion.NavFadeMs)) },
+                    popExitTransition = { slideOutHorizontally(tween(PerelistoMotion.NavPushOutMs)) { it / 3 } + fadeOut(tween(PerelistoMotion.NavFadeMs)) },
                 ) {
                     SettingsScreen(onBack = { inner.popBackStack() }, onReadingSettings = { readingSettingsOpen = true })
                 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -106,7 +107,8 @@ internal data class NoteTarget(
 internal fun HighlightPalette(palette: ReaderPalette, onPick: (HighlightColor) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .height(44.dp)
+            .height(IntrinsicSize.Min)
+            .heightIn(min = 44.dp)
             .glass(CircleShape, tint = palette.menuCapsule().copy(alpha = 0.88f), elevation = 10.dp)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

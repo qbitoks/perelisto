@@ -23,8 +23,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,10 +104,10 @@ internal fun BookInfoSheet(
         onDismiss()
     }
 
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
         SheetHeader(
             title = stringResource(R.string.book_info_title),
-            leading = { CircleButton(Icons.Rounded.Close, stringResource(R.string.book_info_close), onDismiss) },
+            leading = { CircleButton(Icons.Outlined.Close, stringResource(R.string.book_info_close), onDismiss) },
             trailing = { CircleButton(Icons.Rounded.Check, stringResource(R.string.book_info_save), ::saveAndClose, style = CircleButtonStyle.Confirm) },
         )
         Column(
@@ -138,7 +138,7 @@ internal fun BookInfoSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val buttonStyle = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold)
+                    val buttonStyle = PerelistoType.subheadlineStrong
                     CapsuleButton(
                         text = stringResource(R.string.book_info_change_cover),
                         onClick = { coverError = false; coverPicker.launch("image/*") },
@@ -240,7 +240,7 @@ internal fun BookInfoSheet(
                         var overflow by remember(desc) { mutableStateOf(false) }
                         Text(
                             desc,
-                            style = PerelistoType.subheadline,
+                            style = PerelistoType.callout,
                             color = c.label,
                             maxLines = if (expandDescription) Int.MAX_VALUE else 6,
                             overflow = TextOverflow.Ellipsis,
@@ -249,7 +249,7 @@ internal fun BookInfoSheet(
                         if (overflow && !expandDescription) {
                             Text(
                                 stringResource(R.string.book_info_show_more),
-                                style = PerelistoType.subheadline.copy(fontWeight = PerelistoType.headline.fontWeight),
+                                style = PerelistoType.callout.copy(fontWeight = PerelistoType.headline.fontWeight),
                                 color = c.label,
                                 modifier = Modifier
                                     .padding(top = 6.dp)
@@ -288,7 +288,7 @@ private fun InfoFieldRow(
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
-                    if (value.isEmpty()) Text(placeholder, style = PerelistoType.body, color = c.tertiaryLabel)
+                    if (value.isEmpty()) Text(placeholder, style = PerelistoType.body, color = c.secondaryLabel)
                     inner()
                 },
             )

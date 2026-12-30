@@ -58,6 +58,7 @@ import app.perelisto.core.designsystem.BookCover
 import app.perelisto.core.designsystem.BookTransition
 import app.perelisto.core.designsystem.bookTransition
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.components.AdaptiveWidth
 import app.perelisto.core.designsystem.components.CircleButton
@@ -92,7 +93,7 @@ fun HomeScreen(
         EmptyLibrary(contentPadding, onAddBooks, onOpenCatalog, onSettings)
         return
     }
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = contentPadding) {
         item {
             SectionBand(first = true) {
                 LargeTitleHeader(stringResource(R.string.home_title)) { SettingsButton(onSettings) }
@@ -194,24 +195,25 @@ private fun BookCard(
     val tinted = context == MenuContext.Continue
     val ink = if (tinted) Color.White else c.label
     val secondary = if (tinted) Color.White.copy(alpha = 0.85f) else c.secondaryLabel
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(PerelistoRadius.Small)
     Box(
         Modifier
             .width(242.dp)
-            .height(78.dp)
+            .heightIn(min = 78.dp)
             .clip(shape)
             .background(c.card)
             .then(if (!tinted) Modifier.border(0.5.dp, c.separator.copy(alpha = if (c.isDark) 0.5f else 0.7f), shape) else Modifier)
             .clickable { BookTransition.open("$context-${item.id}", item.id, onOpen) },
+        contentAlignment = Alignment.CenterStart,
     ) {
-        if (tinted) CardBackdrop(item)
+        if (tinted) Box(Modifier.matchParentSize()) { CardBackdrop(item) }
         Row(
-            Modifier.fillMaxSize().padding(start = 9.dp, end = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 9.dp, end = 6.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BookCover(item.title, item.author, item.cover, Modifier.width(39.dp).bookTransition("$context-${item.id}"), elevation = 3.dp, titleSize = 5.sp)
             Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
-                Text(item.title, style = PerelistoType.subheadline.copy(fontWeight = PerelistoType.headline.fontWeight), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.title, style = PerelistoType.subheadlineStrong, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(item.author ?: stringResource(R.string.book_unknown_author), style = PerelistoType.subheadline, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val e = item.entity
@@ -290,7 +292,7 @@ private fun EmptyLibrary(contentPadding: PaddingValues, onAddBooks: () -> Unit, 
             Spacer(Modifier.height(24.dp))
             CapsuleButton(stringResource(R.string.add_books), onAddBooks, container = c.label, contentColor = c.background)
             Spacer(Modifier.height(10.dp))
-            CapsuleButton(stringResource(R.string.open_catalog), onOpenCatalog, container = c.fill, contentColor = c.label)
+            CapsuleButton(stringResource(R.string.open_catalog), onOpenCatalog, container = c.capsule, contentColor = c.label)
         }
     }
 }

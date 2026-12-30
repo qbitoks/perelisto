@@ -25,10 +25,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.RemoveCircle
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.perelisto.core.designsystem.BookCover
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.labelColor
@@ -90,18 +91,18 @@ internal fun ContentsSheet(vm: ReaderViewModel, palette: ReaderPalette, onDismis
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             BookCover(state.title, null, vm.coverFile, Modifier.width(46.dp), elevation = 3.dp, titleSize = 6.sp)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(state.title, color = palette.labelColor(), fontFamily = UiSans, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(state.title, style = PerelistoType.bookTitle, color = Perelisto.colors.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (state.globalPage != null && state.totalPages != null) {
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(color = palette.secondary)) { append(stringResource(R.string.reader_page_word) + " ") }
+                            withStyle(SpanStyle(color = Perelisto.colors.secondaryLabel)) { append(stringResource(R.string.reader_page_word) + " ") }
                             append(stringResource(R.string.reader_page_of, state.globalPage, state.totalPages))
                         },
-                        color = palette.labelColor().copy(alpha = 0.85f), fontFamily = UiSans, fontSize = 15.sp,
+                        color = Perelisto.colors.label.copy(alpha = 0.85f), fontFamily = UiSans, fontSize = 15.sp,
                     )
                 }
             }
-            CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
+            CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss)
         }
         HorizontalDivider(color = palette.rule(), thickness = 0.5.dp)
         val rows = vm.tocRows
@@ -116,13 +117,13 @@ internal fun ContentsSheet(vm: ReaderViewModel, palette: ReaderPalette, onDismis
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 7.dp)
-                        .clip(RoundedCornerShape(11.dp))
+                        .clip(RoundedCornerShape(PerelistoRadius.Small))
                         .background(if (selected) palette.selectedRow() else Color.Transparent)
                         .clickable {
                             vm.goTo(row.entry.position)
                             onDismiss()
                         }
-                        .heightIn(min = 50.dp)
+                        .heightIn(min = 52.dp)
                         .padding(start = 17.dp + (row.depth.coerceAtMost(3) * 16).dp, end = 17.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -137,7 +138,7 @@ internal fun ContentsSheet(vm: ReaderViewModel, palette: ReaderPalette, onDismis
                         modifier = Modifier.weight(1f),
                     )
                     vm.pageNumberOf(row.entry.position)?.let {
-                        Text(it.toString(), color = palette.secondary, fontFamily = UiSans, fontSize = 15.sp, modifier = Modifier.padding(start = 12.dp))
+                        Text(it.toString(), color = Perelisto.colors.secondaryLabel, fontFamily = UiSans, fontSize = 15.sp, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
                 if (!selected && i + 1 != currentIndex) {
@@ -169,7 +170,7 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
             title = vm.state.title,
             leading = {
                 CircleButton(
-                    icon = if (editing) Icons.Rounded.Check else Icons.Rounded.Checklist,
+                    icon = if (editing) Icons.Rounded.Check else Icons.Outlined.Checklist,
                     contentDescription = stringResource(if (editing) R.string.themes_done else R.string.reader_edit),
                     onClick = { editing = !editing },
                     style = if (editing) CircleButtonStyle.Confirm else CircleButtonStyle.Glass,
@@ -179,7 +180,7 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (hasAny && !editing) {
                         CircleButton(
-                            icon = Icons.Rounded.IosShare,
+                            icon = Icons.Outlined.IosShare,
                             contentDescription = exportTitle,
                             onClick = {
                                 val md = formatAnnotationsMarkdown(
@@ -203,7 +204,7 @@ internal fun FragmentsSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFon
                             },
                         )
                     }
-                    CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss)
+                    CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss)
                 }
             },
         )

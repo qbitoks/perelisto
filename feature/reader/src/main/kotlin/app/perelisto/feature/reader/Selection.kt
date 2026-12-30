@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
@@ -25,7 +27,6 @@ import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.components.glass
@@ -186,7 +188,8 @@ private fun SelectionCapsule(palette: ReaderPalette, actions: SelectionActions, 
     val label = Perelisto.colors.label
     Row(
         Modifier
-            .height(44.dp)
+            .height(IntrinsicSize.Min)
+            .heightIn(min = 44.dp)
             .glass(CircleShape, tint = palette.menuCapsule().copy(alpha = 0.86f), elevation = 10.dp)
             .padding(start = 6.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -230,11 +233,11 @@ private fun SelectionMenu(palette: ReaderPalette, actions: SelectionActions, mod
     Column(
         modifier
             .width(250.dp)
-            .glass(RoundedCornerShape(22.dp), tint = palette.menuCapsule().copy(alpha = 0.90f), elevation = 14.dp)
+            .glass(RoundedCornerShape(PerelistoRadius.Overlay), tint = palette.menuCapsule().copy(alpha = 0.90f), elevation = 14.dp)
             .padding(vertical = 6.dp),
     ) {
         MenuRow(Icons.Outlined.Edit, stringResource(R.string.selection_highlight), actions.onHighlight, tint = label)
-        MenuRow(Icons.Outlined.StickyNote2, stringResource(R.string.selection_add_note), actions.onNote, tint = label)
+        MenuRow(Icons.AutoMirrored.Outlined.StickyNote2, stringResource(R.string.selection_add_note), actions.onNote, tint = label)
         if (actions.canRemove) {
             MenuRow(Icons.Outlined.RemoveCircleOutline, stringResource(R.string.selection_remove), actions.onRemove, tint = Perelisto.colors.destructive)
         }

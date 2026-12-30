@@ -62,7 +62,7 @@
   Style note links as blue superscripts; retain the last book page as the end without a completion screen.
 
 ## Contents, bookmarks and search
-- Use `PerelistoSheet` with `ReaderPalette.uiColors()` surface (corners 23); header has 46 × 68 dp cover,
+- Use `PerelistoSheet` with `ReaderPalette.uiColors()` surface (`PerelistoRadius.Overlay`, 22 dp); header has 46 × 68 dp cover,
   `bookTitle` (20 sp Serif Semibold), «Страница X из Y» and ×.
 - Set chapter rows in their book capitalization, 16 sp Semibold, with starting page at right;
   use min 52 dp rows, 24 dp divider inset, and rounded current-row highlight (radius 12, inset 7).

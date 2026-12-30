@@ -23,11 +23,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -89,7 +89,7 @@ fun ShelfScreen(
     if (compact) {
         LazyColumn(
             Modifier.fillMaxSize().horizontalSafePadding(),
-            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+            contentPadding = contentPadding,
         ) {
             item {
                 Box(Modifier.centeredMaxWidth(AdaptiveWidth.List).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -111,7 +111,7 @@ fun ShelfScreen(
         val columns = AdaptiveMath.shelfColumns(maxWidth.value)
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
-            contentPadding = PaddingValues(start = 32.dp, end = 32.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
+            contentPadding = PaddingValues(start = 32.dp, end = 32.dp, bottom = contentPadding.calculateBottomPadding()),
             horizontalArrangement = Arrangement.spacedBy(32.dp),
             modifier = Modifier.fillMaxSize().horizontalSafePadding(),
         ) {
@@ -218,10 +218,10 @@ private fun CollectionMenu(vm: LibraryViewModel, shelf: Shelf.Collection, title:
     var open by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     Box {
-        CircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.library_more), { open = true })
+        CircleButton(Icons.Outlined.MoreHoriz, stringResource(R.string.library_more), { open = true })
         PullDownMenu(open, { open = false }) {
             Item(stringResource(R.string.collection_rename), { renaming = true }, icon = Icons.Outlined.Edit)
-            Item(stringResource(R.string.collection_delete), { vm.deleteCollection(shelf.id); onDeleted() }, icon = Icons.Rounded.DeleteOutline, destructive = true)
+            Item(stringResource(R.string.collection_delete), { vm.deleteCollection(shelf.id); onDeleted() }, icon = Icons.Outlined.Delete, destructive = true)
         }
     }
     if (renaming) {

@@ -24,16 +24,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -90,7 +90,7 @@ internal fun BookSheet(
     val notify = rememberNotificationAsk()
     PerelistoSheet(onDismiss = onDismiss) {
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.CenterEnd) {
-            CircleButton(Icons.Rounded.Close, stringResource(R.string.catalog_close), onDismiss)
+            CircleButton(Icons.Outlined.Close, stringResource(R.string.catalog_close), onDismiss)
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             Row(Modifier.padding(start = 32.dp, end = 24.dp, top = 4.dp)) {
@@ -127,8 +127,8 @@ internal fun BookSheet(
                                 CapsuleButton(
                                     if (named) stringResource(R.string.catalog_read_copy, current.first) else stringResource(R.string.catalog_read),
                                     { onOpen(readable.entity.bookId!!) },
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), container = c.label, contentColor = c.background,
-                                    leading = { Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = c.background, modifier = Modifier.padding(end = 8.dp).size(20.dp)) },
+                                    modifier = Modifier.fillMaxWidth(), container = c.label, contentColor = c.background,
+                                    leading = { Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = c.background, modifier = Modifier.padding(end = 8.dp).size(20.dp)) },
                                 )
                             } else {
                                 DownloadCapsule(current.first, current.second, primary = true, { notify(); vm.download(entry, current.first) }, vm::pause, vm::resume)
@@ -158,7 +158,7 @@ internal fun BookSheet(
                     CapsuleButton(
                         stringResource(R.string.catalog_open_web), { runCatching { uri.openUri(page) } },
                         modifier = Modifier.fillMaxWidth(),
-                        leading = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = c.label, modifier = Modifier.padding(end = 8.dp).size(20.dp)) },
+                        leading = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = c.label, modifier = Modifier.padding(end = 8.dp).size(20.dp)) },
                     )
                     Note(stringResource(R.string.catalog_open_web_hint))
                 }
@@ -168,7 +168,7 @@ internal fun BookSheet(
                     CapsuleButton(
                         stringResource(R.string.catalog_open_web), { runCatching { uri.openUri(web) } },
                         modifier = Modifier.fillMaxWidth(), container = c.label, contentColor = c.background,
-                        leading = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = c.background, modifier = Modifier.padding(end = 8.dp).size(20.dp)) },
+                        leading = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = c.background, modifier = Modifier.padding(end = 8.dp).size(20.dp)) },
                     )
                 }
                 vm.downloadError?.let { Text(errorText(it), style = PerelistoType.footnote, color = c.destructive, modifier = Modifier.padding(horizontal = 12.dp)) }
@@ -248,13 +248,13 @@ private fun FormatsMenu(
     if (open && shown.value !== choice) shown.value = choice
     val label = stringResource(R.string.catalog_formats)
     Box {
-        CircleButton(Icons.Rounded.MoreHoriz, label, { open = true }, modifier = Modifier.padding(start = 10.dp), size = 50.dp)
-        PullDownMenu(open, { open = false }, width = 260.dp) {
+        CircleButton(Icons.Outlined.MoreHoriz, label, { open = true }, modifier = Modifier.padding(start = 10.dp), size = 48.dp)
+        PullDownMenu(open, { open = false }, width = 280.dp) {
             val choice = shown.value
             @Composable
             fun FormatItem(format: String, item: DownloadItem?) {
                 if (item != null && item.readable) {
-                    Item(stringResource(R.string.catalog_read_format, format), { onRead(item) }, icon = Icons.AutoMirrored.Rounded.MenuBook)
+                    Item(stringResource(R.string.catalog_read_format, format), { onRead(item) }, icon = Icons.AutoMirrored.Outlined.MenuBook)
                 } else {
                     val (text, icon, action) = downloadAction(format, item, { onDownload(format) }, onPause, onResume)
                     Item(text, action, icon = icon)
@@ -271,7 +271,7 @@ private fun FormatsMenu(
             }
             if (choice.started.isNotEmpty() && (choice.rest.isNotEmpty() || choice.conversions.isNotEmpty())) Divider()
             choice.started.forEach { (format, item) ->
-                Item(stringResource(R.string.catalog_download_cancel, format), { onCancel(item!!.id) }, icon = Icons.Rounded.Close, destructive = true)
+                Item(stringResource(R.string.catalog_download_cancel, format), { onCancel(item!!.id) }, icon = Icons.Outlined.Close, destructive = true)
             }
         }
     }
@@ -286,10 +286,10 @@ private fun downloadAction(
     onPause: (String) -> Unit,
     onResume: (String) -> Unit,
 ): Triple<String, ImageVector, () -> Unit> = when (item?.state?.takeIf { it != DownloadState.Done }) {
-    null -> Triple(stringResource(R.string.catalog_download, format), Icons.Rounded.Download, onDownload)
+    null -> Triple(stringResource(R.string.catalog_download, format), Icons.Outlined.Download, onDownload)
     DownloadState.Queued -> Triple(
         stringResource(if (item.entity.error == NetworkErrors.OFFLINE) R.string.catalog_download_waiting else R.string.catalog_download_queued, format),
-        Icons.Rounded.Schedule, { onPause(item.id) },
+        Icons.Outlined.Schedule, { onPause(item.id) },
     )
     DownloadState.Running -> {
         val fraction = item.fraction
@@ -298,10 +298,10 @@ private fun downloadAction(
             item.bytes > 0 -> stringResource(R.string.catalog_download_bytes, format, fileSize(item.bytes))
             else -> stringResource(R.string.catalog_download_preparing, format)
         }
-        Triple(text, Icons.Rounded.Pause, { onPause(item.id) })
+        Triple(text, Icons.Outlined.Pause, { onPause(item.id) })
     }
-    DownloadState.Paused -> Triple(stringResource(R.string.catalog_download_paused, format), Icons.Rounded.PlayArrow, { onResume(item.id) })
-    DownloadState.Failed -> Triple(stringResource(R.string.catalog_download_retry, format), Icons.Rounded.Refresh, { onResume(item.id) })
+    DownloadState.Paused -> Triple(stringResource(R.string.catalog_download_paused, format), Icons.Outlined.PlayArrow, { onResume(item.id) })
+    DownloadState.Failed -> Triple(stringResource(R.string.catalog_download_retry, format), Icons.Outlined.Refresh, { onResume(item.id) })
     DownloadState.Done -> error("unreachable")
 }
 
@@ -322,7 +322,7 @@ private fun DownloadCapsule(
     val container = if (filled) c.label else c.capsule
     val content = if (filled) c.background else c.label
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(container)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).background(container)
             .clickable(role = Role.Button, onClick = action),
         contentAlignment = Alignment.Center,
     ) {

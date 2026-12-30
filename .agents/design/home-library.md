@@ -52,7 +52,7 @@
 - Use the same cards in «Добавить в коллекцию», with centered `headline` title (`SheetHeader`) and right ×;
   disable collections that cannot accept additions, such as «Книги».
 - Show a collection with left round ‹, right «•••», Large Title and a large list:
-  127 dp cover, 20 sp serif Semibold title, secondary author, white «ЧИТАТЬ» capsule and «•••».
+  127 dp cover, 20 sp serif Semibold title, secondary author, monochrome «ЧИТАТЬ» `ActionPill` (`label` / `background`) and «•••».
 - Center gray serif Bold «Нет книг» in an empty collection and explain adding through «Добавить в коллекцию».
 
 ## Library search

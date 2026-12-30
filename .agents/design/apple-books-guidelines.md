@@ -4,7 +4,8 @@
   `.agents/DECISIONS.md` before copying a reference detail.
 - Treat the topic files as design intentions, not a claim that every detail is implemented.
 - Open only the topic needed for the task:
-  - `.agents/design/design-system.md` — typography, colors, glass, shapes, app navigation.
+  - `.agents/design/design-system.md` — typography, colors, glass, shapes, controls, motion, a11y,
+    app navigation and adaptive tablet layout.
   - `.agents/design/home-library.md` — shelves, lists, collections, book menus, library search.
   - `.agents/design/reader.md` — page, chrome, gestures, themes, navigation, annotations.
 - Keep prototype milestones and historical checks in `.agents/archive/prototype-roadmap.md`;

@@ -1,9 +1,7 @@
 package app.perelisto.core.designsystem.components
 
 import android.view.WindowManager
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -70,7 +68,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import app.perelisto.core.designsystem.LocalPerelistoColors
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoMotion
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import kotlin.math.abs
 import kotlin.math.max
@@ -79,27 +80,38 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private val SheetShape = RoundedCornerShape(topStart = 23.dp, topEnd = 23.dp)
+private val SheetShape = RoundedCornerShape(topStart = PerelistoRadius.Overlay, topEnd = PerelistoRadius.Overlay)
 private val Overshoot = 48.dp
 
 /**
- * Full-height sheet as in Apple Books: starts below the status bar, 23 dp top corners,
+ * Full-height sheet as in Apple Books: starts below the status bar, 22 dp top corners,
  * no drag handle unless [handle]. Header content is supplied by [SheetHeader]. Shorter content makes
  * a shorter sheet. It is hard to close by accident: only a pull past about a third of the way down or
  * a fast, long swipe closes it, and a swipe that started by scrolling the content never moves it.
  * Back and the caller's own buttons close it too.
+ *
+ * Inside the sheet, [LocalPerelistoColors] steps to [PerelistoColors.inSheet] so dark grouped sheets
+ * render `#2C2C2E` cards and dialogs on top of a `#1C1C1E` sheet.
  */
 @Composable
 fun PerelistoSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = Perelisto.colors.surface,
+    grouped: Boolean = false,
+    containerColor: Color = Color.Unspecified,
     contentColor: Color = Perelisto.colors.label,
     scrimColor: Color = Color.Black.copy(alpha = 0.32f),
     handle: Boolean = false,
     wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val baseColors = Perelisto.colors
+    val sheetColors = baseColors.inSheet()
+    val resolvedContainer = when {
+        containerColor != Color.Unspecified -> containerColor
+        grouped -> sheetColors.groupedBackground
+        else -> baseColors.surface
+    }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
@@ -152,7 +164,7 @@ fun PerelistoSheet(
                     .width(sheetWidth)
                     .wrapContentHeight(Alignment.Top, unbounded = true)
                     .clip(SheetShape)
-                    .background(containerColor)
+                    .background(resolvedContainer)
                     .nestedScroll(motion.connection)
                     .pointerInput(Unit) {
                         awaitEachGesture {
@@ -170,7 +182,11 @@ fun PerelistoSheet(
                         .heightIn(max = with(density) { (total - full).toDp() })
                         .onSizeChanged { motion.contentHeight(it.height) },
                 ) {
-                    CompositionLocalProvider(LocalContentColor provides contentColor) {
+                    CompositionLocalProvider(
+                        LocalPerelistoColors provides sheetColors,
+                        LocalContentColor provides contentColor,
+                        LocalGlassState provides null,
+                    ) {
                         Column(Modifier.fillMaxWidth(), content = content)
                     }
                     if (handle) {
@@ -190,7 +206,7 @@ private class SheetMotion(private val scope: CoroutineScope, density: Density) {
     private val flingVelocity = with(density) { 1800.dp.toPx() }
     private val minTravel = with(density) { 80.dp.toPx() }
     private val overshoot = with(density) { Overshoot.toPx() }
-    private val spec = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+    private val spec = PerelistoMotion.SheetSpring
 
     private var offset by mutableFloatStateOf(Float.NaN)
     var onHidden: () -> Unit = {}

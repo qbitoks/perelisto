@@ -51,8 +51,8 @@ fun Modifier.bookTransition(key: String?): Modifier {
         this@bookTransition.sharedBounds(
             rememberSharedContentState(key),
             animatedVisibilityScope = scope,
-            enter = fadeIn(tween(220, delayMillis = 60)),
-            exit = fadeOut(tween(220)),
+            enter = fadeIn(tween(PerelistoMotion.StandardMs, delayMillis = 60)),
+            exit = fadeOut(tween(PerelistoMotion.StandardMs)),
             clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(4.dp)),
         )
     }

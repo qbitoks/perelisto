@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,17 +40,17 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Downloading
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Dns
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Downloading
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +85,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.perelisto.core.data.catalog.DownloadItem
 import app.perelisto.core.designsystem.COVER_ASPECT
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.components.AdaptiveMath
 import app.perelisto.core.designsystem.components.AdaptiveWidth
@@ -152,7 +155,7 @@ fun CatalogScreen(vm: CatalogViewModel, contentPadding: PaddingValues, onOpen: (
                         )
                     },
                 ) {
-                    LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp)) {
+                    LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = contentPadding) {
                         item(key = "header") {
                             SectionBand(first = true) {
                                 LargeTitleHeader(stringResource(R.string.catalog_title)) {
@@ -239,7 +242,7 @@ private fun FeedScreen(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
         LazyColumn(
             Modifier.fillMaxSize().horizontalSafePadding(),
             state = feed.list,
-            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+            contentPadding = contentPadding,
         ) {
             item(key = "header") {
                 Column(Modifier.centeredMaxWidth(AdaptiveWidth.Catalog)) {
@@ -247,7 +250,7 @@ private fun FeedScreen(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
                         CircleButton(Icons.Rounded.ArrowBackIosNew, stringResource(R.string.catalog_back), { vm.back() })
                         if (vm.stack.size > 1) {
                             Spacer(Modifier.width(10.dp))
-                            CircleButton(Icons.Rounded.Home, stringResource(R.string.catalog_home), vm::popToRoot)
+                            CircleButton(Icons.Outlined.Home, stringResource(R.string.catalog_home), vm::popToRoot)
                         }
                         Spacer(Modifier.weight(1f))
                         FolderMenu(vm, feed)
@@ -377,7 +380,7 @@ private fun BooksShelf(vm: CatalogViewModel, feed: Feed, downloads: Map<String, 
             ) {
                 items(5) {
                     Column(Modifier.width(112.dp)) {
-                        Box(Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT).clip(RoundedCornerShape(2.dp)).background(c.fill))
+                        Box(Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT).clip(RoundedCornerShape(PerelistoRadius.Cover)).background(c.fill))
                         Box(Modifier.padding(top = 10.dp).fillMaxWidth(0.88f).height(12.dp).clip(CircleShape).background(c.fill))
                         Box(Modifier.padding(top = 6.dp).fillMaxWidth(0.58f).height(11.dp).clip(CircleShape).background(c.fill))
                     }
@@ -411,7 +414,7 @@ private fun SearchField(vm: CatalogViewModel, active: Boolean, onActivate: () ->
     val c = Perelisto.colors
     Row(Modifier.horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.Catalog).padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).height(48.dp).glass(CircleShape, elevation = 2.dp).padding(start = 16.dp, end = 6.dp),
+            Modifier.weight(1f).heightIn(min = 48.dp).glass(CircleShape, elevation = 2.dp).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
@@ -431,7 +434,7 @@ private fun SearchField(vm: CatalogViewModel, active: Boolean, onActivate: () ->
             )
             if (vm.query.isNotEmpty()) {
                 Box(
-                    Modifier.size(36.dp).clip(CircleShape).clickable { vm.updateQuery("") },
+                    Modifier.size(44.dp).clip(CircleShape).clickable { vm.updateQuery("") },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Rounded.Cancel, stringResource(R.string.catalog_search_clear), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
@@ -477,8 +480,8 @@ private fun LazyListScope.recentSearches(vm: CatalogViewModel, onPick: (String) 
                     Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
                     Text(q, style = PerelistoType.body, color = c.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
                     Icon(
-                        Icons.Rounded.Close, stringResource(R.string.catalog_search_forget), tint = c.tertiaryLabel,
-                        modifier = Modifier.size(28.dp).clip(CircleShape).clickable { vm.forgetSearch(q) }.padding(5.dp),
+                        Icons.Outlined.Close, stringResource(R.string.catalog_search_forget), tint = c.tertiaryLabel,
+                        modifier = Modifier.size(44.dp).clip(CircleShape).clickable { vm.forgetSearch(q) }.padding(12.dp),
                     )
                 }
                 HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 32.dp))
@@ -556,7 +559,7 @@ private fun DownloadsButton(downloads: List<DownloadItem>, onClick: () -> Unit) 
     val active = downloads.count { it.active }
     Box {
         CircleButton(
-            if (active > 0) Icons.Rounded.Downloading else Icons.Rounded.Download,
+            if (active > 0) Icons.Outlined.Downloading else Icons.Outlined.Download,
             stringResource(R.string.catalog_downloads),
             onClick,
         )
@@ -584,13 +587,13 @@ private fun MoreMenu(vm: CatalogViewModel, onCatalogs: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val recent by vm.recent.collectAsStateWithLifecycle()
     Box {
-        CircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.catalog_more_actions), { open = true })
+        CircleButton(Icons.Outlined.MoreHoriz, stringResource(R.string.catalog_more_actions), { open = true })
         PullDownMenu(open, { open = false }) {
-            Item(stringResource(R.string.catalog_catalogs_menu), onCatalogs, icon = Icons.Rounded.Dns)
-            Item(stringResource(R.string.catalog_refresh), { vm.loadHome(fresh = true) }, icon = Icons.Rounded.Refresh)
+            Item(stringResource(R.string.catalog_catalogs_menu), onCatalogs, icon = Icons.Outlined.Dns)
+            Item(stringResource(R.string.catalog_refresh), { vm.loadHome(fresh = true) }, icon = Icons.Outlined.Refresh)
             if (recent.isNotEmpty()) {
                 Divider()
-                Item(stringResource(R.string.catalog_clear_history), vm::clearRecent, icon = Icons.Rounded.History, destructive = true)
+                Item(stringResource(R.string.catalog_clear_history), vm::clearRecent, icon = Icons.Outlined.History, destructive = true)
             }
         }
     }
@@ -617,7 +620,7 @@ private fun CatalogSwitcher(vm: CatalogViewModel, onOpen: () -> Unit) {
         PullDownMenu(menu, { menu = false }, checkColumn = true) {
             favorites.forEach { catalog -> Item(catalog.title, { vm.select(catalog) }, checked = catalog.id == vm.catalog?.id) }
             Divider()
-            Item(stringResource(R.string.catalog_all_catalogs), onOpen, icon = Icons.Rounded.Dns)
+            Item(stringResource(R.string.catalog_all_catalogs), onOpen, icon = Icons.Outlined.Dns)
         }
     }
 }
@@ -633,14 +636,24 @@ private fun FacetRow(groups: List<FacetGroup>, onPick: (Facet) -> Unit, modifier
             }
             LazyRow(contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(group.facets, key = { it.href + it.title }) { facet ->
-                    Text(
-                        facet.title,
-                        style = PerelistoType.subheadline.copy(fontWeight = if (facet.active) FontWeight.SemiBold else FontWeight.Medium),
-                        color = if (facet.active) c.background else c.label,
-                        maxLines = 1,
-                        modifier = Modifier.clip(CircleShape).background(if (facet.active) c.label else c.fill)
-                            .clickable(enabled = !facet.active) { onPick(facet) }.padding(horizontal = 14.dp, vertical = 7.dp),
-                    )
+                    Box(
+                        Modifier
+                            .defaultMinSize(minHeight = 44.dp)
+                            .clip(CircleShape)
+                            .clickable(enabled = !facet.active) { onPick(facet) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            facet.title,
+                            style = if (facet.active) PerelistoType.subheadlineStrong else PerelistoType.subheadline,
+                            color = if (facet.active) c.background else c.label,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (facet.active) c.label else c.fill)
+                                .padding(horizontal = 14.dp, vertical = 7.dp),
+                        )
+                    }
                 }
             }
         }
@@ -653,13 +666,13 @@ private fun FolderMenu(vm: CatalogViewModel, feed: Feed) {
     var open by remember { mutableStateOf(false) }
     var added by remember(feed) { mutableStateOf(false) }
     Box {
-        CircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.catalog_more_actions), { open = true })
+        CircleButton(Icons.Outlined.MoreHoriz, stringResource(R.string.catalog_more_actions), { open = true })
         PullDownMenu(open, { open = false }) {
-            Item(stringResource(R.string.catalog_refresh), { vm.refresh(feed) }, icon = Icons.Rounded.Refresh)
+            Item(stringResource(R.string.catalog_refresh), { vm.refresh(feed) }, icon = Icons.Outlined.Refresh)
             Item(
                 stringResource(if (added) R.string.catalog_added else R.string.catalog_add_folder),
                 { if (!added) added = vm.addAsCatalog(feed) == null },
-                icon = Icons.Rounded.Add,
+                icon = Icons.Outlined.Add,
                 checked = added,
             )
         }

@@ -38,6 +38,7 @@ import app.perelisto.core.data.settings.TextSet
 import app.perelisto.core.designsystem.CustomFontItem
 import app.perelisto.core.designsystem.CustomFonts
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderFont
 import app.perelisto.core.designsystem.components.GroupedCard
@@ -163,11 +164,11 @@ private fun CustomFontTile(
     val c = Perelisto.colors
     val tick = rememberSelectionTick()
     val haptic = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(PerelistoRadius.Small)
     Column(
         Modifier
             .width(84.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(PerelistoRadius.Medium))
             .combinedClickable(
                 role = Role.RadioButton,
                 onClick = { if (!selected) tick(); onSelect() },
@@ -176,7 +177,7 @@ private fun CustomFontTile(
             .semantics(mergeDescendants = true) { contentDescription = name },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxWidth().selectionRing(selected, 12.dp)) {
+        Box(Modifier.fillMaxWidth().selectionRing(selected, PerelistoRadius.Small)) {
             Box(
                 Modifier.fillMaxWidth().height(64.dp).clip(shape).background(c.card).border(0.5.dp, c.separator, shape),
                 contentAlignment = Alignment.Center,

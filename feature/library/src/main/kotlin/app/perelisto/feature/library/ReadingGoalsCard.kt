@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,9 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import app.perelisto.core.data.library.DayReadingProgress
 import app.perelisto.core.data.library.ReadingStats
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.SerifDisplay
 import app.perelisto.core.designsystem.components.AdaptiveWidth
@@ -59,12 +62,11 @@ import app.perelisto.core.designsystem.components.horizontalSafePadding
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val GoalBlue = Color(0xFF009BE8)
 private val GoalPresets = listOf(0, 5, 10, 15, 20, 30, 45, 60, 90)
 
 /**
  * «Цели по чтению» band on «Главная» (`.agents/design/home-library.md`):
- * centered title, open-bottom `#009BE8` progress arc, 7 weekday indicators, and streak summary.
+ * centered title, open-bottom brand-accent progress arc, 7 weekday indicators, and streak summary.
  */
 @Composable
 internal fun ReadingGoalsCard(
@@ -131,7 +133,7 @@ internal fun ReadingGoalsCard(
                 }
                 if (sweep > 0f) {
                     drawArc(
-                        color = GoalBlue,
+                        color = c.accent,
                         startAngle = startAngle,
                         sweepAngle = sweep,
                         useCenter = false,
@@ -144,8 +146,8 @@ internal fun ReadingGoalsCard(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (stats.goalMetToday) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Rounded.CheckCircle, null, tint = GoalBlue, modifier = Modifier.size(16.dp))
-                        Text(stringResource(R.string.goals_met), style = PerelistoType.footnote.copy(fontWeight = FontWeight.SemiBold), color = GoalBlue)
+                        Icon(Icons.Rounded.CheckCircle, null, tint = c.accent, modifier = Modifier.size(16.dp))
+                        Text(stringResource(R.string.goals_met), style = PerelistoType.footnote.copy(fontWeight = FontWeight.SemiBold), color = c.accent)
                     }
                 } else {
                     Text(stringResource(R.string.goals_today), style = PerelistoType.sheetTitle, color = c.label)
@@ -169,9 +171,9 @@ internal fun ReadingGoalsCard(
                     Text(
                         stringResource(R.string.goals_target, stats.goalMinutes),
                         style = PerelistoType.footnote.copy(fontWeight = FontWeight.Medium),
-                        color = GoalBlue,
+                        color = c.accent,
                     )
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = GoalBlue, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.accent, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -196,14 +198,14 @@ internal fun ReadingGoalsCard(
         }
         Column(
             Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(PerelistoRadius.Ripple))
                 .clickable(onClick = onEditGoal)
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 streakText,
-                style = PerelistoType.subheadline.copy(fontWeight = if (stats.currentStreak > 0) FontWeight.SemiBold else FontWeight.Normal),
+                style = if (stats.currentStreak > 0) PerelistoType.subheadlineStrong else PerelistoType.subheadline,
                 color = if (stats.currentStreak > 0) c.label else c.secondaryLabel,
                 textAlign = TextAlign.Center,
             )
@@ -221,8 +223,8 @@ private fun DayCircle(day: DayReadingProgress) {
     Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
         when {
             day.met -> {
-                Box(Modifier.matchParentSize().clip(CircleShape).background(GoalBlue), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Box(Modifier.matchParentSize().clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Check, null, tint = c.onAccent, modifier = Modifier.size(16.dp))
                 }
             }
             day.isToday -> {
@@ -232,7 +234,7 @@ private fun DayCircle(day: DayReadingProgress) {
                     val arcSize = Size(size.width - pad * 2, size.height - pad * 2)
                     drawArc(c.fill, 0f, 360f, false, Offset(pad, pad), arcSize, style = Stroke(stroke))
                     if (day.fraction > 0f) {
-                        drawArc(GoalBlue, -90f, (360f * day.fraction).coerceAtLeast(18f), false, Offset(pad, pad), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                        drawArc(c.accent, -90f, (360f * day.fraction).coerceAtLeast(18f), false, Offset(pad, pad), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
                     }
                 }
                 Text(label, style = PerelistoType.caption.copy(fontWeight = FontWeight.SemiBold), color = c.label)
@@ -259,18 +261,18 @@ internal fun ReadingGoalSheet(
     onSetGoal: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = Perelisto.colors
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
+        val sc = Perelisto.colors
         SheetHeader(
             title = stringResource(R.string.goals_sheet_title),
-            trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.book_info_close), onDismiss) },
+            trailing = { CircleButton(Icons.Outlined.Close, stringResource(R.string.book_info_close), onDismiss) },
         )
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 24.dp)) {
             GroupedCard {
                 FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     GoalPresets.forEach { preset ->
                         val selected = stats.goalMinutes == preset
@@ -279,16 +281,23 @@ internal fun ReadingGoalSheet(
                         } else {
                             stringResource(R.string.goals_minutes, preset)
                         }
-                        Text(
-                            text,
-                            style = PerelistoType.subheadline.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-                            color = if (selected) c.background else c.label,
-                            modifier = Modifier
+                        Box(
+                            Modifier
+                                .defaultMinSize(minHeight = 44.dp)
                                 .clip(CircleShape)
-                                .background(if (selected) c.label else c.fill)
-                                .clickable { onSetGoal(preset) }
-                                .padding(horizontal = 16.dp, vertical = 9.dp),
-                        )
+                                .clickable { onSetGoal(preset) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text,
+                                style = if (selected) PerelistoType.subheadlineStrong else PerelistoType.subheadline,
+                                color = if (selected) sc.background else sc.label,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (selected) sc.label else sc.fill)
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                            )
+                        }
                     }
                 }
             }

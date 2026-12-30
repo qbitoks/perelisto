@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,17 +23,17 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FileOpen
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -88,9 +89,8 @@ private sealed interface CatalogsPage {
  */
 @Composable
 internal fun CatalogsSheet(vm: CatalogViewModel, onDismiss: () -> Unit, edit: Catalog? = null) {
-    val c = Perelisto.colors
     var page by remember { mutableStateOf<CatalogsPage>(edit?.let { CatalogsPage.Edit(it) } ?: CatalogsPage.List) }
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
         when (val p = page) {
             CatalogsPage.List -> CatalogList(vm, onDismiss, onEdit = { page = CatalogsPage.Edit(it) }, onImport = { page = CatalogsPage.Import(it) })
             is CatalogsPage.Import -> ImportCatalogs(vm, p.list, onBack = { page = CatalogsPage.List }, onDone = { page = CatalogsPage.List })
@@ -159,7 +159,7 @@ private fun CatalogList(vm: CatalogViewModel, onDismiss: () -> Unit, onEdit: (Ca
     }
     SheetHeader(
         stringResource(R.string.catalog_catalogs),
-        trailing = { CircleButton(Icons.Rounded.Close, stringResource(R.string.catalog_close), onDismiss) },
+        trailing = { CircleButton(Icons.Outlined.Close, stringResource(R.string.catalog_close), onDismiss) },
     )
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(bottom = 24.dp)) {
         FindField(query) { query = it }
@@ -170,10 +170,10 @@ private fun CatalogList(vm: CatalogViewModel, onDismiss: () -> Unit, onEdit: (Ca
         Group(stringResource(R.string.catalog_group_mine), all.filterNot { it.favorite })
         GroupHeader(stringResource(R.string.catalog_group_add))
         GroupedCard {
-            GroupedRow(stringResource(R.string.catalog_add_address), icon = Icons.Rounded.Add, chevron = true, onClick = { onEdit(null) })
-            GroupedRow(stringResource(R.string.catalog_import_by_link), icon = Icons.Rounded.Link, chevron = true, onClick = { onImport(null) })
+            GroupedRow(stringResource(R.string.catalog_add_address), icon = Icons.Outlined.Add, chevron = true, onClick = { onEdit(null) })
+            GroupedRow(stringResource(R.string.catalog_import_by_link), icon = Icons.Outlined.Link, chevron = true, onClick = { onImport(null) })
             GroupedRow(stringResource(R.string.catalog_import_file), icon = Icons.Outlined.FileOpen, onClick = { pickFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
-            GroupedRow(stringResource(R.string.catalog_export), icon = Icons.Rounded.IosShare, showDivider = false, onClick = { createFile.launch("perelisto-catalogs.json") })
+            GroupedRow(stringResource(R.string.catalog_export), icon = Icons.Outlined.IosShare, showDivider = false, onClick = { createFile.launch("perelisto-catalogs.json") })
         }
         message?.let { CatalogFootnote(it, destructive = it != exported) }
         CatalogFootnote(stringResource(R.string.catalog_lists_text))
@@ -192,8 +192,8 @@ private fun Catalog.matches(query: String): Boolean {
 private fun FindField(value: String, onChange: (String) -> Unit) {
     val c = Perelisto.colors
     Row(
-        Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth().height(44.dp)
-            .clip(CircleShape).background(c.fill).padding(start = 14.dp, end = 4.dp),
+        Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth().heightIn(min = 44.dp)
+            .clip(CircleShape).background(c.fill).padding(start = 14.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(20.dp))
@@ -211,7 +211,7 @@ private fun FindField(value: String, onChange: (String) -> Unit) {
         )
         if (value.isNotEmpty()) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).clickable { onChange("") },
+                Modifier.size(44.dp).clip(CircleShape).clickable { onChange("") },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.Cancel, stringResource(R.string.catalog_search_clear), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
@@ -256,7 +256,7 @@ private fun CatalogRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    if (catalog.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    if (catalog.favorite) Icons.Rounded.Star else Icons.Outlined.StarBorder,
                     stringResource(if (catalog.favorite) R.string.catalog_favorite_remove else R.string.catalog_favorite_add),
                     tint = if (catalog.favorite) c.accent else c.tertiaryLabel,
                     modifier = Modifier.size(22.dp),
@@ -299,7 +299,7 @@ private fun EditCatalog(vm: CatalogViewModel, catalog: Catalog?, onBack: () -> U
         stringResource(if (catalog == null) R.string.catalog_add_address else R.string.catalog_edit_title),
         leading = {
             CircleButton(
-                if (catalog == null) Icons.Rounded.ArrowBackIosNew else Icons.Rounded.Close,
+                if (catalog == null) Icons.Rounded.ArrowBackIosNew else Icons.Outlined.Close,
                 stringResource(if (catalog == null) R.string.catalog_back else R.string.catalog_cancel),
                 onBack,
             )
@@ -375,7 +375,7 @@ internal fun CatalogField(label: String, value: String, type: KeyboardType, plac
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
-                if (value.isEmpty() && placeholder != null) Text(placeholder, style = PerelistoType.body, color = c.tertiaryLabel)
+                if (value.isEmpty() && placeholder != null) Text(placeholder, style = PerelistoType.body, color = c.secondaryLabel)
                 inner()
             },
         )

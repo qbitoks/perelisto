@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -33,7 +36,11 @@ import app.perelisto.core.data.db.HighlightEntity
 import app.perelisto.core.data.settings.GuideFalloff
 import app.perelisto.core.data.settings.PageTurn
 import app.perelisto.core.designsystem.ReaderPalette
+import app.perelisto.core.designsystem.components.AdaptiveWidth
 import app.perelisto.core.designsystem.components.GlassScope
+import app.perelisto.core.designsystem.components.GlassToast
+import app.perelisto.core.designsystem.components.centeredMaxWidth
+import app.perelisto.core.designsystem.components.horizontalSafePadding
 import app.perelisto.core.layout.PageRenderer
 import app.perelisto.core.layout.Mark
 import app.perelisto.core.layout.MarkStyle
@@ -73,6 +80,7 @@ internal fun ReaderSurface(
     val state = vm.state
     val context = LocalContext.current
     val locator = remember { ScrollLocator() }
+    val snackbar = remember { SnackbarHostState() }
 
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
@@ -158,7 +166,7 @@ internal fun ReaderSurface(
         }
         val speech by vm.speechState.collectAsStateWithLifecycle()
         val edgeBrightness by vm.edgeBrightness.collectAsStateWithLifecycle()
-        NoVoiceEffect(vm, speech)
+        NoVoiceEffect(vm, speech, snackbar)
         val pageMarks = speechMark(speech, vm.bookId, palette, cornerPx)?.let { savedMarks + it } ?: savedMarks
         LaunchedEffect(state.page) {
             vm.select(null)
@@ -227,6 +235,11 @@ internal fun ReaderSurface(
                 },
             )
         }
+        SnackbarHost(
+            snackbar,
+            Modifier.align(Alignment.BottomCenter).horizontalSafePadding().centeredMaxWidth(AdaptiveWidth.ActionBar)
+                .navigationBarsPadding().padding(bottom = 96.dp),
+        ) { data -> GlassToast(data.visuals.message) }
     }
     }
 }

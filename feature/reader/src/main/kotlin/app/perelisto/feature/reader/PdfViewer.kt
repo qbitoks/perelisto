@@ -29,10 +29,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -63,13 +64,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.perelisto.core.data.modules.InstallState
 import app.perelisto.core.data.settings.ReaderTheme
+import app.perelisto.core.designsystem.LocalPerelistoColors
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoTheme
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderPalettes
 import app.perelisto.core.designsystem.components.AdaptiveWidth
 import app.perelisto.core.designsystem.components.CircleButton
 import app.perelisto.core.designsystem.components.GlassScope
+import app.perelisto.core.designsystem.components.LocalGlassState
 import app.perelisto.core.designsystem.components.centeredMaxWidth
 import app.perelisto.core.designsystem.components.glass
 import app.perelisto.core.designsystem.components.horizontalSafePadding
@@ -104,7 +108,7 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
                         if (djvu) ModuleOffer(vm, page = { 0 }, onClose = onClose)
                     }
                     Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
-                        CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
+                        CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onClose)
                     }
                     return@Box
                 }
@@ -121,29 +125,34 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .glass(RectangleShape, tint = Color(0xCC121214))
+                            .glass(RectangleShape, tint = Perelisto.colors.surface.copy(alpha = 0.84f))
                             .readerPanelInput()
                             .statusBarsPadding(),
                     ) {
-                        Row(
-                            Modifier
-                                .horizontalSafePadding()
-                                .centeredMaxWidth(AdaptiveWidth.ReaderChrome)
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        CompositionLocalProvider(
+                            LocalGlassState provides null,
+                            LocalPerelistoColors provides Perelisto.colors.inSheet(),
                         ) {
-                            Text(
-                                kind.title,
-                                style = PerelistoType.headline,
-                                color = Perelisto.colors.label,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                            )
-                            CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onClose)
+                            Row(
+                                Modifier
+                                    .horizontalSafePadding()
+                                    .centeredMaxWidth(AdaptiveWidth.ReaderChrome)
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    kind.title,
+                                    style = PerelistoType.headline,
+                                    color = Perelisto.colors.label,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                                )
+                                CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onClose)
+                            }
                         }
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 0.5.dp)
+                        HorizontalDivider(color = Perelisto.colors.separator, thickness = 0.5.dp)
                     }
                 }
                 AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
@@ -151,11 +160,11 @@ internal fun PdfViewer(vm: PdfViewModel, kind: ReaderKind, onClose: () -> Unit) 
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .glass(RectangleShape, tint = Color(0xCC121214))
+                            .glass(RectangleShape, tint = Perelisto.colors.surface.copy(alpha = 0.84f))
                             .readerPanelInput()
                             .navigationBarsPadding(),
                     ) {
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 0.5.dp)
+                        HorizontalDivider(color = Perelisto.colors.separator, thickness = 0.5.dp)
                         Column(
                             Modifier
                                 .horizontalSafePadding()
@@ -283,7 +292,7 @@ private fun ModuleOffer(vm: PdfViewModel, page: () -> Int, onClose: () -> Unit) 
         Modifier
             .fillMaxWidth()
             .padding(bottom = 6.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(PerelistoRadius.Ripple))
             .clickable {
                 if (ready) {
                     scope.launch {

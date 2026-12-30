@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -21,7 +22,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.HorizontalDivider
@@ -51,6 +52,7 @@ import app.perelisto.core.designsystem.components.AdaptiveWidth
 import app.perelisto.core.designsystem.components.LargeTitleHeader
 import app.perelisto.core.designsystem.components.CircleButton
 import app.perelisto.core.designsystem.components.centeredMaxWidth
+import app.perelisto.core.designsystem.components.floatingBarBottomClearance
 import app.perelisto.core.designsystem.components.glass
 import app.perelisto.core.designsystem.components.horizontalSafePadding
 
@@ -68,7 +70,10 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
     val c = Perelisto.colors
 
     Box(Modifier.fillMaxSize().imePadding()) {
-        LazyColumn(Modifier.fillMaxSize().horizontalSafePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
+        LazyColumn(
+            Modifier.fillMaxSize().horizontalSafePadding(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = floatingBarBottomClearance()),
+        ) {
             item { LargeTitleHeader(stringResource(R.string.search_title), Modifier.centeredMaxWidth(AdaptiveWidth.List)) }
             if (query.isBlank()) {
                 if (history.isNotEmpty()) {
@@ -123,9 +128,9 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            CircleButton(Icons.AutoMirrored.Rounded.LibraryBooks, stringResource(R.string.tab_library), { vm.setQuery(""); onClose() }, size = 58.dp)
+            CircleButton(Icons.AutoMirrored.Outlined.LibraryBooks, stringResource(R.string.tab_library), { vm.setQuery(""); onClose() }, size = 58.dp)
             Row(
-                Modifier.weight(1f).height(58.dp).glass(CircleShape, elevation = 6.dp).padding(horizontal = 16.dp),
+                Modifier.weight(1f).heightIn(min = 58.dp).glass(CircleShape, elevation = 6.dp).padding(start = 16.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
@@ -145,7 +150,7 @@ fun SearchScreen(vm: LibraryViewModel, onClose: () -> Unit, onOpen: (String) -> 
                 )
                 if (query.isNotEmpty()) {
                     Box(
-                        Modifier.size(36.dp).clip(CircleShape).clickable { vm.setQuery("") },
+                        Modifier.size(44.dp).clip(CircleShape).clickable { vm.setQuery("") },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Rounded.Cancel, stringResource(R.string.search_clear), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))

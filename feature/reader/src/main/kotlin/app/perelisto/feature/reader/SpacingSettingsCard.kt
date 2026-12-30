@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import app.perelisto.core.data.settings.SpacingPresets
 import app.perelisto.core.data.settings.TextSet
 import app.perelisto.core.designsystem.Perelisto
+import app.perelisto.core.designsystem.PerelistoRadius
 import app.perelisto.core.designsystem.PerelistoType
 import app.perelisto.core.designsystem.ReaderSpacingIcons
 import app.perelisto.core.designsystem.components.GroupedCard
@@ -67,7 +68,7 @@ internal fun SpacingSettingsCard(text: TextSet, own: Boolean, update: (TextSet) 
 @Composable
 private fun SpacingTile(icon: ImageVector, title: String, value: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Perelisto.colors
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(c.fill)
+    Column(modifier.clip(RoundedCornerShape(PerelistoRadius.Medium)).background(c.fill)
         .clickable(role = Role.Button, onClickLabel = title, onClick = onClick)
         .semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
         .heightIn(min = 84.dp).padding(horizontal = 8.dp, vertical = 10.dp),
@@ -78,8 +79,8 @@ private fun SpacingTile(icon: ImageVector, title: String, value: String, modifie
         BasicText(title, style = PerelistoType.caption.copy(color = c.secondaryLabel, textAlign = TextAlign.Center),
             maxLines = 1, softWrap = false,
             autoSize = TextAutoSize.StepBased(10.sp, PerelistoType.caption.fontSize, 0.5.sp))
-        BasicText(value, style = PerelistoType.subheadline.copy(color = c.label, fontWeight = FontWeight.SemiBold,
+        BasicText(value, style = PerelistoType.subheadlineStrong.copy(color = c.label,
             textAlign = TextAlign.Center), maxLines = 1, softWrap = false,
-            autoSize = TextAutoSize.StepBased(10.sp, PerelistoType.subheadline.fontSize, 0.5.sp))
+            autoSize = TextAutoSize.StepBased(10.sp, PerelistoType.subheadlineStrong.fontSize, 0.5.sp))
     }
 }

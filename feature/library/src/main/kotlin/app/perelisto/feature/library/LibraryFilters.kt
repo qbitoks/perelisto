@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -61,17 +62,24 @@ internal fun LibraryFilterRow(
     ) {
         items(filters, key = { it.first.name }) { (filter, labelRes) ->
             val active = filter == selected
-            Text(
-                stringResource(labelRes),
-                style = PerelistoType.subheadline.copy(fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium),
-                color = if (active) c.background else c.label,
-                maxLines = 1,
-                modifier = Modifier
+            Box(
+                Modifier
+                    .defaultMinSize(minHeight = 44.dp)
                     .clip(CircleShape)
-                    .background(if (active) c.label else c.fill)
-                    .clickable { onSelect(filter) }
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
-            )
+                    .clickable { onSelect(filter) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(labelRes),
+                    style = if (active) PerelistoType.subheadlineStrong else PerelistoType.subheadline,
+                    color = if (active) c.background else c.label,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(if (active) c.label else c.fill)
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                )
+            }
         }
     }
 }
@@ -125,6 +133,6 @@ internal fun SeriesRow(
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.tertiaryLabel, modifier = Modifier.size(22.dp))
         }
-        HorizontalDivider(color = c.separator, thickness = 0.5.dp)
+        HorizontalDivider(color = c.separator, thickness = 0.5.dp, modifier = Modifier.padding(start = 72.dp))
     }
 }

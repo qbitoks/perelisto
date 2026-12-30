@@ -39,12 +39,16 @@ fun GlassScope(content: @Composable (source: Modifier) -> Unit) {
     }
 }
 
+/** Shared `0.5 dp` translucent border for glass surfaces, popup menus and modal dialogs. */
+fun glassHairline(dark: Boolean): Color =
+    if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
+
 /** Glass background clipped to [shape]; [tint] overrides the theme glass colour. */
 @Composable
 fun Modifier.glass(shape: Shape, tint: Color? = null, elevation: Dp = 0.dp): Modifier {
     val c = Perelisto.colors
     val state = LocalGlassState.current
-    val hairline = if (c.isDark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
+    val hairline = glassHairline(c.isDark)
     val shadowed = if (elevation > 0.dp) {
         shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
     } else {
@@ -59,11 +63,11 @@ fun Modifier.glass(shape: Shape, tint: Color? = null, elevation: Dp = 0.dp): Mod
                 noiseFactor(0f)
                 backgroundColor(c.background)
                 colorEffects(listOf(HazeColorEffect.tint(tint ?: c.glass)))
-                fallbackColorEffect(HazeColorEffect.tint(tint?.copy(alpha = 0.95f) ?: c.glassFallback))
+                fallbackColorEffect(HazeColorEffect.tint(tint?.copy(alpha = 0.98f) ?: c.glassFallback))
             },
         )
     } else {
-        clipped.background(tint?.copy(alpha = 0.95f) ?: c.glassFallback)
+        clipped.background(tint?.copy(alpha = 0.98f) ?: c.glassFallback)
     }
     return filled.border(0.5.dp, hairline, shape)
 }

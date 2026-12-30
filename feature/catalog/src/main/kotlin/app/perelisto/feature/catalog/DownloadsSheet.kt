@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -49,7 +49,7 @@ import app.perelisto.core.designsystem.components.SheetHeader
 @Composable
 internal fun DownloadsSheet(vm: CatalogViewModel, downloads: List<DownloadItem>, onOpen: (String) -> Unit, onDismiss: () -> Unit) {
     val c = Perelisto.colors
-    PerelistoSheet(onDismiss = onDismiss, containerColor = c.groupedBackground) {
+    PerelistoSheet(onDismiss = onDismiss, grouped = true) {
         SheetHeader(
             stringResource(R.string.catalog_downloads),
             centered = false,
@@ -58,7 +58,7 @@ internal fun DownloadsSheet(vm: CatalogViewModel, downloads: List<DownloadItem>,
                     GlassCapsule(stringResource(R.string.catalog_downloads_clear), vm::clearFinished)
                     Spacer(Modifier.width(12.dp))
                 }
-                CircleButton(Icons.Rounded.Close, stringResource(R.string.catalog_close), onDismiss)
+                CircleButton(Icons.Outlined.Close, stringResource(R.string.catalog_close), onDismiss)
             },
         )
         if (downloads.isEmpty()) {
@@ -106,17 +106,17 @@ private fun DownloadRow(vm: CatalogViewModel, item: DownloadItem, onOpen: (Strin
         when {
             item.readable -> ActionPill(stringResource(R.string.catalog_read), { onOpen(e.bookId!!) })
             item.state == DownloadState.Queued || item.state == DownloadState.Running ->
-                CircleButton(Icons.Rounded.Pause, stringResource(R.string.catalog_pause), { vm.pause(item.id) }, size = 40.dp)
+                CircleButton(Icons.Rounded.Pause, stringResource(R.string.catalog_pause), { vm.pause(item.id) })
             item.state == DownloadState.Paused ->
-                CircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.catalog_resume), { vm.resume(item.id) }, size = 40.dp)
+                CircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.catalog_resume), { vm.resume(item.id) })
             item.state == DownloadState.Failed ->
-                CircleButton(Icons.Rounded.Refresh, stringResource(R.string.catalog_retry), { vm.resume(item.id) }, size = 40.dp)
+                CircleButton(Icons.Outlined.Refresh, stringResource(R.string.catalog_retry), { vm.resume(item.id) })
         }
         Box(
-            Modifier.padding(start = 4.dp).size(40.dp).clip(CircleShape).clickable { vm.remove(item.id) },
+            Modifier.padding(start = 4.dp).size(44.dp).clip(CircleShape).clickable { vm.remove(item.id) },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Close, stringResource(R.string.catalog_remove), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.Close, stringResource(R.string.catalog_remove), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
         }
     }
 }

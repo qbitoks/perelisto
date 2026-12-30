@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -19,8 +19,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -97,7 +97,7 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 hit.chapterTitle.orEmpty(),
-                                style = PerelistoType.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                                style = PerelistoType.subheadlineStrong,
                                 color = c.label,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
@@ -143,9 +143,9 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                 Row(
                     Modifier
                         .weight(1f)
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .glass(CircleShape, tint = palette.control().copy(alpha = 0.92f), elevation = 2.dp)
-                        .padding(horizontal = 14.dp),
+                        .padding(start = 14.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.Search, null, tint = c.secondaryLabel, modifier = Modifier.size(22.dp))
@@ -165,14 +165,14 @@ internal fun SearchSheet(vm: ReaderViewModel, palette: ReaderPalette, bookFont: 
                     )
                     if (query.isNotEmpty()) {
                         Box(
-                            Modifier.size(36.dp).clip(CircleShape).clickable { query = ""; vm.search("") },
+                            Modifier.size(44.dp).clip(CircleShape).clickable { query = ""; vm.search("") },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Rounded.Cancel, stringResource(R.string.search_cancel), tint = c.tertiaryLabel, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
-                CircleButton(Icons.Rounded.Close, stringResource(R.string.reader_close), onDismiss, size = 48.dp)
+                CircleButton(Icons.Outlined.Close, stringResource(R.string.reader_close), onDismiss, size = 48.dp)
             }
         }
     }

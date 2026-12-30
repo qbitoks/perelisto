@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,12 +32,10 @@ import app.perelisto.core.designsystem.Perelisto
 import app.perelisto.core.designsystem.PerelistoType
 
 enum class CircleButtonStyle {
-    /** Translucent glass: ×, ≡, •••, back. */
+    /** Translucent glass: ×, ≡, •••, back, settings, downloads. */
     Glass,
-    /** Dark filled with a white glyph: the confirming ✓ in sheet headers. */
+    /** Inverted monochrome fill (`label` / `background`): confirming ✓ in sheet headers and selection. */
     Confirm,
-    /** Light filled with a dark glyph: the dismissing × in «Настройка темы». */
-    Light,
 }
 
 /** Round header/toolbar button, Ø 44 dp by default. */
@@ -58,21 +57,17 @@ fun CircleButton(
         CircleButtonStyle.Confirm -> base
             .shadow(4.dp, CircleShape)
             .clip(CircleShape)
-            .background(if (c.isDark) Color(0xFFF2F2F2) else Color(0xFF3B3B3B))
-        CircleButtonStyle.Light -> base
-            .shadow(4.dp, CircleShape)
-            .clip(CircleShape)
-            .background(if (c.isDark) Color(0xFF3A3A3C) else Color(0xFFFAFAFA))
+            .background(c.label)
     }
     val glyph = tint ?: when (style) {
-        CircleButtonStyle.Confirm -> if (c.isDark) Color.Black else Color.White
-        else -> c.label
+        CircleButtonStyle.Confirm -> c.background
+        CircleButtonStyle.Glass -> c.label
     }
     Box(
         surface.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription, tint = if (enabled) glyph else glyph.copy(alpha = 0.35f), modifier = Modifier.size(size * 0.5f))
+        Icon(icon, contentDescription, tint = if (enabled) glyph else glyph.copy(alpha = 0.38f), modifier = Modifier.size(size * 0.5f))
     }
 }
 
@@ -100,8 +95,8 @@ fun GlassCapsule(
 }
 
 /**
- * Filled full-width or content-width capsule: «Настроить», «Продолжить чтение», «Сбросить тему».
- * [subtitle] adds a second, secondary line as in «Продолжить чтение / <книга>».
+ * Filled full-width or content-width capsule: primary (`label`/`background`) or secondary (`capsule`/`label`).
+ * [subtitle] adds a second, secondary line.
  */
 @Composable
 fun CapsuleButton(
@@ -119,7 +114,7 @@ fun CapsuleButton(
 ) {
     Row(
         modifier
-            .heightIn(min = 45.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(container)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -144,19 +139,29 @@ fun CapsuleButton(
     }
 }
 
-/** Small uppercase action capsule on book rows: «ЧИТАТЬ». Inverted colours: white on dark, black on light. */
+/**
+ * Compact uppercase action capsule on book rows: «ЧИТАТЬ». Keeps a 44 dp minimum touch target
+ * around the sleek visual pill.
+ */
 @Composable
 fun ActionPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Perelisto.colors
     Box(
         modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 44.dp)
             .clip(CircleShape)
-            .background(c.label)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 7.dp),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text.uppercase(), style = PerelistoType.badge, color = c.background)
+        Box(
+            Modifier
+                .clip(CircleShape)
+                .background(c.label)
+                .padding(horizontal = 22.dp, vertical = 7.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text.uppercase(), style = PerelistoType.badge, color = c.background)
+        }
     }
 }
 
