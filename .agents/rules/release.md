@@ -21,7 +21,7 @@ Push tags and publish releases only on explicit user request.
 
 ## Signing
 - Secret `ANDROID_DEBUG_KEYSTORE_BASE64` (test keystore). Never put keystores or tokens in git or workflows.
-- Preview cert SHA-256 `b3e3703d07d76a6474ef19620632a092763d101db5750ab2c00f311582e8358f`; packaging
+- Preview cert SHA-256 `4331fb97926d57ba1894e3e310d923e1f6092c8602398429b0c292f9251fe854`; packaging
   fails on mismatch. Emulator and publish jobs never get the key.
 - This is a debug signature, not a Play production key. Switching keys needs a data-migration decision.
 

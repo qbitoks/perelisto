@@ -4,7 +4,7 @@ status: active
 # STATE
 
 ## Current focus
-- Current version: `0.13.0`, renamed to Perelisto (`app.perelisto`, `qbitoks/perelisto`, `qbitoks/perelisto-modules`).
+- Current version: `0.13.1` (preview cert `4331fb97…e854`), renamed to Perelisto (`app.perelisto`, `qbitoks/perelisto`, `qbitoks/perelisto-modules`).
   Work from the user's task; follow-ups below need an explicit task.
 
 ## Phone verification pending before distribution
@@ -23,8 +23,6 @@ status: active
   folder scan, real Flibusta MOBI/RTF/HTML/TXT & DOCX downloads, catalog switching/preset reset.
 
 ## Next steps
-- Add secret `ANDROID_DEBUG_KEYSTORE_BASE64` (same preview keystore as Perelisto) to `qbitoks/perelisto-modules`
-  and publish Perelisto releases for Piper, Silero and Documents to populate `modules.json`.
 - Generate the baseline profile on a disposable emulator (the generator uninstalls the app).
 - Replace archived Readium regressions with checks for the current UI; CI uses `scripts/ci-emulator.ps1`.
 - Optional follow-ups (user's call): keep or drop perelisto-modules `catalogs.json`.

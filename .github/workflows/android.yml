@@ -69,7 +69,7 @@ jobs:
           if ($env:REF_TYPE -eq 'tag') { $packageArgs.Tag = $env:REF_NAME }
           if ($env:REF_TYPE -eq 'tag' -or $env:EVENT_NAME -eq 'workflow_dispatch') {
             $packageArgs.SigningKind = 'preview'
-            $packageArgs.ExpectedCertificateSha256 = 'b3e3703d07d76a6474ef19620632a092763d101db5750ab2c00f311582e8358f'
+            $packageArgs.ExpectedCertificateSha256 = '4331fb97926d57ba1894e3e310d923e1f6092c8602398429b0c292f9251fe854'
           }
           ./scripts/package-release.ps1 @packageArgs
       - name: Remove restored signing key
