@@ -101,9 +101,19 @@ internal fun BoxScope.ReaderPages(
                 controls.activeHighlight = null
             },
             keyTurns = controls.keyTurns,
-            pageOverlay = { page -> NoteMarkers(page, Offset.Zero, highlights, vm, palette) { controls.noteFor = it } },
+            pageOverlay = { page ->
+                NoteMarkers(page, Offset.Zero, highlights, vm, palette, onlySpanStart = true) {
+                    vm.select(null)
+                    controls.activeHighlight = null
+                    controls.noteFor = it
+                }
+            },
             modifier = run {
-                val top = settings.scrollHeaderBoundary.takeUnless { header == PageHeader.None } ?: FooterStyle.None
+                val top = when {
+                    header != PageHeader.None -> settings.scrollHeaderBoundary
+                    state.bookmarked && !controls.chromeVisible -> FooterStyle.Clip
+                    else -> FooterStyle.None
+                }
                 val bottom = settings.scrollFooterBoundary.takeUnless { footer.isEmpty } ?: FooterStyle.None
                 Modifier.scrollEdges(top, padding.calculateTopPadding(), bottom, padding.calculateBottomPadding())
             },
@@ -160,6 +170,21 @@ internal fun BoxScope.ReaderPages(
                         }
                         GuidePage(lines, index, padding, guideFade, palette, window = settings.guideWindow)
                     }
+                    // Note markers belong to their page so they slide, curl and dim with it.
+                    if (page != null) {
+                        NoteMarkers(
+                            page = page,
+                            origin = contentOrigin,
+                            highlights = highlights,
+                            vm = vm,
+                            palette = palette,
+                            onOpen = if (page === state.page) { target ->
+                                vm.select(null)
+                                controls.activeHighlight = null
+                                controls.noteFor = target
+                            } else null,
+                        )
+                    }
                     // Like a printed book, a chapter's opening page may go without its running title.
                     val chapterStart = page != null && page.index == 0 && headerLook.layout.hideOnChapterStart
                     headerText(header, state.title, page?.let { vm.chapterTitleAt(vm.chapterPositionOf(it)) })?.takeUnless { chapterStart }?.let { title ->
@@ -174,7 +199,12 @@ internal fun BoxScope.ReaderPages(
                     }
                     // The ribbon is on the page too, so it leaves and arrives with the page it marks.
                     if (page != null && !controls.chromeVisible && vm.isBookmarked(page, bookmarks)) {
-                        BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = maxOf(16.dp, layout.endColumnEdge))) { vm.toggleBookmark() }
+                        val ribbon = bookmarkRibbonPlacement(header != PageHeader.None, layout.topInset, padding.calculateTopPadding())
+                        BookmarkRibbon(
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = ribbon.top, end = maxOf(16.dp, layout.endColumnEdge)),
+                            height = ribbon.height,
+                            onRemove = if (page === state.page) vm::toggleBookmark else null,
+                        )
                     }
                     if (!footer.isEmpty && page != null) {
                         PageFooterBar(
@@ -186,7 +216,7 @@ internal fun BoxScope.ReaderPages(
                             textStyle = footerLook.style,
                             spread = footerLook.layout.align == LineAlign.Spread,
                             rule = footerLook.ruleColor.takeIf { footerLook.layout.rule },
-                            onCenterTap = interaction.onFooterTap,
+                            onCenterTap = interaction.onFooterTap.takeIf { page === state.page },
                         )
                     }
                 }

@@ -89,3 +89,28 @@ internal fun textInsets(settings: ReaderSettings, headerLineHeight: Dp, footerLi
         else footerLineHeight + 48.dp + footer.edge.dp + footer.gap.dp + (if (footer.rule) FooterRuleSpace else 0.dp)
     return top to bottom
 }
+
+/** Minimum top padding from the screen edge without a header, so the corner bookmark clears the text even without a status-bar inset. */
+internal val HiddenHeaderMinTop = 32.dp
+
+/** Final top text padding: status-bar inset plus header space, ensuring [HiddenHeaderMinTop] when the header is off. */
+internal fun topTextPadding(headerVisible: Boolean, topInset: Dp, topSpace: Dp): Dp =
+    if (headerVisible) topInset + topSpace else maxOf(topInset + topSpace, HiddenHeaderMinTop)
+
+internal data class BookmarkRibbonPlacement(val top: Dp, val height: Dp)
+
+/**
+ * Places the top-right bookmark ribbon above the text column without overlapping the first line.
+ * With a header, it stays in the header band below the status-bar inset; without a header, it
+ * centres in the empty top band above the text (the status bar is hidden while reading).
+ */
+internal fun bookmarkRibbonPlacement(headerVisible: Boolean, topInset: Dp, textTop: Dp): BookmarkRibbonPlacement {
+    val maxHeight = 48.dp
+    val height = minOf(maxHeight, textTop).coerceAtLeast(26.dp)
+    val top = if (headerVisible) {
+        minOf(topInset, (textTop - height).coerceAtLeast(0.dp))
+    } else {
+        ((textTop - height) / 2).coerceAtLeast(0.dp)
+    }
+    return BookmarkRibbonPlacement(top, height)
+}

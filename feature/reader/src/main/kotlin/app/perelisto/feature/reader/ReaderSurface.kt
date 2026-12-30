@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.perelisto.core.data.db.HighlightEntity
 import app.perelisto.core.data.settings.GuideFalloff
+import app.perelisto.core.data.settings.PageHeader
 import app.perelisto.core.data.settings.PageTurn
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.designsystem.components.AdaptiveWidth
@@ -118,7 +119,8 @@ internal fun ReaderSurface(
         val margin = settings.style.pageMargin(innerWidth.value).dp
         val startMargin = startInset + margin
         val endMargin = endInset + margin
-        val padding = PaddingValues(start = startMargin, end = endMargin, top = topInset + topSpace, bottom = bottomInset + bottomSpace)
+        val topPadding = topTextPadding(settings.header != PageHeader.None, topInset, topSpace)
+        val padding = PaddingValues(start = startMargin, end = endMargin, top = topPadding, bottom = bottomInset + bottomSpace)
         val widthPx = constraints.maxWidth
         val heightPx = constraints.maxHeight
         val contentLeft = with(density) { padding.calculateLeftPadding(LayoutDirection.Ltr).toPx() }

@@ -1,9 +1,12 @@
 package app.perelisto.feature.reader
 
+import androidx.compose.ui.unit.dp
 import app.perelisto.core.data.settings.FooterPage
 import app.perelisto.core.data.settings.PageFooter
 import app.perelisto.core.data.settings.PageHeader
+import app.perelisto.core.model.Position
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,5 +58,41 @@ class PageChromeTest {
         assertEquals("Глава", headerText(PageHeader.Chapter, "Книга", "Глава"))
         assertEquals("Книга", headerText(PageHeader.Chapter, "Книга", null))
         assertEquals("Книга", headerText(PageHeader.Chapter, "Книга", " "))
+    }
+
+    @Test fun bookmarkRibbonClearsTextWithoutHeader() {
+        for (topInset in listOf(0.dp, 16.dp, 24.dp, 36.dp, 47.dp, 60.dp)) {
+            val textTop = topTextPadding(headerVisible = false, topInset = topInset, topSpace = 12.dp)
+            val ribbon = bookmarkRibbonPlacement(headerVisible = false, topInset = topInset, textTop = textTop)
+            assertTrue("top >= 0 for $topInset", ribbon.top >= 0.dp)
+            assertTrue("ribbon clears text for $topInset: $ribbon vs $textTop", ribbon.top + ribbon.height <= textTop)
+            assertTrue("icon fits for $topInset", ribbon.height >= 26.dp)
+        }
+        // On typical cutout phones (47 dp status bar), keeps full 48 dp touch target centered in the top band.
+        val cutoutTop = topTextPadding(headerVisible = false, topInset = 47.dp, topSpace = 12.dp)
+        assertEquals(59.dp, cutoutTop)
+        assertEquals(BookmarkRibbonPlacement(top = 5.5.dp, height = 48.dp), bookmarkRibbonPlacement(false, 47.dp, cutoutTop))
+        // Without a status-bar inset (multi-window), reserves minimum room so the ribbon still clears line 1.
+        assertEquals(HiddenHeaderMinTop, topTextPadding(headerVisible = false, topInset = 0.dp, topSpace = 12.dp))
+    }
+
+    @Test fun bookmarkRibbonStaysInHeaderBandWhenHeaderVisible() {
+        // Default paged header leaves plenty of room: keep ribbon aligned at topInset.
+        assertEquals(BookmarkRibbonPlacement(top = 47.dp, height = 48.dp), bookmarkRibbonPlacement(true, 47.dp, 103.dp))
+        // Compact 36 dp scroll header block shifts the 48 dp touch box up so it never crosses textTop.
+        val compact = bookmarkRibbonPlacement(true, 47.dp, 83.dp)
+        assertEquals(BookmarkRibbonPlacement(top = 35.dp, height = 48.dp), compact)
+        assertTrue(compact.top + compact.height <= 83.dp)
+        // Zero status-bar inset with compact block shrinks height to fit above text.
+        assertEquals(BookmarkRibbonPlacement(top = 0.dp, height = 36.dp), bookmarkRibbonPlacement(true, 0.dp, 36.dp))
+    }
+
+    @Test fun noteMarkerFilteringAvoidsDuplicateScrollMarkers() {
+        val page1 = Position(0, 0, 0)
+        val spanStart = Position(0, 2, 15)
+        val page2 = Position(0, 3, 0)
+        assertTrue(noteMarkerOnPage(page1, spanStart, onlySpanStart = true))
+        assertFalse(noteMarkerOnPage(page2, spanStart, onlySpanStart = true))
+        assertTrue(noteMarkerOnPage(page2, spanStart, onlySpanStart = false))
     }
 }

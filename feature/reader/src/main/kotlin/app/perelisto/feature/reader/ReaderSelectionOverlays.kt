@@ -21,6 +21,7 @@ import app.perelisto.core.data.settings.PageTurn
 import app.perelisto.core.designsystem.ReaderPalette
 import app.perelisto.core.layout.Page
 import app.perelisto.core.layout.PageRenderer
+import app.perelisto.core.model.Position
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.IntOffset
@@ -122,12 +123,7 @@ internal fun ReaderSelectionOverlays(
         )
     }
 
-    // Note markers at the start of highlights with notes (#78); the scroll mode draws them on its pages.
-    val shownPage = state.page
-    if (shownPage != null && !scroll) {
-        NoteMarkers(shownPage, contentOrigin, highlights, vm, palette) { controls.noteFor = it }
-    }
-    // The palette of the tapped highlight (#72).
+    // The palette of the tapped highlight (#72). Note markers live on each page (ReaderPages / ScrollReader).
     val active = highlights.firstOrNull { it.id == controls.activeHighlight }
     val activeBounds = active?.let(vm::spanOf)?.let { span -> focus?.let { PageRenderer.bounds(it, span) } }
     if (active != null && activeBounds != null && focusOrigin != null) {
@@ -141,6 +137,13 @@ internal fun ReaderSelectionOverlays(
     }
 }
 
+/**
+ * Whether a note marker for a span starting at [spanStart] belongs on a page starting at [pageStart].
+ * In scroll mode pages are stacked seamlessly, so a multi-page highlight keeps one marker on its starting page.
+ */
+internal fun noteMarkerOnPage(pageStart: Position, spanStart: Position, onlySpanStart: Boolean): Boolean =
+    !onlySpanStart || pageStart <= spanStart
+
 /** Round markers at the start of highlights with notes on [page]; [origin] is its content box's top-left (#78). */
 @Composable
 internal fun NoteMarkers(
@@ -149,20 +152,25 @@ internal fun NoteMarkers(
     highlights: List<HighlightEntity>,
     vm: ReaderViewModel,
     palette: ReaderPalette,
-    onOpen: (NoteTarget) -> Unit,
+    onlySpanStart: Boolean = false,
+    onOpen: ((NoteTarget) -> Unit)?,
 ) {
     val markerHalf = with(LocalDensity.current) { 22.dp.toPx() }
     highlights.forEach { h ->
-        val note = h.note ?: return@forEach
+        val note = h.note?.takeIf { it.isNotBlank() } ?: return@forEach
         val span = vm.spanOf(h) ?: return@forEach
+        if (!noteMarkerOnPage(page.start, span.start, onlySpanStart)) return@forEach
         val (first, _) = PageRenderer.bounds(page, span) ?: return@forEach
         val color = HighlightColor.of(h.color)
-        NoteMarker(
-            color = highlightPaint(color, palette, active = true),
-            palette = palette,
-            modifier = Modifier.offset {
-                IntOffset((origin.x + first.left - markerHalf).roundToInt(), (origin.y + first.top - markerHalf).roundToInt())
-            },
-        ) { onOpen(NoteTarget(h.id, span, note, color, h.createdAt)) }
+        key(h.id) {
+            NoteMarker(
+                color = highlightPaint(color, palette, active = true),
+                palette = palette,
+                modifier = Modifier.offset {
+                    IntOffset((origin.x + first.left - markerHalf).roundToInt(), (origin.y + first.top - markerHalf).roundToInt())
+                },
+                onClick = onOpen?.let { open -> { open(NoteTarget(h.id, span, note, color, h.createdAt)) } },
+            )
+        }
     }
 }

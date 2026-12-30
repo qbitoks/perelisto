@@ -22,7 +22,7 @@
 ## Rules
 - Header/footer settings change text insets and re-paginate (`layoutGeneration`). Keep `ReaderViewModel.readingPosition`, never page index.
 - On screens > 700 dp `ReaderStyle.pageMargin` centres a 700 dp reading column (`horizontalMargin` stays pure %); ignore <= 0 viewports during multi-window resize.
-- Page title, footer and `BookmarkRibbon` slide with the page in paged mode; fixed in scroll mode.
+- Page title, footer, `BookmarkRibbon` and `NoteMarkers` slide with the page in paged mode; header/footer/ribbon stay fixed in scroll mode (keep inactive prev/next page buttons non-clickable).
 - Fade page labels under controls without changing format/margins; keep visibility out of pagination inputs.
 - Draw lines through `headerLook`/`footerLook` and `settings.shownFooter`; `textInsets` owns their space.
 - Count remaining pages from TOC ranges, not parser chapters; leave unknown counts and pre-TOC text unlabeled.

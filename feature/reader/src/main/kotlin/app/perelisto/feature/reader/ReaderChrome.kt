@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.perelisto.core.data.library.BookSharing
 import app.perelisto.core.data.settings.LineAlign
+import app.perelisto.core.data.settings.PageHeader
 import app.perelisto.core.data.settings.PageTurn
 import app.perelisto.core.data.settings.ReaderSettings
 import app.perelisto.core.designsystem.Perelisto
@@ -42,8 +43,9 @@ internal fun ReaderPalette.menuCapsule(): Color = capsuleColor()
 
 /** Red ribbon in the page corner; a tap removes the bookmark. */
 @Composable
-internal fun BookmarkRibbon(modifier: Modifier, onRemove: () -> Unit) {
-    Box(modifier.size(48.dp).clickable(role = Role.Button, onClick = onRemove), contentAlignment = Alignment.Center) {
+internal fun BookmarkRibbon(modifier: Modifier, height: Dp = 48.dp, onRemove: (() -> Unit)? = null) {
+    val tap = if (onRemove != null) Modifier.clickable(role = Role.Button, onClick = onRemove) else Modifier
+    Box(modifier.width(48.dp).height(height).then(tap), contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.Bookmark, stringResource(R.string.reader_remove_bookmark), tint = Perelisto.colors.bookmark, modifier = Modifier.size(26.dp))
     }
 }
@@ -102,7 +104,12 @@ internal fun BoxScope.ReaderChrome(
     }
     // Paged mode draws the ribbon on each page (ReaderPages); scroll has no page to carry it.
     if (scroll && state.bookmarked && !controls.chromeVisible) {
-        BookmarkRibbon(Modifier.align(Alignment.TopEnd).padding(top = layout.topInset, end = maxOf(16.dp, layout.endColumnEdge))) { vm.toggleBookmark() }
+        val ribbon = bookmarkRibbonPlacement(settings.header != PageHeader.None, layout.topInset, layout.padding.calculateTopPadding())
+        BookmarkRibbon(
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = ribbon.top, end = maxOf(16.dp, layout.endColumnEdge)),
+            height = ribbon.height,
+            onRemove = vm::toggleBookmark,
+        )
     }
     AnimatedVisibility(controls.chromeVisible, Modifier.align(Alignment.TopCenter)
         .onSizeChanged { topPanelHeight = with(density) { it.height.toDp() } }, enter = fadeIn(tween(PerelistoMotion.FastMs)), exit = fadeOut(tween(PerelistoMotion.FastMs))) {

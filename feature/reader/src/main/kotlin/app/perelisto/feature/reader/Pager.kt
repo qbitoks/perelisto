@@ -261,7 +261,7 @@ fun HorizontalPageTurner(
                         null
                     }
                     if (held) {
-                        if (latestOnLongPress(down.position)) {
+                        if (!down.isConsumed && latestOnLongPress(down.position)) {
                             while (true) {
                                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                                 if (!change.pressed) break
@@ -270,7 +270,7 @@ fun HorizontalPageTurner(
                             }
                             return@awaitEachGesture
                         }
-                        // Held over blank space: a slow drag still turns the page.
+                        // Held over blank space or a page button: a slow drag still turns the page.
                         drag = awaitHorizontalTouchSlopOrCancellation(down.id, onSlop) ?: return@awaitEachGesture
                     }
                     if (drag == null) {

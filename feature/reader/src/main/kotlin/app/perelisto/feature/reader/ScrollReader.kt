@@ -287,7 +287,7 @@ internal fun ScrollReader(
                                 top = lead,
                             ),
                     )
-                    Box(Modifier.padding(start = padding.calculateLeftPadding(LayoutDirection.Ltr), top = lead)) { pageOverlay(page) }
+                    Box(Modifier.fillMaxSize().padding(start = padding.calculateLeftPadding(LayoutDirection.Ltr), top = lead)) { pageOverlay(page) }
                 }
             }
         }
@@ -316,7 +316,7 @@ private suspend fun PointerInputScope.pageGestures(
         onTap(down.position - origin)
         return@awaitEachGesture
     }
-    if (!held || !onLongPress(down.position - origin)) return@awaitEachGesture
+    if (!held || down.isConsumed || !onLongPress(down.position - origin)) return@awaitEachGesture
     while (true) {
         val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
         change.consume()

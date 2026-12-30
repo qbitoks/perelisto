@@ -135,16 +135,21 @@ internal fun HighlightPalette(palette: ReaderPalette, onPick: (HighlightColor) -
  * Keeps a 44 dp invisible touch target centred on the 22 dp visual disc.
  */
 @Composable
-internal fun NoteMarker(color: Color, palette: ReaderPalette, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun NoteMarker(color: Color, palette: ReaderPalette, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val tap = if (onClick != null) {
+        Modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            role = Role.Button,
+            onClick = onClick,
+        )
+    } else {
+        Modifier
+    }
     Box(
         modifier
             .size(44.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            ),
+            .then(tap),
         contentAlignment = Alignment.Center,
     ) {
         Box(
